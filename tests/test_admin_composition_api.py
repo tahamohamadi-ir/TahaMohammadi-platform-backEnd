@@ -359,6 +359,36 @@ def test_put_conflict_409(admin_api_client):
     assert body["currentUpdatedAt"] == created.json()["updatedAt"]
 
 
+def test_section_edit_of_published_page_saves_as_draft(admin_api_client):
+    """A section replace must not rewrite the live published story."""
+    from apps.content.models import PublicationSnapshot
+
+    created = _create_page(admin_api_client, key="live-story", title="Live", status="published")
+    assert created.status_code == 201
+    page_id = created.json()["id"]
+    updated_at = created.json()["updatedAt"]
+    response = _put_json(
+        admin_api_client,
+        f"/api/v1/admin/composition/{page_id}",
+        {
+            "sections": [
+                {
+                    "layout": "1col",
+                    "ratio": "",
+                    "enabled": True,
+                    "blocks": [_text_block(body_en="edited")],
+                }
+            ]
+        },
+        updated_at,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "draft"
+    assert not PublicationSnapshot.objects.filter(
+        entity_key="composition", object_id=page_id
+    ).exists()
+
+
 def test_put_publish_sets_published_at(admin_api_client):
     created = _create_page(admin_api_client, key="pub", title="Publish")
     page_id = created.json()["id"]

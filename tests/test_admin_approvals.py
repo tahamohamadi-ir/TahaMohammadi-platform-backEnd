@@ -128,6 +128,26 @@ def test_publish_blocked_without_owner_approval(admin_api_client, db):
 
 
 @pytest.mark.django_db
+def test_put_publish_blocked_without_owner_approval(admin_api_client, db):
+    """Saving status=published must use the same gate as the transition."""
+    landing = _make_landing()
+    _seed_for(landing, approval_state="needs-owner-input")
+    detail = admin_api_client.get(f"/api/v1/admin/content/landing/{landing.pk}")
+    assert detail.status_code == 200
+
+    response = admin_api_client.put(
+        f"/api/v1/admin/content/landing/{landing.pk}",
+        data=json.dumps({"status": "published"}),
+        content_type="application/json",
+        HTTP_IF_MATCH=f'"{detail.json()["updatedAt"]}"',
+    )
+    assert response.status_code == 409
+    assert response.json()["code"] == "APPROVAL_REQUIRED"
+    landing.refresh_from_db()
+    assert landing.status == LifecycleStatus.DRAFT
+
+
+@pytest.mark.django_db
 def test_publish_allowed_once_owner_triple_cleared(admin_api_client, db):
     landing = _make_landing()
     _seed_for(

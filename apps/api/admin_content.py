@@ -1299,6 +1299,10 @@ def content_update(request, entity: str, id: int, payload: ContentUpdateIn):
                         "VALIDATION",
                         "Use POST .../transition with scheduledFor to schedule publishing.",
                     )
+                if payload.status == "published" and item.status != "published":
+                    # Same owner gate as POST .../transition. A metadata save
+                    # must not publish a seed row the owner has not approved.
+                    _enforce_publication_gate(item, model)
                 item.status = payload.status
                 if payload.status != "scheduled":
                     item.scheduled_for = None

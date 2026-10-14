@@ -488,6 +488,11 @@ def composition_update(request, page_id: int, payload: CompositionUpdateIn):
                 page.status = payload.status
             if payload.sections is not None:
                 _validate_sections(payload.sections, kind=page.kind)
+                # Editor copy: edits to a published story save as draft until
+                # the next explicit publish. A section replace that does not
+                # send status=published must not rewrite the live snapshot.
+                if page.status == "published" and payload.status != "published":
+                    page.status = "draft"
                 page.sections.all().delete()
                 for position, section in enumerate(payload.sections):
                     new_section = CompositionSection.objects.create(
