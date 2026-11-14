@@ -478,7 +478,7 @@ def test_page_schema_lists_section_types(admin_api_client):
     res = admin_api_client.get("/api/v1/admin/composition/schema?kind=page")
     assert res.status_code == 200
     types = [spec["type"] for spec in res.json()["blockTypes"]]
-    assert len(types) == 13
+    assert len(types) == 14
     assert types[:2] == ["page_meta", "page_hero"]
 
 

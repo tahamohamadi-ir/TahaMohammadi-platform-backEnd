@@ -21,12 +21,12 @@ def _invalid(block_type, settings):
         validate_block_settings(block_type, settings, kind=KIND_PAGE)
 
 
-def test_page_catalog_has_thirteen_types():
+def test_page_catalog_has_fourteen_types():
     assert allowed_block_types(KIND_PAGE) == PAGE_BLOCK_TYPES
     schema = composition_schema(KIND_PAGE)
     assert schema["kind"] == "page"
     assert [spec["type"] for spec in schema["blockTypes"]] == PAGE_BLOCK_TYPES
-    assert len(PAGE_BLOCK_TYPES) == 13
+    assert len(PAGE_BLOCK_TYPES) == 14
     assert all(spec["labelFa"] for spec in schema["blockTypes"])
 
 
@@ -90,3 +90,23 @@ def test_focus_areas_needs_two_items():
 def test_sections_without_required_fields_accept_empty_settings():
     for block_type in ("page_meta", "journey", "writing_list", "contact_links"):
         _valid(block_type, {})
+
+
+def _stage(label="Space", period="2014 - 2018", title="Interior architecture", **extra):
+    return {"label": label, "period": period, "title": title, **extra}
+
+
+def test_journey_path_needs_two_stages_with_label_period_and_title():
+    two = [_stage(), _stage("Image", "2018 - 2022", "Visual communication")]
+    _valid("journey_path", {"stages": two})
+    _invalid("journey_path", {"stages": [_stage()]})
+    _invalid("journey_path", {"stages": [_stage(), {"label": "x", "period": "y"}]})
+    _invalid("journey_path", {"stages": [_stage() for _ in range(9)]})
+
+
+def test_journey_path_accepts_the_optional_story_fields():
+    full = _stage(org="Sooreh University", body="What I did.", carries="What I took on.")
+    stages = [full, _stage("Image", "2018", "Next")]
+    story = {"heading": "My path", "lead": "Intro", "stages": stages, "closing": "So."}
+    _valid("journey_path", story)
+    _invalid("journey_path", {"stages": stages, "surprise": "x"})
