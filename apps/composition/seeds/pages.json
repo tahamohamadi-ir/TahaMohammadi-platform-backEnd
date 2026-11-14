@@ -132,51 +132,51 @@
         {
           "blockType": "journey_path",
           "settings": {
-            "heading": "From space to signal",
-            "lead": "Interior architecture, visual communication, software engineering and applied AI: four disciplines on one thread, making complex things understandable to the people who use them.",
+            "heading": "How I got here",
+            "lead": "I studied interior architecture, then visual communication, and since 2021 I've worked as a software engineer. These days that means backend systems and applied AI. It looks like a detour, but the thread is simple: I keep ending up on things people have to understand and use.",
             "stages": [
               {
                 "label": "Space",
                 "period": "2014 – 2018",
                 "title": "Interior architecture",
                 "org": "Sooreh University",
-                "body": "Bachelor of Arts in Interior Architecture (GPA 16.48/20).",
-                "carries": "A design education: the foundation everything else builds on."
+                "body": "Bachelor's degree, GPA 16.48/20.",
+                "carries": "Where I learned to design."
               },
               {
                 "label": "Image",
                 "period": "2018 – 2022",
                 "title": "Visual communication",
                 "org": "Shahed University",
-                "body": "Master of Arts. Thesis on visual elements in Iranian presidential campaign advertisements, 1997–2017: campaign images and films analysed with structured visual coding, semiotics and discourse analysis (GPA 17.52/20, thesis 18.19/20).",
-                "carries": "Systematic ways of reading images and messages, carried into interface and dashboard design."
+                "body": "Master's degree. My thesis looked at how Iranian presidential campaigns used images and film between 1997 and 2017, using visual coding, semiotics and discourse analysis. GPA 17.52/20, thesis 18.19/20.",
+                "carries": "I got used to looking at images closely and backing up what I say."
               },
               {
                 "label": "Interface",
                 "period": "2019 – 2021",
-                "title": "Design and communication work",
+                "title": "Design work",
                 "org": "Mehr News Agency, Jam-e Jam Online, Hemmat, Tiro",
-                "body": "Graphics and infographics for news media, visual content for charity campaigns, and UI/UX design of in-vehicle interfaces: user flows, wireframes and Figma.",
-                "carries": "From pictures to interfaces people operate."
+                "body": "Graphics and infographics for Mehr and Jam-e Jam Online, visual work for Hemmat's campaigns, and UI/UX for in-vehicle interfaces at Tiro: user flows, wireframes, Figma.",
+                "carries": "Designing things people actually tap and click."
               },
               {
                 "label": "System",
                 "period": "2021 – now",
                 "title": "Software engineering",
                 "org": "Sajayanegar, Shaparak, Hamrahe Aval (MCI)",
-                "body": "Java and full-stack engineering for HR, school management and payment applications, then backend engineering and applied AI at Hamrahe Aval since 2024.",
-                "carries": "From designing the interface to building what runs behind it."
+                "body": "Java and full-stack work at Sajayanegar (HR and school management software), then Shaparak (payments). Since 2024 I do backend and applied AI at Hamrahe Aval.",
+                "carries": "Moved from drawing the screen to building what sits behind it."
               },
               {
                 "label": "Signal",
                 "period": "2023 – now",
                 "title": "Applied AI and research",
-                "org": "National Administrative and Employment Organization of Iran · ICSS",
-                "body": "Nine organizational dashboard suites and a Persian book on dashboard design, Persian Text-to-SQL research, sensor and robotics projects, and a master's in computer engineering (AI) in progress.",
-                "carries": "Where the threads meet: data that people can question, check and decide with."
+                "org": "National Administrative and Employment Organization of Iran, ICSS",
+                "body": "I designed nine dashboard suites for the National Administrative and Employment Organization and wrote a Persian book on dashboard design. I'm researching Persian text-to-SQL, working on sensor and robotics projects, and doing a master's in computer engineering (AI) at ICSS.",
+                "carries": "Where it comes together: data people can ask questions of."
               }
             ],
-            "closing": "Design, research and engineering in one person: from how people see a problem to how it runs."
+            "closing": "That's the path. I still work across design, research and engineering."
           }
         },
         {
@@ -323,51 +323,51 @@
         {
           "blockType": "journey_path",
           "settings": {
-            "heading": "از فضا تا سیگنال",
-            "lead": "معماری داخلی، ارتباط تصویری، مهندسی نرم‌افزار و هوش مصنوعی کاربردی: چهار رشته با یک رشتهٔ مشترک، قابل‌فهم کردن چیزهای پیچیده برای کسانی که از آن‌ها استفاده می‌کنند.",
+            "heading": "چطور به اینجا رسیدم",
+            "lead": "معماری داخلی خواندم، بعد ارتباط تصویری، و از ۲۰۲۱ مهندس نرم‌افزارم؛ این روزها بیشتر بک‌اند و هوش مصنوعی کاربردی. شاید مسیر پرپیچ‌وخمی به نظر برسد، ولی رشتهٔ اصلی‌اش ساده است: همیشه سراغ کارهایی رفته‌ام که آدم‌ها باید بفهمندشان و با آن‌ها کار کنند.",
             "stages": [
               {
                 "label": "فضا",
                 "period": "۲۰۱۴ تا ۲۰۱۸",
                 "title": "معماری داخلی",
                 "org": "دانشگاه سوره",
-                "body": "کارشناسی معماری داخلی (معدل ۱۶٫۴۸ از ۲۰).",
-                "carries": "آموزش طراحی: پایه‌ای که بقیهٔ مسیر روی آن ساخته شد."
+                "body": "کارشناسی، معدل ۱۶٫۴۸ از ۲۰.",
+                "carries": "جایی که طراحی را یاد گرفتم."
               },
               {
                 "label": "تصویر",
                 "period": "۲۰۱۸ تا ۲۰۲۲",
                 "title": "ارتباط تصویری",
                 "org": "دانشگاه شاهد",
-                "body": "کارشناسی ارشد. پایان‌نامه دربارهٔ عناصر تصویری تبلیغات انتخابات ریاست‌جمهوری ایران (۱۳۷۶ تا ۱۳۹۶): تصاویر و فیلم‌های تبلیغاتی با کدگذاری ساختارمند، نشانه‌شناسی بصری و تحلیل گفتمان بررسی شد (معدل ۱۷٫۵۲، نمرهٔ پایان‌نامه ۱۸٫۱۹ از ۲۰).",
-                "carries": "روش‌های نظام‌مند برای خواندن تصویر و پیام، که به طراحی رابط و داشبورد منتقل شد."
+                "body": "کارشناسی ارشد. پایان‌نامه‌ام دربارهٔ این بود که کمپین‌های انتخاباتی ریاست‌جمهوری ایران بین ۱۳۷۶ تا ۱۳۹۶ از تصویر و فیلم چطور استفاده کرده‌اند؛ با کدگذاری بصری، نشانه‌شناسی و تحلیل گفتمان. معدل ۱۷٫۵۲ و نمرهٔ پایان‌نامه ۱۸٫۱۹ از ۲۰.",
+                "carries": "یاد گرفتم تصویر را دقیق نگاه کنم و حرفم را با شواهد بزنم."
               },
               {
                 "label": "رابط",
                 "period": "۲۰۱۹ تا ۲۰۲۱",
-                "title": "کار طراحی و ارتباطات",
+                "title": "کار طراحی",
                 "org": "خبرگزاری مهر، جام‌جم آنلاین، هیئت همت، Tiro",
-                "body": "گرافیک و اینفوگرافیک برای رسانه‌های خبری، محتوای تصویری کارزارهای خیریه، و طراحی UI/UX رابط‌های داخل خودرو: جریان کاربر، وایرفریم و Figma.",
-                "carries": "از تصویر به رابطی که مردم با آن کار می‌کنند."
+                "body": "گرافیک و اینفوگرافیک برای مهر و جام‌جم آنلاین، محتوای تصویری کارزارهای هیئت همت، و طراحی UI/UX رابط‌های داخل خودرو در Tiro: جریان کاربر، وایرفریم و Figma.",
+                "carries": "طراحی چیزهایی که آدم‌ها واقعاً لمس و کلیک می‌کنند."
               },
               {
                 "label": "سامانه",
                 "period": "۲۰۲۱ تا اکنون",
                 "title": "مهندسی نرم‌افزار",
                 "org": "سجایانگار، شاپرک، همراه اول",
-                "body": "مهندسی Java و فول‌استک برای محصولات منابع انسانی، مدیریت مدرسه و پرداخت، و از ۲۰۲۴ مهندسی بک‌اند و هوش مصنوعی کاربردی در همراه اول.",
-                "carries": "از طراحی رابط تا ساختن آنچه پشت آن اجرا می‌شود."
+                "body": "برنامه‌نویسی Java و فول‌استک در سجایانگار (نرم‌افزار منابع انسانی و مدیریت مدرسه)، بعد شاپرک (پرداخت). از ۲۰۲۴ در همراه اول روی بک‌اند و هوش مصنوعی کاربردی کار می‌کنم.",
+                "carries": "از کشیدن صفحه رسیدم به ساختن چیزی که پشت آن کار می‌کند."
               },
               {
                 "label": "سیگنال",
                 "period": "۲۰۲۳ تا اکنون",
                 "title": "هوش مصنوعی کاربردی و پژوهش",
-                "org": "سازمان اداری و استخدامی کشور · مؤسسهٔ علوم شناختی",
-                "body": "۹ مجموعه داشبورد سازمانی و یک کتاب فارسی دربارهٔ طراحی داشبورد، پژوهش تبدیل متن فارسی به SQL، پروژه‌های حسگر و رباتیک، و کارشناسی ارشد مهندسی کامپیوتر (هوش مصنوعی) در حال تحصیل.",
-                "carries": "جایی که رشته‌ها به هم می‌رسند: دادهٔ قابل‌پرسش، قابل‌بررسی و قابل‌تصمیم‌گیری."
+                "org": "سازمان اداری و استخدامی کشور، مؤسسهٔ علوم شناختی",
+                "body": "۹ مجموعه داشبورد برای سازمان اداری و استخدامی کشور طراحی کردم و دربارهٔ طراحی داشبورد یک کتاب فارسی نوشتم. روی تبدیل متن فارسی به SQL پژوهش می‌کنم، روی پروژه‌های حسگر و رباتیک کار می‌کنم و کارشناسی ارشد مهندسی کامپیوتر (هوش مصنوعی) را در مؤسسهٔ علوم شناختی می‌خوانم.",
+                "carries": "جایی که همه‌چیز به هم می‌رسد: دادهٔ قابل پرسیدن."
               }
             ],
-            "closing": "طراحی، پژوهش و مهندسی در یک مسیر: از اینکه مردم مسئله را چطور می‌بینند تا اینکه چطور اجرا می‌شود."
+            "closing": "این مسیر من است. هنوز بین طراحی، پژوهش و مهندسی کار می‌کنم."
           }
         },
         {
@@ -398,51 +398,51 @@
         {
           "blockType": "journey_path",
           "settings": {
-            "heading": "From space to signal",
-            "lead": "Interior architecture, visual communication, software engineering and applied AI: four disciplines on one thread, making complex things understandable to the people who use them.",
+            "heading": "How I got here",
+            "lead": "I studied interior architecture, then visual communication, and since 2021 I've worked as a software engineer. These days that means backend systems and applied AI. It looks like a detour, but the thread is simple: I keep ending up on things people have to understand and use.",
             "stages": [
               {
                 "label": "Space",
                 "period": "2014 – 2018",
                 "title": "Interior architecture",
                 "org": "Sooreh University",
-                "body": "Bachelor of Arts in Interior Architecture (GPA 16.48/20).",
-                "carries": "A design education: the foundation everything else builds on."
+                "body": "Bachelor's degree, GPA 16.48/20.",
+                "carries": "Where I learned to design."
               },
               {
                 "label": "Image",
                 "period": "2018 – 2022",
                 "title": "Visual communication",
                 "org": "Shahed University",
-                "body": "Master of Arts. Thesis on visual elements in Iranian presidential campaign advertisements, 1997–2017: campaign images and films analysed with structured visual coding, semiotics and discourse analysis (GPA 17.52/20, thesis 18.19/20).",
-                "carries": "Systematic ways of reading images and messages, carried into interface and dashboard design."
+                "body": "Master's degree. My thesis looked at how Iranian presidential campaigns used images and film between 1997 and 2017, using visual coding, semiotics and discourse analysis. GPA 17.52/20, thesis 18.19/20.",
+                "carries": "I got used to looking at images closely and backing up what I say."
               },
               {
                 "label": "Interface",
                 "period": "2019 – 2021",
-                "title": "Design and communication work",
+                "title": "Design work",
                 "org": "Mehr News Agency, Jam-e Jam Online, Hemmat, Tiro",
-                "body": "Graphics and infographics for news media, visual content for charity campaigns, and UI/UX design of in-vehicle interfaces: user flows, wireframes and Figma.",
-                "carries": "From pictures to interfaces people operate."
+                "body": "Graphics and infographics for Mehr and Jam-e Jam Online, visual work for Hemmat's campaigns, and UI/UX for in-vehicle interfaces at Tiro: user flows, wireframes, Figma.",
+                "carries": "Designing things people actually tap and click."
               },
               {
                 "label": "System",
                 "period": "2021 – now",
                 "title": "Software engineering",
                 "org": "Sajayanegar, Shaparak, Hamrahe Aval (MCI)",
-                "body": "Java and full-stack engineering for HR, school management and payment applications, then backend engineering and applied AI at Hamrahe Aval since 2024.",
-                "carries": "From designing the interface to building what runs behind it."
+                "body": "Java and full-stack work at Sajayanegar (HR and school management software), then Shaparak (payments). Since 2024 I do backend and applied AI at Hamrahe Aval.",
+                "carries": "Moved from drawing the screen to building what sits behind it."
               },
               {
                 "label": "Signal",
                 "period": "2023 – now",
                 "title": "Applied AI and research",
-                "org": "National Administrative and Employment Organization of Iran · ICSS",
-                "body": "Nine organizational dashboard suites and a Persian book on dashboard design, Persian Text-to-SQL research, sensor and robotics projects, and a master's in computer engineering (AI) in progress.",
-                "carries": "Where the threads meet: data that people can question, check and decide with."
+                "org": "National Administrative and Employment Organization of Iran, ICSS",
+                "body": "I designed nine dashboard suites for the National Administrative and Employment Organization and wrote a Persian book on dashboard design. I'm researching Persian text-to-SQL, working on sensor and robotics projects, and doing a master's in computer engineering (AI) at ICSS.",
+                "carries": "Where it comes together: data people can ask questions of."
               }
             ],
-            "closing": "Design, research and engineering in one person: from how people see a problem to how it runs."
+            "closing": "That's the path. I still work across design, research and engineering."
           }
         },
         {
@@ -471,51 +471,51 @@
         {
           "blockType": "journey_path",
           "settings": {
-            "heading": "از فضا تا سیگنال",
-            "lead": "معماری داخلی، ارتباط تصویری، مهندسی نرم‌افزار و هوش مصنوعی کاربردی: چهار رشته با یک رشتهٔ مشترک، قابل‌فهم کردن چیزهای پیچیده برای کسانی که از آن‌ها استفاده می‌کنند.",
+            "heading": "چطور به اینجا رسیدم",
+            "lead": "معماری داخلی خواندم، بعد ارتباط تصویری، و از ۲۰۲۱ مهندس نرم‌افزارم؛ این روزها بیشتر بک‌اند و هوش مصنوعی کاربردی. شاید مسیر پرپیچ‌وخمی به نظر برسد، ولی رشتهٔ اصلی‌اش ساده است: همیشه سراغ کارهایی رفته‌ام که آدم‌ها باید بفهمندشان و با آن‌ها کار کنند.",
             "stages": [
               {
                 "label": "فضا",
                 "period": "۲۰۱۴ تا ۲۰۱۸",
                 "title": "معماری داخلی",
                 "org": "دانشگاه سوره",
-                "body": "کارشناسی معماری داخلی (معدل ۱۶٫۴۸ از ۲۰).",
-                "carries": "آموزش طراحی: پایه‌ای که بقیهٔ مسیر روی آن ساخته شد."
+                "body": "کارشناسی، معدل ۱۶٫۴۸ از ۲۰.",
+                "carries": "جایی که طراحی را یاد گرفتم."
               },
               {
                 "label": "تصویر",
                 "period": "۲۰۱۸ تا ۲۰۲۲",
                 "title": "ارتباط تصویری",
                 "org": "دانشگاه شاهد",
-                "body": "کارشناسی ارشد. پایان‌نامه دربارهٔ عناصر تصویری تبلیغات انتخابات ریاست‌جمهوری ایران (۱۳۷۶ تا ۱۳۹۶): تصاویر و فیلم‌های تبلیغاتی با کدگذاری ساختارمند، نشانه‌شناسی بصری و تحلیل گفتمان بررسی شد (معدل ۱۷٫۵۲، نمرهٔ پایان‌نامه ۱۸٫۱۹ از ۲۰).",
-                "carries": "روش‌های نظام‌مند برای خواندن تصویر و پیام، که به طراحی رابط و داشبورد منتقل شد."
+                "body": "کارشناسی ارشد. پایان‌نامه‌ام دربارهٔ این بود که کمپین‌های انتخاباتی ریاست‌جمهوری ایران بین ۱۳۷۶ تا ۱۳۹۶ از تصویر و فیلم چطور استفاده کرده‌اند؛ با کدگذاری بصری، نشانه‌شناسی و تحلیل گفتمان. معدل ۱۷٫۵۲ و نمرهٔ پایان‌نامه ۱۸٫۱۹ از ۲۰.",
+                "carries": "یاد گرفتم تصویر را دقیق نگاه کنم و حرفم را با شواهد بزنم."
               },
               {
                 "label": "رابط",
                 "period": "۲۰۱۹ تا ۲۰۲۱",
-                "title": "کار طراحی و ارتباطات",
+                "title": "کار طراحی",
                 "org": "خبرگزاری مهر، جام‌جم آنلاین، هیئت همت، Tiro",
-                "body": "گرافیک و اینفوگرافیک برای رسانه‌های خبری، محتوای تصویری کارزارهای خیریه، و طراحی UI/UX رابط‌های داخل خودرو: جریان کاربر، وایرفریم و Figma.",
-                "carries": "از تصویر به رابطی که مردم با آن کار می‌کنند."
+                "body": "گرافیک و اینفوگرافیک برای مهر و جام‌جم آنلاین، محتوای تصویری کارزارهای هیئت همت، و طراحی UI/UX رابط‌های داخل خودرو در Tiro: جریان کاربر، وایرفریم و Figma.",
+                "carries": "طراحی چیزهایی که آدم‌ها واقعاً لمس و کلیک می‌کنند."
               },
               {
                 "label": "سامانه",
                 "period": "۲۰۲۱ تا اکنون",
                 "title": "مهندسی نرم‌افزار",
                 "org": "سجایانگار، شاپرک، همراه اول",
-                "body": "مهندسی Java و فول‌استک برای محصولات منابع انسانی، مدیریت مدرسه و پرداخت، و از ۲۰۲۴ مهندسی بک‌اند و هوش مصنوعی کاربردی در همراه اول.",
-                "carries": "از طراحی رابط تا ساختن آنچه پشت آن اجرا می‌شود."
+                "body": "برنامه‌نویسی Java و فول‌استک در سجایانگار (نرم‌افزار منابع انسانی و مدیریت مدرسه)، بعد شاپرک (پرداخت). از ۲۰۲۴ در همراه اول روی بک‌اند و هوش مصنوعی کاربردی کار می‌کنم.",
+                "carries": "از کشیدن صفحه رسیدم به ساختن چیزی که پشت آن کار می‌کند."
               },
               {
                 "label": "سیگنال",
                 "period": "۲۰۲۳ تا اکنون",
                 "title": "هوش مصنوعی کاربردی و پژوهش",
-                "org": "سازمان اداری و استخدامی کشور · مؤسسهٔ علوم شناختی",
-                "body": "۹ مجموعه داشبورد سازمانی و یک کتاب فارسی دربارهٔ طراحی داشبورد، پژوهش تبدیل متن فارسی به SQL، پروژه‌های حسگر و رباتیک، و کارشناسی ارشد مهندسی کامپیوتر (هوش مصنوعی) در حال تحصیل.",
-                "carries": "جایی که رشته‌ها به هم می‌رسند: دادهٔ قابل‌پرسش، قابل‌بررسی و قابل‌تصمیم‌گیری."
+                "org": "سازمان اداری و استخدامی کشور، مؤسسهٔ علوم شناختی",
+                "body": "۹ مجموعه داشبورد برای سازمان اداری و استخدامی کشور طراحی کردم و دربارهٔ طراحی داشبورد یک کتاب فارسی نوشتم. روی تبدیل متن فارسی به SQL پژوهش می‌کنم، روی پروژه‌های حسگر و رباتیک کار می‌کنم و کارشناسی ارشد مهندسی کامپیوتر (هوش مصنوعی) را در مؤسسهٔ علوم شناختی می‌خوانم.",
+                "carries": "جایی که همه‌چیز به هم می‌رسد: دادهٔ قابل پرسیدن."
               }
             ],
-            "closing": "طراحی، پژوهش و مهندسی در یک مسیر: از اینکه مردم مسئله را چطور می‌بینند تا اینکه چطور اجرا می‌شود."
+            "closing": "این مسیر من است. هنوز بین طراحی، پژوهش و مهندسی کار می‌کنم."
           }
         },
         {
