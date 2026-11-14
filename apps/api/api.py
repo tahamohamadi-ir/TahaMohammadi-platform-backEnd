@@ -42,7 +42,13 @@ from apps.atlas.preview_tokens import (
 )
 from apps.atlas.projection import build_locale_projection, canonical_json, projection_etag
 from apps.atlas.validation import FailedServingGate, validate_payload_contract
-from apps.composition.projection import public_story_document
+from apps.composition.blocks import KIND_PAGE
+from apps.composition.models import CompositionPage
+from apps.composition.projection import (
+    page_key,
+    public_page_document,
+    public_story_document,
+)
 from apps.content.models import (
     AccessState,
     Article,
@@ -2470,6 +2476,93 @@ def get_home_composition(request, locale: str) -> HomeCompositionOut:
         revision=max(row.updated_at for row in rows).isoformat(),
         modules=[HomeModuleOut(key=row.key, order=row.order) for row in rows],
     )
+
+
+# --- [PUBLIC-API] Pages (kind="page" compositions) ---------------------------
+# A page is an ordered list of sections the owner arranges in the admin page
+# builder. Only published pages project; drafts and other locales are 404.
+
+_PAGE_SLUG_RE = re.compile(r"^[a-z0-9-]+$", re.ASCII)
+
+
+class PageSectionOut(Schema):
+    """One visual section: its type and the public projection of its settings."""
+
+    type: str
+    settings: dict = Field(default_factory=dict)
+
+
+class PageMetaOut(Schema):
+    """Head metadata lifted from the page's ``page_meta`` block."""
+
+    seoTitle: str = ""
+    seoDescription: str = ""
+    socialImage: dict | None = None
+
+
+class PageDocumentOut(Schema):
+    """Published page document."""
+
+    slug: str
+    locale: str
+    title: str
+    updatedAt: str
+    meta: PageMetaOut
+    sections: list[PageSectionOut] = Field(default_factory=list)
+
+
+class PageListItemOut(Schema):
+    """One published page of a locale."""
+
+    slug: str
+    title: str
+    updatedAt: str
+
+
+def _page_queryset(locale: str):
+    return CompositionPage.objects.filter(kind=KIND_PAGE, locale=locale).prefetch_related(
+        "sections__blocks"
+    )
+
+
+@api.get(
+    "/v1/pages/{locale}",
+    response=list[PageListItemOut],
+    summary="Published pages of a locale",
+)
+def list_pages(request, locale: str) -> list[PageListItemOut]:
+    """Fail-closed: 404 for an unknown locale; drafts never appear."""
+    if locale not in Locale.values:
+        raise HttpError(404, "pages not found")
+    items: list[PageListItemOut] = []
+    for page in _page_queryset(locale).order_by("key"):
+        document = public_page_document(page, locale)
+        if document is None:
+            continue
+        items.append(
+            PageListItemOut(
+                slug=document["slug"],
+                title=document["title"],
+                updatedAt=document["updatedAt"],
+            )
+        )
+    return items
+
+
+@api.get(
+    "/v1/pages/{locale}/{slug}",
+    response=PageDocumentOut,
+    summary="One published page as ordered sections",
+)
+def get_page(request, locale: str, slug: str) -> PageDocumentOut:
+    """Fail-closed: 404 unless the page exists, matches the locale and is published."""
+    if locale not in Locale.values or not _PAGE_SLUG_RE.fullmatch(slug):
+        raise HttpError(404, "page not found")
+    page = _page_queryset(locale).filter(key=page_key(slug, locale)).first()
+    document = public_page_document(page, locale)
+    if document is None:
+        raise HttpError(404, "page not found")
+    return PageDocumentOut(**document)
 
 
 # --- [PUBLIC-API] Graph (BK-05) ---------------------------------------------

@@ -51,6 +51,8 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/v1/collections/{locale}/{slug}` | Get one published collection by slug with ordered items |
 | public | GET | `/api/v1/lessons/{locale}` | List published course lessons for a locale |
 | public | GET | `/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}` | Get one published course lesson with ordered neighbors |
+| public | GET | `/api/v1/pages/{locale}` | Published pages of a locale |
+| public | GET | `/api/v1/pages/{locale}/{slug}` | One published page as ordered sections |
 | public | GET | `/api/v1/records/{locale}/resolve` | Resolve published graph record IDs to canonical record descriptors |
 | public | GET | `/api/v1/series/{locale}/{slug}` | Get one published series by slug with ordered article items |
 | public | GET | `/api/v1/site/{locale}` | Published localized site settings for a locale (fail-closed, no fallback). |

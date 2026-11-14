@@ -7,6 +7,8 @@ catalog in ``blocks.py`` (fail-closed) before they are persisted.
 
 ``kind=landing`` is the bilingual homepage/landing catalog. ``kind=story`` is
 a single-locale document attached to a content entity (blog first).
+``kind=page`` is a single-locale public page built from ordered sections, one
+block per section, keyed ``page-<slug>-<locale>``.
 """
 
 from django.db import models
@@ -15,9 +17,11 @@ from django.db import models
 class CompositionPage(models.Model):
     KIND_LANDING = "landing"
     KIND_STORY = "story"
+    KIND_PAGE = "page"
     KIND_CHOICES = [
         (KIND_LANDING, "Landing"),
         (KIND_STORY, "Story"),
+        (KIND_PAGE, "Page"),
     ]
 
     key = models.SlugField(max_length=120, unique=True)

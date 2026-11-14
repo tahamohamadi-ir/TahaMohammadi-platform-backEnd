@@ -8,14 +8,16 @@ import re
 from django.conf import settings
 from django.utils.text import slugify
 
-from apps.composition.blocks import KIND_STORY
+from apps.composition.blocks import KIND_PAGE, KIND_STORY
 from apps.composition.models import CompositionPage
 from apps.content.html_sanitize import sanitize_html
 from apps.media.models import Media
 
 _MATH_TAG = re.compile(r"<\s*math\b", re.IGNORECASE)
 
-_MEDIA_KEYS = ("mediaId", "mediaIds", "beforeMediaId", "afterMediaId")
+_MEDIA_KEYS = ("mediaId", "mediaIds", "beforeMediaId", "afterMediaId", "socialImageId")
+# Blocks whose ``records`` are resolved to published, exact-locale targets.
+_RECORD_BLOCK_TYPES = ("related", "featured_work", "publications_list")
 
 # Bounded canonical ASCII ID validation aligned with signed 64-bit BigAutoField
 # storage and apps/api/record_resolver.py (PRODUCT-INTERFACES-V2 §I04 R1).
@@ -90,7 +92,7 @@ def _collect_media_ids(page: CompositionPage) -> set[int]:
                     item_pk = _coerce_canonical_pk(item)
                     if item_pk is not None:
                         ids.add(item_pk)
-            for media_key in ("beforeMediaId", "afterMediaId"):
+            for media_key in ("beforeMediaId", "afterMediaId", "socialImageId"):
                 media_id = settings.get(media_key)
                 pk = _coerce_canonical_pk(media_id)
                 if pk is not None:
@@ -274,7 +276,7 @@ def _project_settings(
                     projected_item["body"] = sanitize_story_text(body)
                 items.append(projected_item)
             projected[key] = items
-        elif key == "records" and block_type == "related":
+        elif key == "records" and block_type in _RECORD_BLOCK_TYPES:
             # Resolved below with exact-locale published policy; skip verbatim copy.
             continue
         elif key in ("body", "text", "caption", "source", "label") and isinstance(value, str):
@@ -282,7 +284,7 @@ def _project_settings(
         elif key not in _MEDIA_KEYS:
             projected[key] = value
     # Related blocks: omit unpublished/missing/other-locale refs, preserve order.
-    if block_type == "related":
+    if block_type in _RECORD_BLOCK_TYPES:
         projected["records"] = _filter_public_related_records(
             settings.get("records"), locale
         )
@@ -311,6 +313,7 @@ def _project_settings(
         ("mediaId", "media"),
         ("beforeMediaId", "beforeMedia"),
         ("afterMediaId", "afterMedia"),
+        ("socialImageId", "socialImage"),
     ):
         media_id = settings.get(media_key)
         pk = _coerce_canonical_pk(media_id)
@@ -346,7 +349,7 @@ def _collect_snapshot_media_ids(snap_sections: list[dict]) -> set[int]:
                     item_pk = _coerce_canonical_pk(item)
                     if item_pk is not None:
                         ids.add(item_pk)
-            for media_key in ("beforeMediaId", "afterMediaId"):
+            for media_key in ("beforeMediaId", "afterMediaId", "socialImageId"):
                 media_id = settings.get(media_key)
                 pk = _coerce_canonical_pk(media_id)
                 if pk is not None:
@@ -370,11 +373,13 @@ def _collect_snapshot_download_ids(snap_sections: list[dict]) -> set[int]:
     return ids
 
 
-def public_story_document(page: CompositionPage | None, locale: str, request=None) -> dict | None:
-    """Return a published, locale-matching story tree, or None for fallback HTML."""
+def public_story_document(
+    page: CompositionPage | None, locale: str, request=None, kind: str = KIND_STORY
+) -> dict | None:
+    """Return a published, locale-matching document tree of ``kind``, or None."""
     if page is None:
         return None
-    if page.kind != KIND_STORY:
+    if page.kind != kind:
         return None
     if page.locale != locale:
         return None
@@ -476,5 +481,57 @@ def public_story_document(page: CompositionPage | None, locale: str, request=Non
     return {
         "locale": page.locale,
         "title": page.title,
+        "sections": sections,
+    }
+
+
+PAGE_KEY_PREFIX = "page-"
+
+
+def page_key(slug: str, locale: str) -> str:
+    """Storage key of a public page: ``page-<slug>-<locale>``."""
+    return f"{PAGE_KEY_PREFIX}{slug}-{locale}"
+
+
+def page_slug(page: CompositionPage) -> str:
+    """Public slug of a ``kind=page`` composition (inverse of ``page_key``)."""
+    suffix = f"-{page.locale}"
+    key = page.key
+    if key.startswith(PAGE_KEY_PREFIX) and key.endswith(suffix):
+        return key[len(PAGE_KEY_PREFIX) : -len(suffix)]
+    return key
+
+
+def public_page_document(page: CompositionPage | None, locale: str, request=None) -> dict | None:
+    """Published page as a flat, ordered list of sections (one block each).
+
+    The ``page_meta`` block is lifted into ``meta`` and never rendered as a
+    section. Same publish gate as stories: the latest publication snapshot
+    wins, so edits saved after publishing stay private until republished.
+    """
+    doc = public_story_document(page, locale, request, kind=KIND_PAGE)
+    if doc is None:
+        return None
+    meta = {"seoTitle": "", "seoDescription": "", "socialImage": None}
+    sections: list[dict] = []
+    for section in doc["sections"]:
+        if not section["blocks"]:
+            continue
+        block = section["blocks"][0]
+        settings_out = block["settings"]
+        if block["blockType"] == "page_meta":
+            meta = {
+                "seoTitle": settings_out.get("seoTitle", ""),
+                "seoDescription": settings_out.get("seoDescription", ""),
+                "socialImage": settings_out.get("socialImage"),
+            }
+            continue
+        sections.append({"type": block["blockType"], "settings": settings_out})
+    return {
+        "slug": page_slug(page),
+        "locale": doc["locale"],
+        "title": doc["title"],
+        "updatedAt": page.updated_at.isoformat(),
+        "meta": meta,
         "sections": sections,
     }
