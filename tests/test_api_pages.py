@@ -142,6 +142,7 @@ def test_only_published_records_are_projected(api_client):
     _page(blocks=[HERO, ("featured_work", {"records": records}, True)])
     projected = api_client.get("/api/v1/pages/en/home").json()["sections"][1]["settings"]["records"]
     assert [record["id"] for record in projected] == [str(live.pk)]
+    assert projected[0]["title"] == "Live" and projected[0]["slug"] == "live"
 
 
 @pytest.mark.django_db

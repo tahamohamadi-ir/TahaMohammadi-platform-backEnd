@@ -134,9 +134,7 @@ def _collect_download_ids(page: CompositionPage) -> set[int]:
     return ids
 
 
-def _public_download_map(
-    request, ids: set[int], locale: str
-) -> dict[int, dict]:
+def _public_download_map(request, ids: set[int], locale: str) -> dict[int, dict]:
     """Published-only download enrichment with gated-delivery preservation.
 
     Same publication/access policy as the existing download endpoints
@@ -189,12 +187,29 @@ def _public_download_map(
     return res
 
 
-def _filter_public_related_records(records, locale: str) -> list[dict]:
+_SUMMARY_FIELDS = ("objective", "summary", "excerpt", "abstract", "description")
+_SUMMARY_MAX = 280
+
+
+def _card_summary(target) -> str:
+    """Short plain-text summary of a published record, for list cards."""
+    for name in _SUMMARY_FIELDS:
+        value = getattr(target, name, "")
+        if isinstance(value, str) and value.strip():
+            text = " ".join(value.split())
+            return text if len(text) <= _SUMMARY_MAX else text[: _SUMMARY_MAX - 1].rstrip() + "…"
+    return ""
+
+
+def _filter_public_related_records(records, locale: str, enrich: bool = False) -> list[dict]:
     """Filter story related ``[{family,id}]`` to exact-locale published targets.
 
     Preserves request order, omits missing/private/draft/archived/other-locale
     references without inventing slugs. IDs are normalized to canonical decimal
     strings per §I03 (``id`` stays a string on the wire).
+
+    With ``enrich`` each record also carries ``title``, ``slug`` and ``summary``
+    so a page can draw its cards without a second request.
     """
     if not isinstance(records, list):
         return []
@@ -247,7 +262,14 @@ def _filter_public_related_records(records, locale: str) -> list[dict]:
             continue
         if getattr(target, "locale", None) != locale:
             continue
-        filtered.append({"family": family_str, "id": id_str})
+        record = {"family": family_str, "id": id_str}
+        if enrich:
+            record.update(
+                title=str(getattr(target, "title", "")),
+                slug=str(getattr(target, "slug", "")),
+                summary=_card_summary(target),
+            )
+        filtered.append(record)
     return filtered
 
 
@@ -286,7 +308,7 @@ def _project_settings(
     # Related blocks: omit unpublished/missing/other-locale refs, preserve order.
     if block_type in _RECORD_BLOCK_TYPES:
         projected["records"] = _filter_public_related_records(
-            settings.get("records"), locale
+            settings.get("records"), locale, enrich=block_type != "related"
         )
 
     if block_type == "heading":
