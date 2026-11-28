@@ -39,7 +39,7 @@ CHAPTER = {"slug": "ch4", "title": "فضاهای برداری", "position": 4, "
 LESSON = {
     "slug": "linear-combinations",
     "title": "ترکیب خطی",
-    "position": 3,
+    "position": 2,
     "minutes": 20,
     "source_ref": "§4.1",
     "summary": "ترکیب خطی چیست، چطور ضریب‌ها را پیدا کنیم و چه وقت هیچ ضریبی وجود ندارد.",
