@@ -9,6 +9,7 @@ from django.conf import settings
 from django.utils.text import slugify
 
 from apps.composition.blocks import KIND_PAGE, KIND_STORY
+from apps.composition.lmd import extract_media_ids
 from apps.composition.models import CompositionPage
 from apps.content.html_sanitize import sanitize_html
 from apps.media.models import Media
@@ -97,6 +98,9 @@ def _collect_media_ids(page: CompositionPage) -> set[int]:
                 pk = _coerce_canonical_pk(media_id)
                 if pk is not None:
                     ids.add(pk)
+            lmd = settings.get("lmd")
+            if isinstance(lmd, str):
+                ids.update(extract_media_ids(lmd))
     return ids
 
 
@@ -349,6 +353,14 @@ def _project_settings(
             if item_pk is not None and item_pk in media_map:
                 items.append(media_map[item_pk])
         projected["media"] = items
+    if block_type == "lesson_text" and isinstance(settings.get("lmd"), str):
+        # Raw LMD is compiled (and escaped) by the public site at build time;
+        # figures resolve only to active public media.
+        projected["media"] = {
+            str(pk): media_map[pk]
+            for pk in sorted(extract_media_ids(settings["lmd"]))
+            if pk in media_map
+        }
     return projected
 
 
@@ -376,6 +388,9 @@ def _collect_snapshot_media_ids(snap_sections: list[dict]) -> set[int]:
                 pk = _coerce_canonical_pk(media_id)
                 if pk is not None:
                     ids.add(pk)
+            lmd = settings.get("lmd")
+            if isinstance(lmd, str):
+                ids.update(extract_media_ids(lmd))
     return ids
 
 

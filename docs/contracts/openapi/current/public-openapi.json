@@ -566,6 +566,65 @@
         "title": "CaseStudyOut",
         "type": "object"
       },
+      "ChapterOut": {
+        "description": "Course chapter with its published lessons (Learning plan B-L03).",
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonCardOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_ref": {
+            "default": "",
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterOut",
+        "type": "object"
+      },
+      "ChapterRefOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterRefOut",
+        "type": "object"
+      },
       "CollaboratorOut": {
         "description": "Approved collaborator credit only.",
         "properties": {
@@ -823,8 +882,25 @@
             "title": "Body",
             "type": "string"
           },
+          "chapter_count": {
+            "default": 0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
           "course_format": {
             "title": "Course Format",
+            "type": "string"
+          },
+          "course_kind": {
+            "default": "teaching",
+            "title": "Course Kind",
             "type": "string"
           },
           "course_language": {
@@ -847,6 +923,18 @@
             "title": "Description",
             "type": "string"
           },
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermOut"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "institution": {
+            "default": "",
+            "title": "Institution",
+            "type": "string"
+          },
           "last_updated": {
             "anyOf": [
               {
@@ -858,6 +946,11 @@
               }
             ],
             "title": "Last Updated"
+          },
+          "lesson_count": {
+            "default": 0,
+            "title": "Lesson Count",
+            "type": "integer"
           },
           "level": {
             "title": "Level",
@@ -912,6 +1005,21 @@
             "title": "Slug",
             "type": "string"
           },
+          "source_authors": {
+            "default": "",
+            "title": "Source Authors",
+            "type": "string"
+          },
+          "source_edition": {
+            "default": "",
+            "title": "Source Edition",
+            "type": "string"
+          },
+          "source_title": {
+            "default": "",
+            "title": "Source Title",
+            "type": "string"
+          },
           "story": {
             "anyOf": [
               {
@@ -921,6 +1029,11 @@
                 "type": "null"
               }
             ]
+          },
+          "term": {
+            "default": "",
+            "title": "Term",
+            "type": "string"
           },
           "title": {
             "title": "Title",
@@ -966,8 +1079,18 @@
             "title": "Availability",
             "type": "string"
           },
+          "chapter_count": {
+            "default": 0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
           "course_format": {
             "title": "Course Format",
+            "type": "string"
+          },
+          "course_kind": {
+            "default": "teaching",
+            "title": "Course Kind",
             "type": "string"
           },
           "course_language": {
@@ -976,6 +1099,11 @@
           },
           "description": {
             "title": "Description",
+            "type": "string"
+          },
+          "institution": {
+            "default": "",
+            "title": "Institution",
             "type": "string"
           },
           "last_updated": {
@@ -989,6 +1117,11 @@
               }
             ],
             "title": "Last Updated"
+          },
+          "lesson_count": {
+            "default": 0,
+            "title": "Lesson Count",
+            "type": "integer"
           },
           "level": {
             "title": "Level",
@@ -1016,6 +1149,26 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "source_authors": {
+            "default": "",
+            "title": "Source Authors",
+            "type": "string"
+          },
+          "source_edition": {
+            "default": "",
+            "title": "Source Edition",
+            "type": "string"
+          },
+          "source_title": {
+            "default": "",
+            "title": "Source Title",
+            "type": "string"
+          },
+          "term": {
+            "default": "",
+            "title": "Term",
             "type": "string"
           },
           "title": {
@@ -1740,6 +1893,34 @@
         "title": "GalleryImageOut",
         "type": "object"
       },
+      "GlossaryTermOut": {
+        "properties": {
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "term_alt": {
+            "default": "",
+            "title": "Term Alt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "term"
+        ],
+        "title": "GlossaryTermOut",
+        "type": "object"
+      },
       "GraphEdgePublicOut": {
         "description": "Public edge - camelCase mapping of GraphEdge (blank explanation omitted).",
         "properties": {
@@ -2092,13 +2273,34 @@
       "LessonCardOut": {
         "description": "Public lesson card projection for course lesson list (§I05).",
         "properties": {
+          "chapterSlug": {
+            "default": "",
+            "title": "Chapterslug",
+            "type": "string"
+          },
           "courseSlug": {
             "title": "Courseslug",
+            "type": "string"
+          },
+          "lessonKind": {
+            "default": "lesson",
+            "title": "Lessonkind",
             "type": "string"
           },
           "locale": {
             "title": "Locale",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "position": {
             "title": "Position",
@@ -2138,13 +2340,39 @@
             "title": "Alternates",
             "type": "array"
           },
+          "chapter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChapterRefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "courseSlug": {
             "title": "Courseslug",
+            "type": "string"
+          },
+          "lessonKind": {
+            "default": "lesson",
+            "title": "Lessonkind",
             "type": "string"
           },
           "locale": {
             "title": "Locale",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "next": {
             "anyOf": [
@@ -2155,6 +2383,13 @@
                 "type": "null"
               }
             ]
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Objectives",
+            "type": "array"
           },
           "position": {
             "title": "Position",
@@ -2189,6 +2424,11 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "default": "",
+            "title": "Sourceref",
             "type": "string"
           },
           "story": {

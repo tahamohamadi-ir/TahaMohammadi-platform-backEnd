@@ -54,10 +54,12 @@ from apps.content.models import (
     Article,
     ArticleSlugRedirect,
     Book,
+    Chapter,
     Collection,
     Course,
     CreativeWork,
     Download,
+    GlossaryTerm,
     GraphNode,
     GraphNodeRelated,
     GraphVersion,
@@ -1438,6 +1440,14 @@ class CourseListOut(Schema):
     slug: str
     title: str
     description: str
+    course_kind: str = "teaching"
+    source_title: str = ""
+    source_authors: str = ""
+    source_edition: str = ""
+    institution: str = ""
+    term: str = ""
+    lesson_count: int = 0
+    chapter_count: int = 0
     level: str
     course_format: str
     course_language: str
@@ -1447,6 +1457,122 @@ class CourseListOut(Schema):
     published_at: datetime | None
     updated_at: datetime | None
 
+    @staticmethod
+    def resolve_lesson_count(obj: Course) -> int:
+        return sum(len(ch["lessons"]) for ch in _course_outline(obj))
+
+    @staticmethod
+    def resolve_chapter_count(obj: Course) -> int:
+        return sum(1 for ch in _course_outline(obj) if ch["slug"])
+
+
+class LessonCardOut(Schema):
+    """Public lesson card projection for course lesson list (§I05)."""
+
+    locale: str
+    slug: str
+    title: str
+    summary: str
+    courseSlug: str
+    position: int
+    lessonKind: str = "lesson"
+    minutes: int | None = None
+    chapterSlug: str = ""
+
+
+class ChapterOut(Schema):
+    """Course chapter with its published lessons (Learning plan B-L03)."""
+
+    slug: str
+    title: str
+    summary: str = ""
+    source_ref: str = ""
+    position: int = 0
+    lessons: list[LessonCardOut] = Field(default_factory=list)
+
+
+class GlossaryTermOut(Schema):
+    slug: str
+    term: str
+    term_alt: str = ""
+    definition: str = ""
+
+
+class ChapterRefOut(Schema):
+    slug: str
+    title: str
+
+
+def _lesson_card(item, course_slug: str) -> LessonCardOut:
+    chapter = getattr(item, "chapter", None)
+    return LessonCardOut(
+        locale=item.locale,
+        slug=item.slug,
+        title=item.title,
+        summary=item.summary or "",
+        courseSlug=course_slug,
+        position=item.position,
+        lessonKind=getattr(item, "lesson_kind", "") or "lesson",
+        minutes=getattr(item, "minutes", None),
+        chapterSlug=chapter.slug if chapter is not None else "",
+    )
+
+
+def _published_course_lessons(course: Course) -> list:
+    lessons = list(
+        Lesson.objects.public()
+        .filter(course_id=course.pk, locale=course.locale)
+        .select_related("chapter")
+        .order_by("position", "id")
+    )
+    for extra in published_list_extras(Lesson, "lesson", course.locale, {i.pk for i in lessons}):
+        if getattr(extra, "course_id", None) == course.pk:
+            lessons.append(extra)
+    return order_like(lessons, "position", "id")
+
+
+def _course_outline(course: Course) -> list[dict]:
+    """Chapters (in order) holding published lessons; chapterless lessons last."""
+    cache = getattr(course, "_outline_cache", None)
+    if cache is not None:
+        return cache
+    lessons = _published_course_lessons(course)
+    chapters = list(Chapter.objects.filter(course_id=course.pk).order_by("position", "slug"))
+    by_chapter: dict[int | None, list] = {}
+    for lesson in lessons:
+        by_chapter.setdefault(getattr(lesson, "chapter_id", None), []).append(lesson)
+    outline = [
+        {
+            "slug": ch.slug,
+            "title": ch.title,
+            "summary": ch.summary or "",
+            "source_ref": ch.source_ref or "",
+            "position": ch.position,
+            "lessons": [_lesson_card(item, course.slug) for item in by_chapter[ch.pk]],
+        }
+        for ch in chapters
+        if by_chapter.get(ch.pk)
+    ]
+    known = {ch.pk for ch in chapters}
+    loose = [item for key, items in by_chapter.items() if key not in known for item in items]
+    if loose:
+        loose = order_like(loose, "position", "id")
+        outline.append(
+            {
+                "slug": "",
+                "title": "",
+                "summary": "",
+                "source_ref": "",
+                "position": len(outline),
+                "lessons": [_lesson_card(item, course.slug) for item in loose],
+            }
+        )
+    try:
+        course._outline_cache = outline
+    except AttributeError:
+        pass
+    return outline
+
 
 class CourseDetailOut(CourseListOut, PublicPublicationMetadataMixinOut):
     body: str
@@ -1455,6 +1581,21 @@ class CourseDetailOut(CourseListOut, PublicPublicationMetadataMixinOut):
     accessibility_notes: str
     cover: dict | None = None
     story: StoryDocumentOut | None = None
+    chapters: list[ChapterOut] = Field(default_factory=list)
+    glossary: list[GlossaryTermOut] = Field(default_factory=list)
+
+    @staticmethod
+    def resolve_chapters(obj: Course) -> list[dict]:
+        return _course_outline(obj)
+
+    @staticmethod
+    def resolve_glossary(obj: Course) -> list[dict]:
+        if not getattr(obj, "pk", None):
+            return []
+        return [
+            {"slug": t.slug, "term": t.term, "term_alt": t.term_alt, "definition": t.definition}
+            for t in GlossaryTerm.objects.filter(course_id=obj.pk).order_by("term")
+        ]
 
     @staticmethod
     def resolve_story(obj: Course) -> dict | None:
@@ -1474,17 +1615,6 @@ class CourseDetailOut(CourseListOut, PublicPublicationMetadataMixinOut):
         return public_media_ref(getattr(obj, "cover_media", None), request, locale=obj.locale)
 
 
-class LessonCardOut(Schema):
-    """Public lesson card projection for course lesson list (§I05)."""
-
-    locale: str
-    slug: str
-    title: str
-    summary: str
-    courseSlug: str
-    position: int
-
-
 class LessonListOut(Schema):
     """Paginated/counted lesson list for a course (§I05)."""
 
@@ -1501,6 +1631,11 @@ class LessonDetailOut(Schema):
     summary: str
     courseSlug: str
     position: int
+    lessonKind: str = "lesson"
+    minutes: int | None = None
+    sourceRef: str = ""
+    objectives: list[str] = Field(default_factory=list)
+    chapter: ChapterRefOut | None = None
     story: StoryDocumentOut | None = None
     resources: list[WorkRefOut] = Field(default_factory=list)
     previous: WorkRefOut | None = None
@@ -2003,17 +2138,7 @@ def list_lessons(request, locale: str, course: str | None = None) -> LessonListO
             continue
         lessons.append(extra)
     lessons = order_like(lessons, "position", "id")
-    items = [
-        LessonCardOut(
-            locale=item.locale,
-            slug=item.slug,
-            title=item.title,
-            summary=item.summary or "",
-            courseSlug=parent_course.slug,
-            position=item.position,
-        )
-        for item in lessons
-    ]
+    items = [_lesson_card(item, parent_course.slug) for item in lessons]
     return LessonListOut(count=len(items), items=items)
 
 
@@ -2104,6 +2229,19 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
         summary=lesson.summary or "",
         courseSlug=parent_course.slug,
         position=lesson.position,
+        lessonKind=getattr(lesson, "lesson_kind", "") or "lesson",
+        minutes=getattr(lesson, "minutes", None),
+        sourceRef=getattr(lesson, "source_ref", "") or "",
+        objectives=[
+            line.strip()
+            for line in (getattr(lesson, "objectives", "") or "").splitlines()
+            if line.strip()
+        ],
+        chapter=(
+            ChapterRefOut(slug=lesson.chapter.slug, title=lesson.chapter.title)
+            if getattr(lesson, "chapter", None) is not None
+            else None
+        ),
         story=story_doc,
         resources=resources,
         previous=prev_ref,

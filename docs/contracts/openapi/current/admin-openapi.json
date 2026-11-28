@@ -1965,6 +1965,143 @@
         "title": "CaseStudyFundingOut",
         "type": "object"
       },
+      "ChapterAdminOut": {
+        "properties": {
+          "courseId": {
+            "title": "Courseid",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lessonCount": {
+            "title": "Lessoncount",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "title": "Sourceref",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "slug",
+          "title",
+          "summary",
+          "sourceRef",
+          "position",
+          "lessonCount"
+        ],
+        "title": "ChapterAdminOut",
+        "type": "object"
+      },
+      "ChapterIn": {
+        "properties": {
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "default": "",
+            "title": "Sourceref",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterIn",
+        "type": "object"
+      },
+      "ChapterPatchIn": {
+        "properties": {
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "sourceRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceref"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ChapterPatchIn",
+        "type": "object"
+      },
       "CompositionBlockOut": {
         "properties": {
           "blockType": {
@@ -4891,6 +5028,19 @@
         "title": "RecoveryCodesOut",
         "type": "object"
       },
+      "ReorderIn": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "title": "ReorderIn",
+        "type": "object"
+      },
       "RetryJobIn": {
         "description": "Empty payload for job retry.",
         "properties": {},
@@ -5421,6 +5571,122 @@
           }
         },
         "title": "TagUpdateIn",
+        "type": "object"
+      },
+      "TermIn": {
+        "properties": {
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "termAlt": {
+            "default": "",
+            "title": "Termalt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "term"
+        ],
+        "title": "TermIn",
+        "type": "object"
+      },
+      "TermOut": {
+        "properties": {
+          "courseId": {
+            "title": "Courseid",
+            "type": "integer"
+          },
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "termAlt": {
+            "title": "Termalt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "slug",
+          "term",
+          "termAlt",
+          "definition"
+        ],
+        "title": "TermOut",
+        "type": "object"
+      },
+      "TermPatchIn": {
+        "properties": {
+          "definition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "term": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term"
+          },
+          "termAlt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termalt"
+          }
+        },
+        "title": "TermPatchIn",
         "type": "object"
       },
       "TimelineAdminOut": {
@@ -8624,6 +8890,334 @@
           }
         },
         "summary": "Dry-run validation of a home composition payload (no writes)."
+      }
+    },
+    "/api/v1/admin/learning/chapters/{chapter_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_learning_delete_chapter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Chapter",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_chapter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Chapter",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/chapters": {
+      "get": {
+        "operationId": "apps_api_admin_learning_list_chapters",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterAdminOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Chapters",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_learning_create_chapter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterAdminOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Chapter",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/chapters/reorder": {
+      "post": {
+        "operationId": "apps_api_admin_learning_reorder_chapters",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterAdminOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Reorder Chapters",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/glossary": {
+      "get": {
+        "operationId": "apps_api_admin_learning_list_terms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TermOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Terms",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_learning_create_term",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Term",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/glossary/{term_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_learning_delete_term",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Term",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_term",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Term",
+        "tags": [
+          "learning"
+        ]
       }
     },
     "/api/v1/admin/media": {

@@ -302,6 +302,11 @@ from apps.api.admin_publication_jobs import publication_jobs_router  # noqa: E40
 
 admin_api.add_router("/publication-jobs", publication_jobs_router)
 
+# Learning plan B-L01/A-L01: course chapters and glossary.
+from apps.api.admin_learning import learning_router  # noqa: E402
+
+admin_api.add_router("/learning", learning_router)
+
 # PU-20-events: aggregate analytics reporting router.
 from apps.analytics.api import analytics_admin_router  # noqa: E402
 

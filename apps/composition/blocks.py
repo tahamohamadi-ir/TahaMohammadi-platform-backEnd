@@ -48,6 +48,7 @@ STORY_BLOCK_TYPES: list[str] = [
     "before_after",
     "slider",
     "divider",
+    "lesson_text",
 ]
 # Backward-compatible alias: landing catalog (existing admin tests).
 BLOCK_TYPES: list[str] = list(LANDING_BLOCK_TYPES)
@@ -64,6 +65,7 @@ BLOCK_TYPE_LABELS_FA: dict[str, str] = {
     "video": "ویدیو",
     "audio": "صوت",
     "math": "فرمول",
+    "lesson_text": "متن درس",
     "code": "کد",
     "table": "جدول",
     "file": "فایل",
@@ -213,6 +215,13 @@ STORY_BLOCK_FIELD_SPECS: list[dict] = [
             {"key": "caption", "label": "شرح", "type": "text"},
         ],
         "mediaFamily": "audio",
+    },
+    {
+        "type": "lesson_text",
+        "required": ["lmd"],
+        "fields": [
+            {"key": "lmd", "label": "متن درس (درس‌نویس: Markdown + LaTeX)", "type": "textarea"},
+        ],
     },
     {
         "type": "math",
@@ -1085,6 +1094,23 @@ def _validate_page_items(block_type: str, key: str, items: list) -> None:
             )
 
 
+def _validate_lesson_text(settings: dict) -> None:
+    from apps.composition.lmd import validate_lmd
+
+    value = settings.get("lmd")
+    if not isinstance(value, str):
+        raise BlockValidationError("Setting 'lmd' must be a string.")
+
+    def media_exists(pk: int) -> bool:
+        return Media.objects.filter(pk=pk).exists()
+
+    issues = validate_lmd(value, media_exists=media_exists)
+    if issues:
+        shown = "; ".join(str(issue) for issue in issues[:5])
+        more = f" (+{len(issues) - 5} more)" if len(issues) > 5 else ""
+        raise BlockValidationError(f"Lesson text is invalid: {shown}{more}")
+
+
 def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING) -> None:
     """Fail-closed validation of a block's ``settings`` dict (raises on error)."""
     if kind not in VALID_KINDS:
@@ -1107,6 +1133,9 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
 
     if block_type == "table":
         _validate_table_settings(settings)
+
+    if block_type == "lesson_text":
+        _validate_lesson_text(settings)
 
     media_fam = spec.get("mediaFamily")
     for key, value in settings.items():

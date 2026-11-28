@@ -1,5 +1,5 @@
 {
-  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals",
+  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals",
   "acceptanceRecord": "Docs/03-contracts/OPENAPI-ACCEPTANCE.md",
   "accessEvidence": {
     "admin": "Back-End/tests/test_admin_openapi.py",
@@ -8,17 +8,17 @@
   },
   "artifacts": {
     "admin-openapi.json": {
-      "paths": 79,
-      "sha256": "8a15e4e22091b3d15aa1fd4048fdb90cdd3a8c13bd297a1481a32138d33b34ac",
+      "paths": 84,
+      "sha256": "e8bf8696a544f82a6d8fdc258e385bddbeeff3cc37648872d245e6925c3ea222",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
-      "operations": 163,
-      "sha256": "c60d76ebd2a139b29bcb420ea606546b575555c34d006fafc6014971dc864ed6"
+      "operations": 172,
+      "sha256": "da99476693acabd63080e0a1870622f7c71a21110f9e4a07bdd1723b2a7e8535"
     },
     "public-openapi.json": {
       "paths": 53,
-      "sha256": "1c841e832cb5a0640320abdadc2c9645e4629f763d01944b1ddea8fee2e93bd5",
+      "sha256": "d5ab05c2b586577de0766086f75dba5fd2f4969c79d24454e13c4ce3b1a079ed",
       "version": "0.4.0"
     }
   },
