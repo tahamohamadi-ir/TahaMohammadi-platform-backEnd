@@ -57,6 +57,12 @@ CHAPTERS = [
         "source_ref": "Larson 8e, Ch. 2",
     },
     {
+        "slug": "ch3",
+        "title": "دترمینان‌ها",
+        "position": 3,
+        "source_ref": "Larson 8e, Ch. 3",
+    },
+    {
         "slug": "ch4",
         "title": "فضاهای برداری",
         "position": 4,
@@ -168,6 +174,75 @@ LESSONS = [
             "تجزیهٔ LU و حل دستگاه با آن"
         ),
         "file": "elementary-matrices.fa.lmd",
+    },
+    {
+        "chapter": "ch3",
+        "slug": "det-2x2",
+        "title": "دترمینان ۲×۲ و معنای هندسی",
+        "position": 0,
+        "minutes": 20,
+        "source_ref": "§3.1",
+        "summary": "دترمینان یک ماتریس ۲×۲، مساحت متوازی‌الاضلاع و دترمینان صفر.",
+        "objectives": (
+            "محاسبهٔ دترمینان ۲×۲ بدون خطای علامت\n"
+            "تفسیر دترمینان به‌عنوان مساحت\n"
+            "ربط دادن دترمینان صفر به تکین بودن"
+        ),
+        "file": "det-2x2.fa.lmd",
+    },
+    {
+        "chapter": "ch3",
+        "slug": "cofactor-expansion",
+        "title": "مینور، کوفاکتور و بسط لاپلاس",
+        "position": 1,
+        "minutes": 30,
+        "source_ref": "§3.1",
+        "summary": "دترمینان ماتریس‌های بزرگ با بسط کوفاکتوری، روش ساروس و ماتریس‌های مثلثی.",
+        "objectives": (
+            "محاسبهٔ مینور و کوفاکتور\n"
+            "بسط لاپلاس روی بهترین سطر یا ستون\n"
+            "ساروس برای ۳×۳ و دترمینان ماتریس مثلثی"
+        ),
+        "file": "cofactor-expansion.fa.lmd",
+    },
+    {
+        "chapter": "ch3",
+        "slug": "det-row-operations",
+        "title": "عملیات سطری و دترمینان",
+        "position": 2,
+        "minutes": 30,
+        "source_ref": "§3.2",
+        "summary": "اثر هر عمل سطری بر دترمینان، محاسبه با کاهش سطری و تشخیص دترمینان صفر.",
+        "objectives": (
+            "دانستن اثر سه عمل سطری\nمحاسبهٔ دترمینان با مثلثی کردن\nتشخیص آشکار دترمینان صفر"
+        ),
+        "file": "det-row-operations.fa.lmd",
+    },
+    {
+        "chapter": "ch3",
+        "slug": "det-properties",
+        "title": "ویژگی‌های دترمینان",
+        "position": 3,
+        "minutes": 25,
+        "source_ref": "§3.3",
+        "summary": "دترمینان حاصل‌ضرب، ضرب در عدد، معکوس و ترانهاده، و شرط وارون‌پذیری.",
+        "objectives": (
+            "به‌کار بردن det(AB) = det A · det B\n"
+            "محاسبهٔ det(cA)، det(A⁻¹) و det(Aᵀ)\n"
+            "تشخیص وارون‌پذیری با دترمینان"
+        ),
+        "file": "det-properties.fa.lmd",
+    },
+    {
+        "chapter": "ch3",
+        "slug": "det-applications",
+        "title": "کاربردها: الحاقی، کرامر و مساحت",
+        "position": 4,
+        "minutes": 30,
+        "source_ref": "§3.4",
+        "summary": "ماتریس الحاقی و معکوس، قاعدهٔ کرامر، و مساحت مثلث و هم‌خطی با دترمینان.",
+        "objectives": ("ساختن ماتریس الحاقی\nحل دستگاه با قاعدهٔ کرامر\nمحاسبهٔ مساحت و آزمون هم‌خطی"),
+        "file": "det-applications.fa.lmd",
     },
     {
         "chapter": "ch4",
