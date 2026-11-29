@@ -198,3 +198,17 @@ def test_export_import_export_round_trip(admin_api_client, course):
     r = _post(admin_api_client, course, "commit", first, acceptWarnings=True)
     assert r.status_code == 200, r.json()
     assert export_bundle(Course.objects.get(pk=course.pk), ["ch3"]) == first
+
+
+def test_lesson_learning_state_and_update(admin_api_client, course):
+    fa = _imported(admin_api_client, course)
+    url = f"/api/v1/admin/learning/lessons/{fa.pk}/learning"
+    data = admin_api_client.get(url).json()
+    assert data["twin"]["locale"] == "en" and data["requires"] == ["det-2x2"]
+    assert "cofactor-expansion" not in [x["slug"] for x in data["courseLessons"]]
+    r = admin_api_client.put(
+        url, {"concepts": ["minor"], "requires": []}, content_type="application/json"
+    )
+    assert r.status_code == 200 and r.json()["requires"] == [] and r.json()["concepts"] == ["minor"]
+    bad = admin_api_client.put(url, {"requires": ["nope"]}, content_type="application/json")
+    assert bad.status_code == 400

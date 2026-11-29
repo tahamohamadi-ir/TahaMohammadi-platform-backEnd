@@ -1,5 +1,5 @@
 {
-  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair and build-status (5 paths, 5 operations); additive only, zero removals",
+  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair, lesson learning state and build-status (6 paths, 7 operations); additive only, zero removals",
   "acceptanceRecord": "Docs/03-contracts/OPENAPI-ACCEPTANCE.md",
   "accessEvidence": {
     "admin": "Back-End/tests/test_admin_openapi.py",
@@ -8,13 +8,13 @@
   },
   "artifacts": {
     "admin-openapi.json": {
-      "paths": 89,
-      "sha256": "d3be58572e04a7b346a074f5b18cf7433e6b6d9f0e4feb02257ef170a00bc4b4",
+      "paths": 90,
+      "sha256": "059b26e937b9af80d688988b2b03ce9d0330a1a2436ffd3178000e7e397e3e0a",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
-      "operations": 177,
-      "sha256": "88fd25fec7d09c42159f319c568a14fb293e2fdeda6c2201c330affeabc4240c"
+      "operations": 179,
+      "sha256": "ab8953ecf1e70c15c3b5230d78a915c7f136d632d4a8e11260fe43e43cbf2042"
     },
     "public-openapi.json": {
       "paths": 53,

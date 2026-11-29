@@ -3146,6 +3146,24 @@
         "title": "ContentUpdateIn",
         "type": "object"
       },
+      "CourseLessonOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "CourseLessonOut",
+        "type": "object"
+      },
       "CurrentDocumentOut": {
         "description": "Admin projection of one current CV/resume media slot.",
         "properties": {
@@ -3854,6 +3872,103 @@
           "errors"
         ],
         "title": "ImportReportOut",
+        "type": "object"
+      },
+      "LessonLearningIn": {
+        "properties": {
+          "concepts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concepts"
+          },
+          "requires": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requires"
+          }
+        },
+        "title": "LessonLearningIn",
+        "type": "object"
+      },
+      "LessonLearningOut": {
+        "properties": {
+          "concepts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
+          "courseLessons": {
+            "items": {
+              "$ref": "#/components/schemas/CourseLessonOut"
+            },
+            "title": "Courselessons",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          },
+          "reviewChecks": {
+            "additionalProperties": true,
+            "title": "Reviewchecks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "twin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status",
+          "reviewChecks",
+          "concepts",
+          "requires",
+          "courseLessons"
+        ],
+        "title": "LessonLearningOut",
         "type": "object"
       },
       "LocaleTranslationOut": {
@@ -6260,6 +6375,29 @@
           }
         },
         "title": "TranslationQueueOut",
+        "type": "object"
+      },
+      "TwinOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status"
+        ],
+        "title": "TwinOut",
         "type": "object"
       }
     }
@@ -9605,6 +9743,79 @@
           }
         },
         "summary": "Update Term",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/learning": {
+      "get": {
+        "operationId": "apps_api_admin_learning_get_lesson_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonLearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Lesson Learning",
+        "tags": [
+          "learning"
+        ]
+      },
+      "put": {
+        "description": "Set a lesson's concepts and prerequisites (same course and locale).",
+        "operationId": "apps_api_admin_learning_put_lesson_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonLearningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonLearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Put Lesson Learning",
         "tags": [
           "learning"
         ]

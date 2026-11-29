@@ -514,3 +514,86 @@ def build_status(request):
 
     _require_admin_otp(request)
     return recent_site_builds()
+
+
+# ------------------------------------------------ lesson learning state (A1-02, A1-03)
+
+
+class TwinOut(Schema):
+    id: int
+    locale: str
+    status: str
+
+
+class CourseLessonOut(Schema):
+    slug: str
+    title: str
+
+
+class LessonLearningOut(Schema):
+    id: int
+    locale: str
+    status: str
+    reviewChecks: dict
+    concepts: list[str]
+    requires: list[str]
+    twin: TwinOut | None = None
+    courseLessons: list[CourseLessonOut]
+
+
+class LessonLearningIn(Schema):
+    concepts: list[str] | None = None
+    requires: list[str] | None = None
+
+
+def _learning_out(row: Lesson) -> LessonLearningOut:
+    twin = _twin(row)
+    return LessonLearningOut(
+        id=row.pk,
+        locale=row.locale,
+        status=row.status,
+        reviewChecks=_checks(row),
+        concepts=[str(c) for c in (row.concepts or [])],
+        requires=sorted(row.requires.values_list("slug", flat=True)),
+        twin=TwinOut(id=twin.pk, locale=twin.locale, status=twin.status) if twin else None,
+        courseLessons=[
+            CourseLessonOut(slug=r.slug, title=r.title)
+            for r in Lesson.objects.filter(course_id=row.course_id, locale=row.locale)
+            .exclude(pk=row.pk)
+            .order_by("chapter__position", "position", "slug")
+        ],
+    )
+
+
+@learning_router.get("/lessons/{lesson_id}/learning", response=LessonLearningOut)
+def get_lesson_learning(request, lesson_id: int):
+    _require_admin_otp(request)
+    return _learning_out(_lesson_row(lesson_id))
+
+
+@learning_router.put("/lessons/{lesson_id}/learning", response=LessonLearningOut)
+def put_lesson_learning(request, lesson_id: int, body: LessonLearningIn):
+    """Set a lesson's concepts and prerequisites (same course and locale)."""
+    _require_admin_otp(request)
+    _check_csrf(request)
+    row = _lesson_row(lesson_id)
+    if body.concepts is not None:
+        concepts = [c.strip() for c in body.concepts if c.strip()]
+        if any(not _SLUG.match(c) or len(c) > 120 for c in concepts) or len(concepts) > 50:
+            raise AdminError(
+                400, "VALIDATION", "concepts must be slugs.", fields={"fields": ["concepts"]}
+            )
+        row.concepts = list(dict.fromkeys(concepts))
+        row.save(update_fields=["concepts", "updated_at"])
+    if body.requires is not None:
+        wanted = set(body.requires) - {row.slug}
+        found = Lesson.objects.filter(course_id=row.course_id, locale=row.locale, slug__in=wanted)
+        if found.count() != len(wanted):
+            raise AdminError(
+                400,
+                "VALIDATION",
+                "requires must list lessons of the same course.",
+                fields={"fields": ["requires"]},
+            )
+        row.requires.set(found)
+    return _learning_out(row)

@@ -151,6 +151,8 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/preview` | Import Preview |
 | admin | DELETE | `/api/v1/admin/learning/glossary/{term_id}` | Delete Term |
 | admin | PATCH | `/api/v1/admin/learning/glossary/{term_id}` | Update Term |
+| admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Get Lesson Learning |
+| admin | PUT | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Put Lesson Learning |
 | admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/publish-pair` | Publish Pair |
 | admin | PATCH | `/api/v1/admin/learning/lessons/{lesson_id}/review-checks` | Update Review Checks |
 | admin | GET | `/api/v1/admin/media` | List media. |
