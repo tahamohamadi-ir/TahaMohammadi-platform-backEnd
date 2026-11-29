@@ -44,6 +44,7 @@ WIDGETS = frozenset(
         "formula",
         "matrix2d",
         "vectors",
+        "lines",
         "rowops",
         "hotspot",
         "gridworld",

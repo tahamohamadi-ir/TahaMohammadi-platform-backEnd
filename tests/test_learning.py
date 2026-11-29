@@ -161,7 +161,7 @@ def test_lesson_detail_exposes_chapter_kind_and_objectives():
     ch = Chapter.objects.create(course=course, slug="ch4", title="Vector spaces")
     _lesson(course, "lc", 3, ch, minutes=20, source_ref="§4.1", objectives="first\n\n second ")
     data = Client().get("/api/v1/lessons/fa/la/lc").json()
-    assert data["chapter"] == {"slug": "ch4", "title": "Vector spaces"}
+    assert data["chapter"] == {"slug": "ch4", "title": "Vector spaces", "position": 0}
     assert data["lessonKind"] == "lesson"
     assert data["minutes"] == 20
     assert data["sourceRef"] == "§4.1"
@@ -268,4 +268,24 @@ def test_seed_learning_creates_drafts_once():
     assert lesson.chapter.slug == "ch4"
     block = lesson.story.sections.get().blocks.get()
     assert block.block_type == "lesson_text"
-    assert Lesson.objects.count() == 1
+    assert Lesson.objects.count() == 4
+    assert list(
+        Lesson.objects.filter(chapter__slug="ch1")
+        .order_by("position")
+        .values_list("slug", flat=True)
+    ) == ["linear-systems", "elimination", "gauss-jordan"]
+
+
+def test_seed_learning_publish_and_course_order():
+    call_command("seed_learning", "--publish")
+    data = Client().get("/api/courses/fa/elementary-linear-algebra").json()
+    assert [c["slug"] for c in data["chapters"]] == ["ch1", "ch4"]
+    assert [lesson["slug"] for lesson in data["chapters"][0]["lessons"]] == [
+        "linear-systems",
+        "elimination",
+        "gauss-jordan",
+    ]
+    detail = Client().get("/api/v1/lessons/fa/elementary-linear-algebra/gauss-jordan").json()
+    assert detail["previous"]["slug"] == "elimination"
+    assert detail["next"]["slug"] == "linear-combinations"
+    assert detail["chapter"]["position"] == 1

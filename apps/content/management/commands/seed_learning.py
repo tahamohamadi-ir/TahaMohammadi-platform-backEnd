@@ -1,12 +1,16 @@
-"""Seed the pilot Learning course as drafts (Learning plan C-L02).
+"""Seed the Learning course: chapters and lessons from LMD files (Learning plan C-L02).
 
-Creates the "Elementary linear algebra" course (Persian), chapter 4 and the
-"Linear combinations" lesson with a one-block story. Everything is created as
-``draft``: the owner reviews and publishes from the admin. Existing records are
-left untouched unless ``--force`` is given, which replaces only the lesson's
-story blocks.
+Creates the "Elementary linear algebra" course (Persian) with its chapters and
+lessons, each lesson a story with one ``lesson_text`` block read from
+``apps/content/seeds/learning/*.lmd``. New records are created as ``draft``.
+Existing records are left untouched unless ``--force`` is given, which
+replaces lesson story blocks and lesson metadata.
 
-Usage: python manage.py seed_learning [--force]
+``--publish`` publishes the course and every seeded lesson the way the admin
+does: status, ``published_at`` and a publication snapshot for the record and
+its story. Already-published records get a fresh snapshot only with --force.
+
+Usage: python manage.py seed_learning [--force] [--publish]
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
 from apps.composition.blocks import KIND_STORY, validate_block_settings
 from apps.composition.models import CompositionBlock, CompositionPage, CompositionSection
@@ -26,7 +31,9 @@ COURSE = {
     "slug": "elementary-linear-algebra",
     "locale": "fa",
     "title": "جبر خطی مقدماتی",
-    "description": "یادداشت‌های درسی جبر خطی، فصل به فصل، با مثال حل‌شده، تمرین و صفحه‌های تعاملی.",
+    "description": (
+        "یادداشت‌های درسی جبر خطی، از اول و به ترتیب فصل‌ها، با مثال حل‌شده، تمرین و صفحه‌های تعاملی."
+    ),
     "course_kind": "study",
     "source_title": "Elementary Linear Algebra",
     "source_authors": "Ron Larson",
@@ -35,78 +42,182 @@ COURSE = {
     "course_format": "self_paced",
     "license": "all-rights-reserved",
 }
-CHAPTER = {"slug": "ch4", "title": "فضاهای برداری", "position": 4, "source_ref": "Larson 8e, Ch. 4"}
-LESSON = {
-    "slug": "linear-combinations",
-    "title": "ترکیب خطی",
-    "position": 2,
-    "minutes": 20,
-    "source_ref": "§4.1",
-    "summary": "ترکیب خطی چیست، چطور ضریب‌ها را پیدا کنیم و چه وقت هیچ ضریبی وجود ندارد.",
-    "objectives": "تشخیص اینکه یک بردار ترکیب خطی بردارهای دیگر هست یا نه\nپیدا کردن ضریب‌ها با حل یک دستگاه خطی",  # noqa: E501
-    "file": "linear-combinations.fa.lmd",
-}
+
+CHAPTERS = [
+    {
+        "slug": "ch1",
+        "title": "دستگاه‌های معادلات خطی",
+        "position": 1,
+        "source_ref": "Larson 8e, Ch. 1",
+    },
+    {
+        "slug": "ch4",
+        "title": "فضاهای برداری",
+        "position": 4,
+        "source_ref": "Larson 8e, Ch. 4",
+    },
+]
+
+# Positions are zero-based inside a chapter: position 0 is lesson 1.
+LESSONS = [
+    {
+        "chapter": "ch1",
+        "slug": "linear-systems",
+        "title": "معادلهٔ خطی و دستگاه خطی",
+        "position": 0,
+        "minutes": 25,
+        "source_ref": "§1.1",
+        "summary": "معادلهٔ خطی، مجموعهٔ جواب و سه حالتِ هر دستگاه: یک جواب، هیچ، بی‌نهایت.",
+        "objectives": (
+            "تشخیص معادلهٔ خطی\n"
+            "نوشتن مجموعهٔ جواب با پارامتر\n"
+            "تشخیص اینکه دستگاه یک جواب، هیچ جواب یا بی‌نهایت جواب دارد"
+        ),
+        "file": "linear-systems.fa.lmd",
+    },
+    {
+        "chapter": "ch1",
+        "slug": "elimination",
+        "title": "دستگاه‌های هم‌ارز و حذف گاوسی",
+        "position": 1,
+        "minutes": 30,
+        "source_ref": "§1.1–1.2",
+        "summary": "شکل پله‌ای، جایگذاری پسرو و سه عمل مقدماتی که جواب‌ها را عوض نمی‌کنند.",
+        "objectives": (
+            "حل دستگاه پله‌ای با جایگذاری پسرو\n"
+            "به‌کار بردن سه عمل مقدماتی\n"
+            "حل دستگاه سه‌مجهولی با حذف گاوسی"
+        ),
+        "file": "elimination.fa.lmd",
+    },
+    {
+        "chapter": "ch1",
+        "slug": "gauss-jordan",
+        "title": "ماتریس افزوده و حذف گاوس–جردن",
+        "position": 2,
+        "minutes": 30,
+        "source_ref": "§1.2",
+        "summary": "نوشتن دستگاه به‌صورت ماتریس، شکل پله‌ای سطری و خواندن جواب از سطر آخر.",
+        "objectives": (
+            "نوشتن ماتریس افزودهٔ یک دستگاه\n"
+            "تشخیص شکل پله‌ای و پله‌ای کاهش‌یافته\n"
+            "حل دستگاه با گاوس–جردن و تشخیص بی‌جواب یا بی‌نهایت جواب"
+        ),
+        "file": "gauss-jordan.fa.lmd",
+    },
+    {
+        "chapter": "ch4",
+        "slug": "linear-combinations",
+        "title": "ترکیب خطی",
+        "position": 2,
+        "minutes": 20,
+        "source_ref": "§4.1",
+        "summary": "ترکیب خطی چیست، چطور ضریب‌ها را پیدا کنیم و چه وقت هیچ ضریبی وجود ندارد.",
+        "objectives": (
+            "تشخیص اینکه یک بردار ترکیب خطی بردارهای دیگر هست یا نه\n"
+            "پیدا کردن ضریب‌ها با حل یک دستگاه خطی"
+        ),
+        "file": "linear-combinations.fa.lmd",
+    },
+]
+
+_LESSON_FIELDS = ("title", "position", "minutes", "source_ref", "summary", "objectives")
 
 
 class Command(BaseCommand):
-    help = "Create the pilot Learning course, chapter and lesson as drafts."
+    help = "Create (and optionally publish) the Learning course, its chapters and lessons."
 
     def add_arguments(self, parser) -> None:
-        parser.add_argument("--force", action="store_true", help="Replace the lesson story blocks.")
+        parser.add_argument(
+            "--force", action="store_true", help="Replace lesson story blocks and metadata."
+        )
+        parser.add_argument(
+            "--publish", action="store_true", help="Publish the course and seeded lessons."
+        )
 
     @transaction.atomic
     def handle(self, *args, **options) -> None:
-        force = options["force"]
+        force, publish = options["force"], options["publish"]
         course, created = Course.objects.get_or_create(
             locale=COURSE["locale"],
             slug=COURSE["slug"],
             defaults={k: v for k, v in COURSE.items() if k not in ("locale", "slug")}
             | {"status": "draft"},
         )
+        if not created and force:
+            course.description = COURSE["description"]
+            course.save(update_fields=["description"])
         self.stdout.write(f"course {course.slug}: {'created' if created else 'kept'}")
-        chapter, created = Chapter.objects.get_or_create(
-            course=course,
-            slug=CHAPTER["slug"],
-            defaults={k: v for k, v in CHAPTER.items() if k != "slug"},
-        )
-        self.stdout.write(f"chapter {chapter.slug}: {'created' if created else 'kept'}")
 
-        lmd = (SEEDS / LESSON["file"]).read_text(encoding="utf-8")
-        settings = {"lmd": lmd}
-        validate_block_settings("lesson_text", settings, kind=KIND_STORY)
-
-        lesson = Lesson.objects.filter(
-            course=course, locale=course.locale, slug=LESSON["slug"]
-        ).first()
-        if lesson is None:
-            story = CompositionPage.objects.create(
-                key=f"lesson-{course.slug}-{LESSON['slug']}-{course.locale}"[:120],
-                kind=KIND_STORY,
-                locale=course.locale,
-                title=LESSON["title"],
-                status="draft",
-            )
-            self._write_blocks(story, settings)
-            lesson = Lesson.objects.create(
+        chapters: dict[str, Chapter] = {}
+        for spec in CHAPTERS:
+            chapter, made = Chapter.objects.get_or_create(
                 course=course,
-                chapter=chapter,
-                locale=course.locale,
-                slug=LESSON["slug"],
-                title=LESSON["title"],
-                position=LESSON["position"],
-                minutes=LESSON["minutes"],
-                source_ref=LESSON["source_ref"],
-                summary=LESSON["summary"],
-                objectives=LESSON["objectives"],
-                story=story,
-                status="draft",
+                slug=spec["slug"],
+                defaults={k: v for k, v in spec.items() if k != "slug"},
             )
-            self.stdout.write(f"lesson {lesson.slug}: created")
-        elif force and lesson.story is not None:
-            self._write_blocks(lesson.story, settings)
-            self.stdout.write(f"lesson {lesson.slug}: story replaced")
-        else:
-            self.stdout.write(f"lesson {lesson.slug}: kept")
+            chapters[spec["slug"]] = chapter
+            self.stdout.write(f"chapter {chapter.slug}: {'created' if made else 'kept'}")
+
+        lessons: list[Lesson] = []
+        for spec in LESSONS:
+            settings = {"lmd": (SEEDS / spec["file"]).read_text(encoding="utf-8")}
+            validate_block_settings("lesson_text", settings, kind=KIND_STORY)
+            lesson = Lesson.objects.filter(
+                course=course, locale=course.locale, slug=spec["slug"]
+            ).first()
+            if lesson is None:
+                story = CompositionPage.objects.create(
+                    key=f"lesson-{course.slug}-{spec['slug']}-{course.locale}"[:120],
+                    kind=KIND_STORY,
+                    locale=course.locale,
+                    title=spec["title"],
+                    status="draft",
+                )
+                self._write_blocks(story, settings)
+                lesson = Lesson.objects.create(
+                    course=course,
+                    chapter=chapters[spec["chapter"]],
+                    locale=course.locale,
+                    slug=spec["slug"],
+                    story=story,
+                    status="draft",
+                    **{k: spec[k] for k in _LESSON_FIELDS},
+                )
+                self.stdout.write(f"lesson {lesson.slug}: created")
+            elif force:
+                for key in _LESSON_FIELDS:
+                    setattr(lesson, key, spec[key])
+                lesson.chapter = chapters[spec["chapter"]]
+                lesson.save()
+                if lesson.story is not None:
+                    self._write_blocks(lesson.story, settings)
+                self.stdout.write(f"lesson {lesson.slug}: updated")
+            else:
+                self.stdout.write(f"lesson {lesson.slug}: kept")
+            lessons.append(lesson)
+
+        if publish:
+            self._publish(course, "course", force)
+            for lesson in lessons:
+                self._publish(lesson, "lesson", force)
+
+    def _publish(self, item, entity: str, force: bool) -> None:
+        from apps.api.admin_content import _record_publication_snapshot
+
+        if item.status == "published" and not force:
+            self.stdout.write(f"{entity} {item.slug}: already published")
+            return
+        now = timezone.now()
+        story = getattr(item, "story", None)
+        if story is not None and story.status != "published":
+            story.status = "published"
+            story.save(update_fields=["status"])
+        item.status = "published"
+        item.published_at = item.published_at or now
+        item.save()
+        _record_publication_snapshot(item, entity)
+        self.stdout.write(f"{entity} {item.slug}: published")
 
     @staticmethod
     def _write_blocks(story: CompositionPage, settings: dict) -> None:

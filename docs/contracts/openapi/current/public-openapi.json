@@ -609,6 +609,11 @@
       },
       "ChapterRefOut": {
         "properties": {
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
