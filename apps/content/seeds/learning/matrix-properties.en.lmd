@@ -1,0 +1,127 @@
+## Addition and scalar multiplication
+
+:::intuition[Intuition]
+Matrix addition works entry by entry, so it inherits the familiar rules for adding numbers. Multiplication of two matrices introduces some new behavior.
+:::
+
+:::theorem[Rules · Addition and scalar multiplication]
+For matrices $A$, $B$, and $C$ of the same size and scalars $c$ and $d$:
+1. $A+B=B+A$ and $(A+B)+C=A+(B+C)$.
+2. For the zero matrix $O$ of the same size as $A$, $A+O=A$ and $A+(-A)=O$.
+3. $c(A+B)=cA+cB$, $(c+d)A=cA+dA$, and $(cd)A=c(dA)$.
+:::
+
+## Properties of matrix multiplication
+
+:::theorem[Rules · Matrix multiplication]
+When the dimensions are compatible:
+1. **Associativity:** $(AB)C=A(BC)$.
+2. **Distributivity:** $A(B+C)=AB+AC$ and $(A+B)C=AC+BC$.
+3. **Identity matrix:** $I_n$ has ones on the main diagonal and zeros elsewhere. For $A$ of size $m\times n$, $AI_n=A$ and $I_mA=A$.
+:::
+
+:::pitfall[Common pitfall · Scalar rules that can fail for matrices]
+- **Commutativity:** in general, $AB\neq BA$.
+- **Cancellation:** $AC=BC$ alone does not imply $A=B$.
+- **Zero products:** $AB=O$ is possible even when neither $A=O$ nor $B=O$ holds.
+:::
+
+::::example[Worked example]
+Show that $AB=O$ for $A=\begin{bmatrix}1&1\\1&1\end{bmatrix}$ and $B=\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$.
+
+:::solution
+1. The first row paired with the first column gives $1\cdot1+1\cdot(-1)=0$. Paired with the second column, it gives $1\cdot(-1)+1\cdot1=0$.
+2. The second row is identical to the first, so it gives the same zeros.
+3. Thus $AB=\begin{bmatrix}0&0\\0&0\end{bmatrix}$, even though $A\neq O$ and $B\neq O$.
+:::
+::::
+
+## The transpose
+
+:::definition[Definition · Transpose]
+To find the **transpose** of $A$, denoted by $A^T$, exchange rows and columns. Row $i$ of $A$ becomes column $i$ of $A^T$. If $A$ is $m\times n$, then $A^T$ is $n\times m$.
+:::
+
+For example,
+$$A=\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}\quad\Longrightarrow\quad A^T=\begin{bmatrix}1&4\\2&5\\3&6\end{bmatrix}.$$
+
+:::theorem[Rules · Transpose]
+$(A^T)^T=A$, $(A+B)^T=A^T+B^T$, and $(cA)^T=cA^T$. Transposing a product reverses its factors: $(AB)^T=B^TA^T$.
+:::
+
+:::note
+A matrix is **symmetric** if $A^T=A$, as in $\begin{bmatrix}2&5\\5&-1\end{bmatrix}$. Symmetric matrices play a central role later in the study of eigenvalues.
+:::
+
+## Check your understanding
+
+```quiz
+id: ch2-l02-q1
+type: mcq
+prompt: 'If $AB=O$, which statement is true?'
+choices:
+  - 'At least one of $A=O$ or $B=O$ must hold'
+  - 'Both factors can be nonzero'
+  - 'We must have $BA=O$'
+answer: 1
+explain: 'The worked example has two nonzero factors. Also, $\begin{bmatrix}1&0\\0&0\end{bmatrix}\begin{bmatrix}0&0\\1&0\end{bmatrix}=O$, while reversing the factors gives $\begin{bmatrix}0&0\\1&0\end{bmatrix}$.'
+points: 1
+tags: [zero-product]
+```
+
+```quiz
+id: ch2-l02-q2
+type: matrix
+prompt: 'Find the transpose of $\begin{bmatrix}1&0&-2\\3&4&5\end{bmatrix}$.'
+labels: ['a₁₁', 'a₁₂', 'a₂₁', 'a₂₂', 'a₃₁', 'a₃₂']
+answer: [[1, 3], [0, 4], [-2, 5]]
+explain: 'The first row $(1,0,-2)$ becomes the first column, and the second row $(3,4,5)$ becomes the second column.'
+points: 2
+tags: [transpose]
+```
+
+## Practice
+
+::::exercise[Practice problem]
+```quiz
+id: ch2-l02-q3
+type: mcq
+prompt: 'For square matrices of the same size, which expression always equals $(A+B)^2$?'
+choices:
+  - '$A^2+2AB+B^2$'
+  - '$A^2+AB+BA+B^2$'
+  - '$A^2+B^2$'
+answer: 1
+explain: 'Combining the middle terms as $2AB$ requires $AB=BA$.'
+points: 2
+tags: [expansion]
+```
+
+:::hint
+Rewrite $(A+B)^2$ as $(A+B)(A+B)$. Distribute the factors and keep their order.
+:::
+
+:::solution
+$(A+B)(A+B)=A(A+B)+B(A+B)=A^2+AB+BA+B^2$. In general $AB\neq BA$, so the middle terms $AB+BA$ cannot be combined into $2AB$.
+:::
+::::
+
+:::summary[Summary]
+- Matrix addition and scalar multiplication obey familiar arithmetic rules.
+- Matrix multiplication is associative and distributive, with $I$ as an identity. Commutativity and cancellation can fail, and $AB=O$ can hold for $A,B\neq O$.
+- $(AB)^T=B^TA^T$: transposing a product reverses the factor order.
+:::
+
+```cards
+- id: ch2-l02-c1
+  kind: why
+  q: 'Why is $(A+B)^2\neq A^2+2AB+B^2$ in general?'
+  a: 'The correct expansion is $A^2+AB+BA+B^2$, and $AB$ and $BA$ need not be equal.'
+- id: ch2-l02-c2
+  kind: cloze
+  q: 'The transpose of a product is the product of the transposes in {{reverse}} order: $(AB)^T=B^TA^T$.'
+- id: ch2-l02-c3
+  kind: apply
+  q: 'Is $\begin{bmatrix}1&2\\2&3\end{bmatrix}$ symmetric?'
+  a: 'Yes. It equals its own transpose.'
+```

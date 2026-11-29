@@ -1,0 +1,104 @@
+## One number for a square matrix
+
+:::intuition[Intuition]
+The determinant is a **number** computed from a **square** matrix, and it says something important about it: whether the matrix is invertible, and by how much the matrix scales areas. The matrix is a table; the determinant is the output of a calculation on that table.
+:::
+
+:::definition[Definition · 2 × 2 determinant]
+For $A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$:
+
+$$\det(A)=|A|=ad-bc.$$
+
+The product of the main diagonal minus the product of the other diagonal.
+:::
+
+::::example[Worked example]
+Compute the determinants of $\begin{bmatrix}3&1\\2&4\end{bmatrix}$ and $\begin{bmatrix}2&-1\\3&5\end{bmatrix}$.
+
+:::solution
+1. $3\cdot4-1\cdot2=12-2=10$.
+2. $2\cdot5-(-1)\cdot3=10-(-3)=13$.
+:::
+::::
+
+:::pitfall[Common pitfall]
+When the product of the second diagonal is negative, subtracting it means **adding** a positive number. In the second example $10-(-3)=13$, not $7$. Sign errors are the most common determinant mistake.
+:::
+
+## Geometric meaning
+
+:::theorem[Rule]
+The absolute value of $\det\begin{bmatrix}a&b\\c&d\end{bmatrix}$ is the area of the parallelogram formed by the column vectors $(a,c)$ and $(b,d)$. Its sign gives the orientation: positive means the second column lies counterclockwise from the first.
+:::
+
+For the first example the columns are $(3,2)$ and $(1,4)$, and their parallelogram has area $10$.
+
+:::theorem[Rule · Zero determinant]
+$\det A=0$ means the two columns are parallel and the parallelogram has collapsed. In that case $A$ is **singular**: the same condition $ad-bc\neq0$ for invertibility as in lesson 2.3.
+:::
+
+## Check: your turn
+
+```quiz
+id: ch3-l01-q1
+type: numeric
+prompt: 'What is the determinant of $\begin{bmatrix}4&-2\\3&1\end{bmatrix}$?'
+answer: 10
+explain: '$4\cdot1-(-2)\cdot3=4+6=10$.'
+hint: 'The product of the second diagonal is $-6$; subtracting it means $+6$.'
+points: 1
+tags: [det-2x2]
+```
+
+```quiz
+id: ch3-l01-q2
+type: mcq
+prompt: 'Is $\begin{bmatrix}2&6\\1&3\end{bmatrix}$ invertible?'
+choices: ['Yes', 'No']
+answer: 1
+explain: '$2\cdot3-6\cdot1=0$; the second column is three times the first.'
+points: 1
+tags: [singular]
+```
+
+## Exercise
+
+::::exercise[Exercise]
+```quiz
+id: ch3-l01-q3
+type: numeric
+prompt: 'What is the area of the parallelogram formed by the vectors $(2,1)$ and $(1,3)$?'
+answer: 5
+explain: '$\left|\det\begin{bmatrix}2&1\\1&3\end{bmatrix}\right|=|6-1|=5$.'
+points: 2
+tags: [area]
+```
+
+:::hint
+Put the vectors in the columns of a 2 × 2 matrix.
+:::
+
+:::solution
+$\det\begin{bmatrix}2&1\\1&3\end{bmatrix}=2\cdot3-1\cdot1=5$; the area is its absolute value, $5$.
+:::
+::::
+
+:::summary[Summary]
+- $\det\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc$, for square matrices only.
+- $|\det A|$ is the area of the parallelogram of the columns, and the sign gives the orientation.
+- $\det A=0$ means the columns are parallel and the matrix is singular.
+:::
+
+```cards
+- id: ch3-l01-c1
+  kind: why
+  q: 'Why does a zero determinant mean the matrix is not invertible?'
+  a: 'The columns become parallel and the transformation flattens the plane onto a line; that cannot be undone.'
+- id: ch3-l01-c2
+  kind: cloze
+  q: 'The absolute value of a 2 × 2 determinant is the {{area}} of the parallelogram of the columns.'
+- id: ch3-l01-c3
+  kind: apply
+  q: 'What is the determinant of $\begin{bmatrix}-1&4\\2&-3\end{bmatrix}$?'
+  a: '$(-1)(-3)-4\cdot2=3-8=-5$.'
+```
