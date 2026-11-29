@@ -268,7 +268,7 @@ def test_seed_learning_creates_drafts_once():
     assert lesson.chapter.slug == "ch4"
     block = lesson.story.sections.get().blocks.get()
     assert block.block_type == "lesson_text"
-    assert Lesson.objects.count() == 4
+    assert Lesson.objects.count() == 8
     assert list(
         Lesson.objects.filter(chapter__slug="ch1")
         .order_by("position")
@@ -279,7 +279,7 @@ def test_seed_learning_creates_drafts_once():
 def test_seed_learning_publish_and_course_order():
     call_command("seed_learning", "--publish")
     data = Client().get("/api/courses/fa/elementary-linear-algebra").json()
-    assert [c["slug"] for c in data["chapters"]] == ["ch1", "ch4"]
+    assert [c["slug"] for c in data["chapters"]] == ["ch1", "ch2", "ch4"]
     assert [lesson["slug"] for lesson in data["chapters"][0]["lessons"]] == [
         "linear-systems",
         "elimination",
@@ -287,5 +287,5 @@ def test_seed_learning_publish_and_course_order():
     ]
     detail = Client().get("/api/v1/lessons/fa/elementary-linear-algebra/gauss-jordan").json()
     assert detail["previous"]["slug"] == "elimination"
-    assert detail["next"]["slug"] == "linear-combinations"
+    assert detail["next"]["slug"] == "matrix-operations"
     assert detail["chapter"]["position"] == 1

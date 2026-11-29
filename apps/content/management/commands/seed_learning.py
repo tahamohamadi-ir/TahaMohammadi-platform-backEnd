@@ -51,6 +51,12 @@ CHAPTERS = [
         "source_ref": "Larson 8e, Ch. 1",
     },
     {
+        "slug": "ch2",
+        "title": "ماتریس‌ها",
+        "position": 2,
+        "source_ref": "Larson 8e, Ch. 2",
+    },
+    {
         "slug": "ch4",
         "title": "فضاهای برداری",
         "position": 4,
@@ -104,6 +110,64 @@ LESSONS = [
             "حل دستگاه با گاوس–جردن و تشخیص بی‌جواب یا بی‌نهایت جواب"
         ),
         "file": "gauss-jordan.fa.lmd",
+    },
+    {
+        "chapter": "ch2",
+        "slug": "matrix-operations",
+        "title": "عملیات روی ماتریس‌ها",
+        "position": 0,
+        "minutes": 30,
+        "source_ref": "§2.1",
+        "summary": "جمع، ضرب اسکالر و ضرب دو ماتریس، و نوشتن دستگاه به شکل Ax = b.",
+        "objectives": (
+            "جمع و ضرب اسکالر ماتریس‌ها\n"
+            "ضرب دو ماتریس و تشخیص اینکه کی تعریف شده است\n"
+            "نوشتن دستگاه خطی به شکل Ax = b"
+        ),
+        "file": "matrix-operations.fa.lmd",
+    },
+    {
+        "chapter": "ch2",
+        "slug": "matrix-properties",
+        "title": "ویژگی‌های عملیات ماتریسی و ترانهاده",
+        "position": 1,
+        "minutes": 25,
+        "source_ref": "§2.2",
+        "summary": "کدام قاعده‌های عددها برای ماتریس‌ها می‌ماند، کدام نه، و ترانهاده.",
+        "objectives": (
+            "به‌کار بردن ویژگی‌های جمع و ضرب\n"
+            "شناختن جابه‌جایی‌نبودن ضرب و حاصل‌ضرب صفر\n"
+            "محاسبهٔ ترانهاده و ویژگی‌هایش"
+        ),
+        "file": "matrix-properties.fa.lmd",
+    },
+    {
+        "chapter": "ch2",
+        "slug": "matrix-inverse",
+        "title": "معکوس ماتریس",
+        "position": 2,
+        "minutes": 30,
+        "source_ref": "§2.3",
+        "summary": "وارون‌پذیری، معکوس ۲×۲، معکوس با گاوس–جردن و حل دستگاه با معکوس.",
+        "objectives": (
+            "تشخیص وارون‌پذیری\nمحاسبهٔ معکوس ۲×۲ و معکوس با گاوس–جردن\nحل Ax = b با x = A⁻¹b"
+        ),
+        "file": "matrix-inverse.fa.lmd",
+    },
+    {
+        "chapter": "ch2",
+        "slug": "elementary-matrices",
+        "title": "ماتریس‌های مقدماتی و تجزیهٔ LU",
+        "position": 3,
+        "minutes": 30,
+        "source_ref": "§2.4",
+        "summary": "هر عمل سطری یک ضرب ماتریسی است؛ و حل سریع دستگاه‌ها با A = LU.",
+        "objectives": (
+            "ساختن ماتریس مقدماتیِ یک عمل سطری\n"
+            "پیدا کردن معکوس ماتریس مقدماتی\n"
+            "تجزیهٔ LU و حل دستگاه با آن"
+        ),
+        "file": "elementary-matrices.fa.lmd",
     },
     {
         "chapter": "ch4",

@@ -1,0 +1,133 @@
+## معکوس چیست؟
+
+:::intuition[شهود]
+برای حل $3x=6$ دو طرف را در $\tfrac13$ ضرب می‌کنیم. برای $A\mathbf{x}=\mathbf{b}$ دنبال ماتریسی هستیم که همین کار را بکند: ماتریسی که اثر $A$ را خنثی کند. اسمش **معکوس** است.
+:::
+
+:::definition[تعریف · ماتریس وارون‌پذیر]
+ماتریس مربعی $A$ از اندازهٔ $n\times n$ **وارون‌پذیر** است اگر ماتریسی $B$ وجود داشته باشد که
+
+$$AB=BA=I_n.$$
+
+این $B$ یکتاست، آن را **معکوس** $A$ می‌نامیم و $A^{-1}$ می‌نویسیم. ماتریس مربعی بدون معکوس **تکین** (منفرد) است.
+:::
+
+:::pitfall[دام رایج]
+فقط ماتریس‌های مربعی ممکن است معکوس داشته باشند، و هر ماتریس مربعی هم معکوس ندارد. $\begin{bmatrix}1&2\\2&4\end{bmatrix}$ مربعی است ولی تکین است.
+:::
+
+## معکوس یک ماتریس ۲×۲
+
+:::theorem[قاعده]
+$A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$ وارون‌پذیر است اگر و فقط اگر $ad-bc\neq0$، و در این صورت
+
+$$A^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}.$$
+:::
+
+::::example[مثال حل‌شده]
+معکوس $A=\begin{bmatrix}2&1\\5&3\end{bmatrix}$ را پیدا کن.
+
+:::solution
+1. $ad-bc=2\cdot3-1\cdot5=1\neq0$، پس وارون‌پذیر است.
+2. جای $a$ و $d$ را عوض کن و علامت $b$ و $c$ را برعکس کن: $A^{-1}=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}$.
+3. بررسی: $AA^{-1}=\begin{bmatrix}2\cdot3+1\cdot(-5)&2\cdot(-1)+1\cdot2\\5\cdot3+3\cdot(-5)&5\cdot(-1)+3\cdot2\end{bmatrix}=\begin{bmatrix}1&0\\0&1\end{bmatrix}$.
+:::
+::::
+
+## پیدا کردن معکوس با گاوس–جردن
+
+برای هر اندازه‌ای، ماتریس $[\,A\mid I\,]$ را بساز و با عمل‌های سطری سمت چپ را به $I$ برسان. سمت راست همان $A^{-1}$ می‌شود. اگر سمت چپ به سطری تمام‌صفر رسید، $A$ تکین است.
+
+::::example[مثال حل‌شده]
+معکوس $A=\begin{bmatrix}1&2\\1&3\end{bmatrix}$ را با گاوس–جردن پیدا کن.
+
+:::solution
+1. $\left[\begin{array}{rr|rr}1&2&1&0\\1&3&0&1\end{array}\right]$.
+2. $R_2-R_1$: $\left[\begin{array}{rr|rr}1&2&1&0\\0&1&-1&1\end{array}\right]$.
+3. $R_1-2R_2$: $\left[\begin{array}{rr|rr}1&0&3&-2\\0&1&-1&1\end{array}\right]$.
+4. پس $A^{-1}=\begin{bmatrix}3&-2\\-1&1\end{bmatrix}$. بررسی: $1\cdot3+2\cdot(-1)=1$ و $1\cdot(-2)+2\cdot1=0$، و سطر دوم هم $[\,0\;\;1\,]$ می‌شود.
+:::
+::::
+
+## حل دستگاه با معکوس
+
+:::theorem[قاعده]
+اگر $A$ وارون‌پذیر باشد، دستگاه $A\mathbf{x}=\mathbf{b}$ جواب یکتای $\mathbf{x}=A^{-1}\mathbf{b}$ را دارد.
+:::
+
+برای $A=\begin{bmatrix}2&1\\5&3\end{bmatrix}$ و $\mathbf{b}=\begin{bmatrix}4\\11\end{bmatrix}$:
+
+$$\mathbf{x}=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}\begin{bmatrix}4\\11\end{bmatrix}=\begin{bmatrix}12-11\\-20+22\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}.$$
+
+:::theorem[قاعده · ویژگی‌های معکوس]
+$(A^{-1})^{-1}=A$، $(cA)^{-1}=\tfrac1cA^{-1}$ برای $c\neq0$، $(A^T)^{-1}=(A^{-1})^T$ و، با ترتیب برعکس، $(AB)^{-1}=B^{-1}A^{-1}$.
+:::
+
+## بررسی: نوبت تو
+
+```quiz
+id: ch2-l03-q1
+type: matrix
+prompt: 'معکوس $\begin{bmatrix}3&2\\4&3\end{bmatrix}$ را پیدا کن.'
+labels: ['b₁₁', 'b₁₂', 'b₂₁', 'b₂₂']
+answer: [[3, -2], [-4, 3]]
+explain: '$ad-bc=9-8=1$، پس $A^{-1}=\begin{bmatrix}3&-2\\-4&3\end{bmatrix}$.'
+hint: 'اول $ad-bc$ را حساب کن.'
+points: 2
+tags: [inverse-2x2]
+```
+
+```quiz
+id: ch2-l03-q2
+type: mcq
+prompt: 'آیا $\begin{bmatrix}2&4\\1&2\end{bmatrix}$ وارون‌پذیر است؟'
+choices: ['بله', 'نه']
+answer: 1
+explain: '$ad-bc=4-4=0$؛ سطر اول دو برابرِ سطر دوم است.'
+points: 1
+tags: [singular]
+```
+
+## تمرین
+
+::::exercise[تمرین]
+```quiz
+id: ch2-l03-q3
+type: vector
+prompt: 'دستگاه $3x+2y=7$ و $4x+3y=10$ را با معکوسی که در بررسی پیدا کردی حل کن.'
+labels: ['x', 'y']
+answer: [1, 2]
+explain: 'بررسی: $3+4=7$ و $4+6=10$.'
+points: 2
+tags: [solve-with-inverse]
+```
+
+:::hint
+$\mathbf{x}=A^{-1}\mathbf{b}$ با $A^{-1}=\begin{bmatrix}3&-2\\-4&3\end{bmatrix}$ و $\mathbf{b}=\begin{bmatrix}7\\10\end{bmatrix}$.
+:::
+
+:::solution
+$x=3\cdot7-2\cdot10=1$ و $y=-4\cdot7+3\cdot10=2$.
+:::
+::::
+
+:::summary[جمع‌بندی]
+- $A^{-1}$ ماتریسی است که $AA^{-1}=A^{-1}A=I$؛ فقط بعضی ماتریس‌های مربعی آن را دارند.
+- برای ۲×۲: $A^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$ وقتی $ad-bc\neq0$.
+- در حالت کلی $[\,A\mid I\,]\to[\,I\mid A^{-1}\,]$ با گاوس–جردن.
+- اگر $A$ وارون‌پذیر باشد، $A\mathbf{x}=\mathbf{b}$ جواب یکتای $A^{-1}\mathbf{b}$ را دارد.
+:::
+
+```cards
+- id: ch2-l03-c1
+  kind: why
+  q: 'چرا $(AB)^{-1}=B^{-1}A^{-1}$ و نه $A^{-1}B^{-1}$؟'
+  a: 'چون $(AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I$؛ آخرین کاری که انجام شده باید اول خنثی شود.'
+- id: ch2-l03-c2
+  kind: cloze
+  q: 'ماتریس مربعی بدون معکوس را {{تکین}} می‌نامیم.'
+- id: ch2-l03-c3
+  kind: apply
+  q: 'معکوس $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ چیست؟'
+  a: '$\begin{bmatrix}1&-1\\0&1\end{bmatrix}$'
+```
