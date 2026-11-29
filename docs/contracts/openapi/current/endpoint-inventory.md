@@ -51,6 +51,8 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/v1/collections/{locale}/{slug}` | Get one published collection by slug with ordered items |
 | public | GET | `/api/v1/lessons/{locale}` | List published course lessons for a locale |
 | public | GET | `/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}` | Get one published course lesson with ordered neighbors |
+| public | GET | `/api/v1/pages/{locale}` | Published pages of a locale |
+| public | GET | `/api/v1/pages/{locale}/{slug}` | One published page as ordered sections |
 | public | GET | `/api/v1/records/{locale}/resolve` | Resolve published graph record IDs to canonical record descriptors |
 | public | GET | `/api/v1/series/{locale}/{slug}` | Get one published series by slug with ordered article items |
 | public | GET | `/api/v1/site/{locale}` | Published localized site settings for a locale (fail-closed, no fallback). |
@@ -137,6 +139,15 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/home-modules/{locale}` | Every home module row of a locale (draft+published), ordered. |
 | admin | PUT | `/api/v1/admin/home-modules/{locale}` | Full-array bulk save with optimistic locking via If-Match. |
 | admin | POST | `/api/v1/admin/home-modules/{locale}/validate` | Dry-run validation of a home composition payload (no writes). |
+| admin | DELETE | `/api/v1/admin/learning/chapters/{chapter_id}` | Delete Chapter |
+| admin | PATCH | `/api/v1/admin/learning/chapters/{chapter_id}` | Update Chapter |
+| admin | GET | `/api/v1/admin/learning/courses/{course_id}/chapters` | List Chapters |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/chapters` | Create Chapter |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/chapters/reorder` | Reorder Chapters |
+| admin | GET | `/api/v1/admin/learning/courses/{course_id}/glossary` | List Terms |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/glossary` | Create Term |
+| admin | DELETE | `/api/v1/admin/learning/glossary/{term_id}` | Delete Term |
+| admin | PATCH | `/api/v1/admin/learning/glossary/{term_id}` | Update Term |
 | admin | GET | `/api/v1/admin/media` | List media. |
 | admin | POST | `/api/v1/admin/media` | Upload media (multipart). |
 | admin | GET | `/api/v1/admin/media/licenses` | Reference list of licenses ordered by name (backs the AF select box). |

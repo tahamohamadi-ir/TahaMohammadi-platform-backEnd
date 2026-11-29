@@ -566,6 +566,65 @@
         "title": "CaseStudyOut",
         "type": "object"
       },
+      "ChapterOut": {
+        "description": "Course chapter with its published lessons (Learning plan B-L03).",
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonCardOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_ref": {
+            "default": "",
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterOut",
+        "type": "object"
+      },
+      "ChapterRefOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterRefOut",
+        "type": "object"
+      },
       "CollaboratorOut": {
         "description": "Approved collaborator credit only.",
         "properties": {
@@ -823,8 +882,25 @@
             "title": "Body",
             "type": "string"
           },
+          "chapter_count": {
+            "default": 0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
           "course_format": {
             "title": "Course Format",
+            "type": "string"
+          },
+          "course_kind": {
+            "default": "teaching",
+            "title": "Course Kind",
             "type": "string"
           },
           "course_language": {
@@ -847,6 +923,18 @@
             "title": "Description",
             "type": "string"
           },
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermOut"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "institution": {
+            "default": "",
+            "title": "Institution",
+            "type": "string"
+          },
           "last_updated": {
             "anyOf": [
               {
@@ -858,6 +946,11 @@
               }
             ],
             "title": "Last Updated"
+          },
+          "lesson_count": {
+            "default": 0,
+            "title": "Lesson Count",
+            "type": "integer"
           },
           "level": {
             "title": "Level",
@@ -912,6 +1005,21 @@
             "title": "Slug",
             "type": "string"
           },
+          "source_authors": {
+            "default": "",
+            "title": "Source Authors",
+            "type": "string"
+          },
+          "source_edition": {
+            "default": "",
+            "title": "Source Edition",
+            "type": "string"
+          },
+          "source_title": {
+            "default": "",
+            "title": "Source Title",
+            "type": "string"
+          },
           "story": {
             "anyOf": [
               {
@@ -921,6 +1029,11 @@
                 "type": "null"
               }
             ]
+          },
+          "term": {
+            "default": "",
+            "title": "Term",
+            "type": "string"
           },
           "title": {
             "title": "Title",
@@ -966,8 +1079,18 @@
             "title": "Availability",
             "type": "string"
           },
+          "chapter_count": {
+            "default": 0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
           "course_format": {
             "title": "Course Format",
+            "type": "string"
+          },
+          "course_kind": {
+            "default": "teaching",
+            "title": "Course Kind",
             "type": "string"
           },
           "course_language": {
@@ -976,6 +1099,11 @@
           },
           "description": {
             "title": "Description",
+            "type": "string"
+          },
+          "institution": {
+            "default": "",
+            "title": "Institution",
             "type": "string"
           },
           "last_updated": {
@@ -989,6 +1117,11 @@
               }
             ],
             "title": "Last Updated"
+          },
+          "lesson_count": {
+            "default": 0,
+            "title": "Lesson Count",
+            "type": "integer"
           },
           "level": {
             "title": "Level",
@@ -1016,6 +1149,26 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "source_authors": {
+            "default": "",
+            "title": "Source Authors",
+            "type": "string"
+          },
+          "source_edition": {
+            "default": "",
+            "title": "Source Edition",
+            "type": "string"
+          },
+          "source_title": {
+            "default": "",
+            "title": "Source Title",
+            "type": "string"
+          },
+          "term": {
+            "default": "",
+            "title": "Term",
             "type": "string"
           },
           "title": {
@@ -1740,6 +1893,34 @@
         "title": "GalleryImageOut",
         "type": "object"
       },
+      "GlossaryTermOut": {
+        "properties": {
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "term_alt": {
+            "default": "",
+            "title": "Term Alt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "term"
+        ],
+        "title": "GlossaryTermOut",
+        "type": "object"
+      },
       "GraphEdgePublicOut": {
         "description": "Public edge - camelCase mapping of GraphEdge (blank explanation omitted).",
         "properties": {
@@ -2092,13 +2273,34 @@
       "LessonCardOut": {
         "description": "Public lesson card projection for course lesson list (§I05).",
         "properties": {
+          "chapterSlug": {
+            "default": "",
+            "title": "Chapterslug",
+            "type": "string"
+          },
           "courseSlug": {
             "title": "Courseslug",
+            "type": "string"
+          },
+          "lessonKind": {
+            "default": "lesson",
+            "title": "Lessonkind",
             "type": "string"
           },
           "locale": {
             "title": "Locale",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "position": {
             "title": "Position",
@@ -2138,13 +2340,39 @@
             "title": "Alternates",
             "type": "array"
           },
+          "chapter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChapterRefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "courseSlug": {
             "title": "Courseslug",
+            "type": "string"
+          },
+          "lessonKind": {
+            "default": "lesson",
+            "title": "Lessonkind",
             "type": "string"
           },
           "locale": {
             "title": "Locale",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "next": {
             "anyOf": [
@@ -2155,6 +2383,13 @@
                 "type": "null"
               }
             ]
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Objectives",
+            "type": "array"
           },
           "position": {
             "title": "Position",
@@ -2189,6 +2424,11 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "default": "",
+            "title": "Sourceref",
             "type": "string"
           },
           "story": {
@@ -2433,6 +2673,118 @@
           "updatedAt"
         ],
         "title": "LocalizedSiteSettingsPublicOut",
+        "type": "object"
+      },
+      "PageDocumentOut": {
+        "description": "Published page document.",
+        "properties": {
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaOut"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PageSectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "locale",
+          "title",
+          "updatedAt",
+          "meta"
+        ],
+        "title": "PageDocumentOut",
+        "type": "object"
+      },
+      "PageListItemOut": {
+        "description": "One published page of a locale.",
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "updatedAt"
+        ],
+        "title": "PageListItemOut",
+        "type": "object"
+      },
+      "PageMetaOut": {
+        "description": "Head metadata lifted from the page's ``page_meta`` block.",
+        "properties": {
+          "seoDescription": {
+            "default": "",
+            "title": "Seodescription",
+            "type": "string"
+          },
+          "seoTitle": {
+            "default": "",
+            "title": "Seotitle",
+            "type": "string"
+          },
+          "socialImage": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Socialimage"
+          }
+        },
+        "title": "PageMetaOut",
+        "type": "object"
+      },
+      "PageSectionOut": {
+        "description": "One visual section: its type and the public projection of its settings.",
+        "properties": {
+          "settings": {
+            "additionalProperties": true,
+            "title": "Settings",
+            "type": "object"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "PageSectionOut",
         "type": "object"
       },
       "PagedArticleListOut": {
@@ -6549,6 +6901,79 @@
           }
         },
         "summary": "Get one published course lesson with ordered neighbors"
+      }
+    },
+    "/api/v1/pages/{locale}": {
+      "get": {
+        "description": "Fail-closed: 404 for an unknown locale; drafts never appear.",
+        "operationId": "apps_api_api_list_pages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PageListItemOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Published pages of a locale"
+      }
+    },
+    "/api/v1/pages/{locale}/{slug}": {
+      "get": {
+        "description": "Fail-closed: 404 unless the page exists, matches the locale and is published.",
+        "operationId": "apps_api_api_get_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDocumentOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "One published page as ordered sections"
       }
     },
     "/api/v1/records/{locale}/resolve": {

@@ -359,6 +359,36 @@ def test_put_conflict_409(admin_api_client):
     assert body["currentUpdatedAt"] == created.json()["updatedAt"]
 
 
+def test_section_edit_of_published_page_saves_as_draft(admin_api_client):
+    """A section replace must not rewrite the live published story."""
+    from apps.content.models import PublicationSnapshot
+
+    created = _create_page(admin_api_client, key="live-story", title="Live", status="published")
+    assert created.status_code == 201
+    page_id = created.json()["id"]
+    updated_at = created.json()["updatedAt"]
+    response = _put_json(
+        admin_api_client,
+        f"/api/v1/admin/composition/{page_id}",
+        {
+            "sections": [
+                {
+                    "layout": "1col",
+                    "ratio": "",
+                    "enabled": True,
+                    "blocks": [_text_block(body_en="edited")],
+                }
+            ]
+        },
+        updated_at,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "draft"
+    assert not PublicationSnapshot.objects.filter(
+        entity_key="composition", object_id=page_id
+    ).exists()
+
+
 def test_put_publish_sets_published_at(admin_api_client):
     created = _create_page(admin_api_client, key="pub", title="Publish")
     page_id = created.json()["id"]
@@ -420,3 +450,93 @@ def test_media_ref_rejects_float_and_bool(admin_api_client):
     }
     r2 = _put_json(admin_api_client, f"/api/v1/admin/composition/{page_id}", bool_doc, updated_at)
     assert r2.status_code == 400
+
+
+# --- kind="page" (page builder) ----------------------------------------------
+
+
+def _create_site_page(client, key="page-home-en", locale="en"):
+    return _post_json(
+        client,
+        "/api/v1/admin/composition",
+        {"key": key, "locale": locale, "title": "Home", "kind": "page"},
+    )
+
+
+def _page_section(block_type, settings=None, **overrides):
+    section = {
+        "layout": "1col",
+        "ratio": "",
+        "enabled": True,
+        "blocks": [{"blockType": block_type, "settings": settings or {}, "enabled": True}],
+    }
+    section.update(overrides)
+    return section
+
+
+def test_page_schema_lists_section_types(admin_api_client):
+    res = admin_api_client.get("/api/v1/admin/composition/schema?kind=page")
+    assert res.status_code == 200
+    types = [spec["type"] for spec in res.json()["blockTypes"]]
+    assert len(types) == 14
+    assert types[:2] == ["page_meta", "page_hero"]
+
+
+def test_page_key_must_carry_slug_and_locale(admin_api_client):
+    assert _create_site_page(admin_api_client, key="home").status_code == 400
+    assert _create_site_page(admin_api_client, key="page-home-fa", locale="en").status_code == 400
+    assert _create_site_page(admin_api_client, key="page-home-en").status_code == 201
+
+
+def test_page_section_holds_exactly_one_block(admin_api_client):
+    page = _create_site_page(admin_api_client).json()
+    section = _page_section("page_hero", {"title": "Hello"})
+    extra = {"blockType": "pull_quote", "settings": {"body": "q"}, "enabled": True}
+    section["blocks"].append(extra)
+    res = _put_json(
+        admin_api_client,
+        f"/api/v1/admin/composition/{page['id']}",
+        {"sections": [section]},
+        page["updatedAt"],
+    )
+    assert res.status_code == 400
+
+
+def test_page_allows_one_hero_only(admin_api_client):
+    page = _create_site_page(admin_api_client).json()
+    sections = [
+        _page_section("page_hero", {"title": "A"}),
+        _page_section("page_hero", {"title": "B"}),
+    ]
+    res = _put_json(
+        admin_api_client,
+        f"/api/v1/admin/composition/{page['id']}",
+        {"sections": sections},
+        page["updatedAt"],
+    )
+    assert res.status_code == 400
+
+
+def test_list_filters_by_kind(admin_api_client):
+    _create_page(admin_api_client, key="landing-one")
+    _create_site_page(admin_api_client)
+    res = admin_api_client.get("/api/v1/admin/composition?kind=page")
+    assert res.status_code == 200
+    assert [item["key"] for item in res.json()["items"]] == ["page-home-en"]
+    assert admin_api_client.get("/api/v1/admin/composition?kind=nope").status_code == 400
+
+
+def test_publishing_a_page_queues_a_rebuild(admin_api_client):
+    from apps.rebuild.models import PublicationJob
+
+    page = _create_site_page(admin_api_client).json()
+    before = PublicationJob.objects.count()
+    res = _put_json(
+        admin_api_client,
+        f"/api/v1/admin/composition/{page['id']}",
+        {"status": "published", "sections": [_page_section("page_hero", {"title": "Hello"})]},
+        page["updatedAt"],
+    )
+    assert res.status_code == 200
+    assert PublicationJob.objects.count() == before + 1
+    assert PublicationJob.objects.order_by("-id").first().affected_paths == ["/en/"]

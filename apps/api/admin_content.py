@@ -284,6 +284,12 @@ DETAIL_FIELD_MAPS: dict[str, dict[str, str]] = {
         "related_records": "relatedRecords",
     },
     "course": {
+        "course_kind": "courseKind",
+        "source_title": "sourceTitle",
+        "source_authors": "sourceAuthors",
+        "source_edition": "sourceEdition",
+        "institution": "institution",
+        "term": "term",
         "description": "description",
         "body": "body",
         "level": "level",
@@ -325,7 +331,12 @@ DETAIL_FIELD_MAPS: dict[str, dict[str, str]] = {
     },
     "lesson": {
         "course": "courseId",
+        "chapter": "chapterId",
         "position": "position",
+        "lesson_kind": "lessonKind",
+        "minutes": "minutes",
+        "source_ref": "sourceRef",
+        "objectives": "objectives",
         "summary": "summary",
         "story": "storyId",
         "seo_title": "seoTitle",
@@ -1181,6 +1192,14 @@ def content_create(request, entity: str, payload: ContentCreateIn):
                 "courseId locale must match the content locale.",
                 fields={"fields": ["courseId"]},
             )
+        chapter = set_fields.get("chapter")
+        if chapter is not None and chapter.course_id != course.pk:
+            raise AdminError(
+                400,
+                "VALIDATION",
+                "chapterId must belong to the lesson's course.",
+                fields={"fields": ["chapterId"]},
+            )
     story = set_fields.get("story")
     if story is not None and getattr(story, "locale", None) != payload.locale:
         raise AdminError(
@@ -1299,6 +1318,10 @@ def content_update(request, entity: str, id: int, payload: ContentUpdateIn):
                         "VALIDATION",
                         "Use POST .../transition with scheduledFor to schedule publishing.",
                     )
+                if payload.status == "published" and item.status != "published":
+                    # Same owner gate as POST .../transition. A metadata save
+                    # must not publish a seed row the owner has not approved.
+                    _enforce_publication_gate(item, model)
                 item.status = payload.status
                 if payload.status != "scheduled":
                     item.scheduled_for = None
@@ -1313,6 +1336,14 @@ def content_update(request, entity: str, id: int, payload: ContentUpdateIn):
                         "VALIDATION",
                         "courseId locale must match the content locale.",
                         fields={"fields": ["courseId"]},
+                    )
+                chapter = getattr(item, "chapter", None)
+                if chapter is not None and course is not None and chapter.course_id != course.pk:
+                    raise AdminError(
+                        400,
+                        "VALIDATION",
+                        "chapterId must belong to the lesson's course.",
+                        fields={"fields": ["chapterId"]},
                     )
             if hasattr(item, "story"):
                 story = getattr(item, "story", None)
