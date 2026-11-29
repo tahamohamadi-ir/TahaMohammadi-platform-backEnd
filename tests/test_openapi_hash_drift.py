@@ -30,7 +30,7 @@ CONTRACTS_DIR = Path(__file__).resolve().parents[1] / "docs/contracts/openapi/cu
 # (computed over CRLF-encoded bytes at acceptance time).
 ACCEPTED = {
     "public-openapi.json": {
-        "sha256": "d5ab05c2b586577de0766086f75dba5fd2f4969c79d24454e13c4ce3b1a079ed",
+        "sha256": "d1c497b0490ee6e214bea6068d4c6836c6edae095a8a6fffb83fb76d8f581b82",
         "paths": 53,
         "version": "0.4.0",
     },
@@ -47,7 +47,7 @@ ACCEPTED = {
 
 # Hashes of the same content with LF line endings (canonical repo form).
 CANONICAL_LF = {
-    "public-openapi.json": "507536cfcf170d55a28740416b3153d536ecea095ce3cc5962252396708f130d",
+    "public-openapi.json": "c12dbb27e6c4fabf3f6570a6a7f10ebe55ece750bfa924e7819142ef9763cc0a",
     "admin-openapi.json": "8e4e7b3750fe9fcef613e5b815abae9f209da06bf11724f6465b44085ab99071",
     "endpoint-inventory.md": "bafd0998b4ca19be1ca087e9a52204198584469ea718d5c4bc3a53ea387d93cb",
 }

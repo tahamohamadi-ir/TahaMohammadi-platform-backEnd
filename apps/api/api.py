@@ -1501,6 +1501,20 @@ class GlossaryTermOut(Schema):
 class ChapterRefOut(Schema):
     slug: str
     title: str
+    position: int = 0
+
+
+def lesson_order_key(item) -> tuple:
+    """Course order: chapter position first, then lesson position, then id.
+
+    Lessons without a chapter come after every chaptered lesson.
+    """
+    chapter = getattr(item, "chapter", None)
+    return (
+        chapter.position if chapter is not None else 10**6,
+        getattr(item, "position", 0) or 0,
+        getattr(item, "pk", 0) or 0,
+    )
 
 
 def _lesson_card(item, course_slug: str) -> LessonCardOut:
@@ -1528,7 +1542,7 @@ def _published_course_lessons(course: Course) -> list:
     for extra in published_list_extras(Lesson, "lesson", course.locale, {i.pk for i in lessons}):
         if getattr(extra, "course_id", None) == course.pk:
             lessons.append(extra)
-    return order_like(lessons, "position", "id")
+    return sorted(lessons, key=lesson_order_key)
 
 
 def _course_outline(course: Course) -> list[dict]:
@@ -2137,7 +2151,7 @@ def list_lessons(request, locale: str, course: str | None = None) -> LessonListO
         if getattr(extra, "course_id", None) != parent_course.pk:
             continue
         lessons.append(extra)
-    lessons = order_like(lessons, "position", "id")
+    lessons = sorted(lessons, key=lesson_order_key)
     items = [_lesson_card(item, parent_course.slug) for item in lessons]
     return LessonListOut(count=len(items), items=items)
 
@@ -2183,7 +2197,7 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
         if getattr(extra, "course_id", None) != parent_course.pk:
             continue
         published_siblings.append(extra)
-    published_siblings = order_like(published_siblings, "position", "id")
+    published_siblings = sorted(published_siblings, key=lesson_order_key)
     current_idx = -1
     for idx, sib in enumerate(published_siblings):
         if sib.pk == lesson.pk:
@@ -2238,7 +2252,11 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
             if line.strip()
         ],
         chapter=(
-            ChapterRefOut(slug=lesson.chapter.slug, title=lesson.chapter.title)
+            ChapterRefOut(
+                slug=lesson.chapter.slug,
+                title=lesson.chapter.title,
+                position=lesson.chapter.position,
+            )
             if getattr(lesson, "chapter", None) is not None
             else None
         ),
