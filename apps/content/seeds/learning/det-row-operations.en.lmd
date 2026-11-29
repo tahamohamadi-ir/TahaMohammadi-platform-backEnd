@@ -1,0 +1,109 @@
+## What each row operation does to the determinant
+
+:::intuition[Intuition]
+Cofactor expansion is slow for large matrices. A faster route: make the matrix triangular with row operations, as in chapter 1, and keep track of how each operation changed the determinant.
+:::
+
+:::theorem[Rule · Row operations and the determinant]
+If $B$ comes from $A$ by one row operation:
+1. **Swapping two rows:** $\det B=-\det A$.
+2. **Multiplying a row by $c$:** $\det B=c\det A$.
+3. **Adding a multiple of one row to another:** $\det B=\det A$.
+
+The same three rules hold for column operations.
+:::
+
+::::example[Worked example]
+Compute the determinant of $A=\begin{bmatrix}0&2&1\\1&1&1\\2&4&5\end{bmatrix}$ by row reduction.
+
+:::solution
+1. $R_1\leftrightarrow R_2$ so the first entry is nonzero; the determinant **changes sign**: $\begin{bmatrix}1&1&1\\0&2&1\\2&4&5\end{bmatrix}$.
+2. $R_3-2R_1$ (determinant unchanged): $\begin{bmatrix}1&1&1\\0&2&1\\0&2&3\end{bmatrix}$.
+3. $R_3-R_2$ (unchanged): $\begin{bmatrix}1&1&1\\0&2&1\\0&0&2\end{bmatrix}$.
+4. This triangular matrix has determinant $1\cdot2\cdot2=4$.
+5. There was one swap, so $\det A=-4$. (Sarrus gives $-4$ too.)
+:::
+::::
+
+:::pitfall[Common pitfall]
+When you multiply a row by a number to create a leading 1, **write that number down**. If you multiply $R_2$ by $\tfrac12$, the new matrix has half the determinant, and you must compensate at the end.
+:::
+
+## When the determinant is zero without calculation
+
+:::theorem[Rule]
+$\det A=0$ if any of these holds:
+- a row (or column) is all zeros;
+- two rows (or two columns) are equal;
+- one row (or column) is a multiple of another.
+:::
+
+:::note
+These three signs are the "obvious" ones. A determinant can be zero without any of them showing, for example when one row is a **linear combination** of two others. That is the idea of linear dependence in chapter 4.
+:::
+
+## Check: your turn
+
+```quiz
+id: ch3-l03-q1
+type: numeric
+prompt: 'Compute the determinant of $\begin{bmatrix}1&2&3\\2&5&7\\1&2&4\end{bmatrix}$ by row reduction.'
+answer: 1
+explain: '$R_2-2R_1$ and $R_3-R_1$ (determinant unchanged) give $\begin{bmatrix}1&2&3\\0&1&1\\0&0&1\end{bmatrix}$ with determinant $1$.'
+hint: 'Use only "add a multiple" so the determinant does not change.'
+points: 2
+tags: [row-reduction]
+```
+
+```quiz
+id: ch3-l03-q2
+type: mcq
+prompt: 'What is the determinant of $\begin{bmatrix}1&2&3\\2&4&6\\7&8&9\end{bmatrix}$?'
+choices: ['$0$', '$6$', '$-6$']
+answer: 0
+explain: 'The second row is twice the first.'
+points: 1
+tags: [zero-det]
+```
+
+## Exercise
+
+::::exercise[Exercise]
+```quiz
+id: ch3-l03-q3
+type: numeric
+prompt: '$A$ is a $3\times3$ matrix with $\det A=5$. Build $B$ by first swapping $R_1\leftrightarrow R_3$, then multiplying the second row by $4$. What is $\det B$?'
+answer: -20
+explain: 'Swap: $-5$. Multiply by $4$: $-20$.'
+points: 2
+tags: [row-operations]
+```
+
+:::hint
+Apply the effect of each operation separately.
+:::
+
+:::solution
+Swapping two rows changes the sign: $-5$. Multiplying a row by $4$ multiplies the determinant by four: $4\cdot(-5)=-20$.
+:::
+::::
+
+:::summary[Summary]
+- Swap: the sign changes. Multiply a row by $c$: multiply by $c$. Add a multiple: no change.
+- Make the matrix triangular and correct the diagonal product for the operations used.
+- A zero row, two equal rows, or one row a multiple of another means a zero determinant.
+:::
+
+```cards
+- id: ch3-l03-c1
+  kind: why
+  q: 'Why does adding a multiple of one row to another not change the determinant?'
+  a: 'Expanding along that row splits the determinant into the original one plus a determinant with two parallel rows, which is zero.'
+- id: ch3-l03-c2
+  kind: cloze
+  q: 'Swapping two rows changes the {{sign}} of the determinant.'
+- id: ch3-l03-c3
+  kind: apply
+  q: 'If $\det A=7$ and $B$ is $A$ with its third row multiplied by $-2$, what is $\det B$?'
+  a: '$-14$'
+```

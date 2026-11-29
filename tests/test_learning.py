@@ -289,3 +289,94 @@ def test_seed_learning_publish_and_course_order():
     assert detail["previous"]["slug"] == "elimination"
     assert detail["next"]["slug"] == "matrix-operations"
     assert detail["chapter"]["position"] == 1
+
+
+def test_seed_learning_english_drafts_are_idempotent_and_locale_scoped():
+    call_command("seed_learning", "--locale", "en")
+    call_command("seed_learning", "--locale", "en")
+
+    course = Course.objects.get(slug="elementary-linear-algebra", locale="en")
+    assert course.title == "Elementary Linear Algebra"
+    assert course.course_language == "en"
+    assert course.status == "draft"
+    assert not Course.objects.filter(locale="fa").exists()
+    chapters = list(Chapter.objects.filter(course=course).order_by("position"))
+    assert [chapter.position for chapter in chapters] == [1, 2, 3, 4]
+    lessons = list(Lesson.objects.filter(course=course).select_related("story"))
+    assert len(lessons) == 13
+    for lesson in lessons:
+        assert lesson.locale == lesson.story.locale == "en"
+        assert lesson.status == "draft"
+        block = lesson.story.sections.get().blocks.get()
+        assert block.block_type == "lesson_text"
+        assert validate_lmd(block.settings["lmd"]) == []
+
+
+def test_seed_learning_can_publish_english_without_changing_persian():
+    call_command("seed_learning")
+    call_command("seed_learning", "--locale", "en", "--publish")
+
+    course = Course.objects.get(slug="elementary-linear-algebra", locale="fa")
+    assert course.status == "draft"
+    assert not Lesson.objects.filter(course=course, status="published").exists()
+    client = Client()
+    response = client.get("/api/courses/en/elementary-linear-algebra")
+    assert response.status_code == 200
+    chapters = response.json()["chapters"]
+    assert [chapter["title"] for chapter in chapters] == [
+        "Systems of Linear Equations",
+        "Matrices",
+        "Determinants",
+        "Vector Spaces",
+    ]
+    assert [lesson["slug"] for chapter in chapters for lesson in chapter["lessons"]] == [
+        "linear-systems",
+        "elimination",
+        "gauss-jordan",
+        "matrix-operations",
+        "matrix-properties",
+        "matrix-inverse",
+        "elementary-matrices",
+        "det-2x2",
+        "cofactor-expansion",
+        "det-row-operations",
+        "det-properties",
+        "det-applications",
+        "linear-combinations",
+    ]
+    detail = client.get("/api/v1/lessons/en/elementary-linear-algebra/gauss-jordan").json()
+    assert detail["previous"]["slug"] == "elimination"
+    assert detail["next"]["slug"] == "matrix-operations"
+
+
+def test_seed_learning_links_both_locales_to_existing_published_lessons():
+    call_command("seed_learning", "--publish")
+    Course.objects.filter(locale="fa").update(translation_key=None)
+    Lesson.objects.filter(locale="fa").update(translation_key=None)
+
+    client = Client()
+    persian_url = "/api/v1/lessons/fa/elementary-linear-algebra/linear-systems"
+    persian_before = client.get(persian_url).json()
+    call_command("seed_learning", "--locale", "en")
+    assert client.get(persian_url).json() == persian_before
+
+    call_command("seed_learning", "--locale", "en", "--publish")
+    for locale, alternate in [("en", "fa"), ("fa", "en")]:
+        for lesson in Lesson.objects.filter(locale=locale):
+            url = f"/api/v1/lessons/{locale}/elementary-linear-algebra/{lesson.slug}"
+            detail = client.get(url).json()
+            assert [
+                (ref["locale"], ref["slug"], ref["courseSlug"]) for ref in detail["alternates"]
+            ] == [(alternate, lesson.slug, "elementary-linear-algebra")]
+            if locale == "fa" and lesson.slug == "linear-systems":
+                assert detail["story"] == persian_before["story"]
+
+
+def test_every_lesson_has_an_english_entry_and_file():
+    from apps.content.management.commands import seed_learning as seed
+
+    for spec in seed.LESSONS:
+        assert spec["slug"] in seed.EN_LESSONS, spec["slug"]
+        assert (seed.SEEDS / f"{spec['slug']}.en.lmd").exists(), spec["slug"]
+    for chapter in seed.CHAPTERS:
+        assert chapter["slug"] in seed.EN_CHAPTER_TITLES, chapter["slug"]

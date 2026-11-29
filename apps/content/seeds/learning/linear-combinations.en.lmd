@@ -1,0 +1,174 @@
+## Two moves, many destinations
+
+:::intuition[Intuition]
+Imagine that you can move across a plane using only two arrows: $\mathbf{u}=(2,1)$ and $\mathbf{v}=(-1,2)$. You can scale either move or reverse its direction.
+
+Which points can you reach using those moves, and how far should you travel along each arrow to reach a particular point?
+:::
+
+:::stage
+```widget vectors
+id: ch4-l03-s1
+u: [2, 1]
+v: [-1, 2]
+c: [1, 1]
+```
+:::
+
+Move the two sliders and watch where the resulting arrow points.
+
+## Definition
+
+:::definition[Definition · Linear combination]
+A vector $\mathbf{w}$ in $\mathbb{R}^n$ is a **linear combination** of the vectors $\mathbf{v}_1,\dots,\mathbf{v}_k$ if there are real numbers $c_1,\dots,c_k$ such that
+
+$$\mathbf{w}=c_1\mathbf{v}_1+c_2\mathbf{v}_2+\cdots+c_k\mathbf{v}_k.$$
+
+The $c_i$ values are called **coefficients**.
+:::
+
+::::depth
+:::level[Intuition]
+The coefficient $c_1$ tells you how much of $\mathbf{u}$ to use. A negative coefficient reverses its direction. For two moves, take $c_1\mathbf{u}$ first and then draw $c_2\mathbf{v}$ from its tip.
+:::
+:::level[Formal view]
+Scalar multiplication and addition work component by component, so $c_1\mathbf{u}+c_2\mathbf{v}=(2c_1-c_2,\;c_1+2c_2)$. A linear combination always uses finitely many vectors, and its coefficients can be any real numbers.
+:::
+:::level[Analogy]
+A color on a display combines red, green, and blue light, with intensities as coefficients. Here we use two vector directions in a two-dimensional plane.
+:::
+::::
+
+:::stage
+```widget vectors
+id: ch4-l03-s2
+u: [2, 1]
+v: [-1, 2]
+c: [1.5, -0.5]
+lattice: true
+```
+:::
+
+The faint dots mark combinations with integer coefficients. Drag the tip of the resulting vector to see its coefficients update.
+
+## Example: reaching w
+
+Before opening the solution, try to use the sliders to reach $\mathbf{w}$.
+
+::::example[Worked example]
+Is $\mathbf{w}=(3,4)$ a linear combination of $\mathbf{u}$ and $\mathbf{v}$?
+
+:::solution
+1. Write the vector equation $c_1(2,1)+c_2(-1,2)=(3,4)$.
+2. Compare components to get the system $2c_1-c_2=3$ and $c_1+2c_2=4$.
+3. The first equation gives $c_2=2c_1-3$. Substitution into the second gives $5c_1-6=4$, so $c_1=2$ and $c_2=1$.
+4. Check: $2(2,1)+1(-1,2)=(3,4)$. Thus $\mathbf{w}=2\mathbf{u}+\mathbf{v}$.
+:::
+::::
+
+:::pitfall[Common pitfall]
+Coefficients can be negative or fractional. For example, $(0,\tfrac52)$ is a linear combination of the same two vectors, with $c_1=\tfrac12$ and $c_2=1$.
+:::
+
+:::stage
+```widget vectors
+id: ch4-l03-s3
+u: [2, 1]
+v: [-1, 2]
+c: [0, 0]
+target: [3, 4]
+```
+:::
+
+## Check your understanding
+
+```quiz
+id: ch4-l03-q1
+type: vector
+prompt: "Using the same $\\mathbf{u}$ and $\\mathbf{v}$, what coefficients reach $(0,5)$?"
+labels: ["c₁", "c₂"]
+answer: [1, 2]
+draw_on: ch4-l03-s4
+explain: "The combination is $\\mathbf{u}+2\\mathbf{v}=(0,5)$."
+hint: "Use the equations $2c_1-c_2=0$ and $c_1+2c_2=5$."
+points: 2
+tags: [linear-combination]
+```
+
+:::stage
+```widget vectors
+id: ch4-l03-s4
+u: [2, 1]
+v: [-1, 2]
+c: [0, 0]
+target: [0, 5]
+```
+:::
+
+The diagram plots your answer, including an incorrect attempt.
+
+## When a target is out of reach
+
+Now take $\mathbf{u}=(1,2)$ and $\mathbf{v}=(2,4)$. Since $\mathbf{v}=2\mathbf{u}$, both vectors lie on the same line.
+
+Move the sliders. All resulting vectors stay on that line.
+
+::::exercise[Practice problem]
+```quiz
+id: ch4-l03-q2
+type: mcq
+prompt: "Is $\\mathbf{w}=(1,0)$ a linear combination of these two vectors?"
+choices: ["Yes", "No"]
+answer: 1
+explain: "The system is inconsistent, so no coefficients work."
+points: 2
+tags: [linear-combination, consistency]
+```
+
+:::hint
+Write a separate equation for each component of the vector equation.
+:::
+
+:::hint
+Compare the second equation with twice the first.
+:::
+
+:::solution
+The component equations are $c_1+2c_2=1$ and $2c_1+4c_2=0$. Doubling the first gives $2c_1+4c_2=2$, which contradicts the second. The system has no solution, so $\mathbf{w}$ is out of reach. By comparison, $(3,6)$ is reachable in infinitely many ways: any $c_1,c_2$ with $c_1+2c_2=3$ works.
+:::
+::::
+
+:::theorem[Rule]
+The vector $\mathbf{w}$ is a linear combination of $\mathbf{v}_1,\dots,\mathbf{v}_k$ if and only if the system with augmented matrix $[\,\mathbf{v}_1\;\cdots\;\mathbf{v}_k\mid\mathbf{w}\,]$, with the vectors arranged as columns, is consistent.
+:::
+
+:::stage
+```widget vectors
+id: ch4-l03-s5
+u: [1, 2]
+v: [2, 4]
+c: [1, 0.5]
+target: [1, 0]
+lattice: true
+```
+:::
+
+:::summary[Summary]
+- A linear combination is a sum of scalar multiples of vectors.
+- To tell whether $\mathbf{w}$ is a linear combination, check whether the associated system is consistent.
+- Two nonparallel vectors in $\mathbb{R}^2$ reach every point of the plane. Two parallel nonzero vectors reach only their common line. The set of reachable points is the **span** (Lesson 6).
+:::
+
+```cards
+- id: ch4-l03-c1
+  kind: why
+  q: "Why is asking whether $\\mathbf{w}$ is a linear combination of $\\mathbf{u}$ and $\\mathbf{v}$ the same as solving a linear system?"
+  a: "The equation $c_1\\mathbf{u}+c_2\\mathbf{v}=\\mathbf{w}$ gives one linear equation per component, with $c_1$ and $c_2$ as the unknowns."
+- id: ch4-l03-c2
+  kind: cloze
+  q: "If the system is {{inconsistent}}, $\\mathbf{w}$ is outside the span of the given vectors."
+- id: ch4-l03-c3
+  kind: apply
+  q: "For $\\mathbf{e}_1=(1,0)$ and $\\mathbf{e}_2=(0,1)$, what coefficients reach $(-2,7)$?"
+  a: "$c_1=-2$ and $c_2=7$. With these two basis vectors, the coefficients are the components themselves."
+```
