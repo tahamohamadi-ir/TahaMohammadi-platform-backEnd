@@ -45,7 +45,7 @@ QUIZ_TRANSLATABLE = frozenset(
         "lines",
     }
 )
-WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels"})
+WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels", "presets"})
 DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
 DERIVE_TRANSLATABLE: frozenset[str] = frozenset()
 CARD_TRANSLATABLE = frozenset({"q", "a"})
