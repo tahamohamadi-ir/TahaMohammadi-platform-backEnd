@@ -33,11 +33,13 @@ CONTAINERS = frozenset(
         "hint",
         "solution",
         "feynman",
+        "predict",
+        "reveal",
     }
 )
 LEAVES = frozenset({"figure"})
 TEXT_DIRECTIVES = frozenset({"en", "term"})
-FENCES = frozenset({"quiz", "cards", "widget", "conceptmap"})
+FENCES = frozenset({"quiz", "cards", "widget", "conceptmap", "diagram", "derive"})
 WIDGETS = frozenset(
     {
         "plot",
@@ -56,14 +58,29 @@ WIDGETS = frozenset(
     }
 )
 QUIZ_TYPES = frozenset(
-    {"mcq", "multi", "tf", "numeric", "vector", "matrix", "order", "match", "text"}
+    {
+        "mcq",
+        "multi",
+        "tf",
+        "numeric",
+        "vector",
+        "matrix",
+        "order",
+        "match",
+        "sort",
+        "spot",
+        "fill",
+        "text",
+    }
 )
-_NEEDS_ANSWER = frozenset({"mcq", "multi", "tf", "numeric", "vector", "matrix", "order"})
-_NEEDS_CHOICES = frozenset({"mcq", "multi", "order"})
-# Known to the format but not rendered by the public site yet (Learning v2
-# plan F-06): rejected until P3-01 implements them, so no lesson ships a
-# quiz the reader cannot show.
-UNSUPPORTED_QUIZ_TYPES = frozenset({"order", "match"})
+_NEEDS_ANSWER = frozenset(
+    {"mcq", "multi", "tf", "numeric", "vector", "matrix", "order", "match", "sort", "spot", "fill"}
+)
+_NEEDS_CHOICES = frozenset({"mcq", "multi"})
+# Types the public site cannot render yet. Empty since Learning v2 P3-01
+# (order, match, sort, spot and fill are rendered); kept for future types.
+UNSUPPORTED_QUIZ_TYPES: frozenset[str] = frozenset()
+_SQUARE = re.compile(r"\\square")
 
 _FENCE_OPEN = re.compile(r"^(\s{0,3})(`{3,}|~{3,})\s*([^\s`]*)\s*(.*)$")
 _CONTAINER_OPEN = re.compile(r"^\s{0,3}(:{3,})\s*([A-Za-z][\w-]*)")
@@ -92,11 +109,14 @@ def _strip_math(text: str) -> str:
     return _INLINE_MATH.sub("", text)
 
 
-def _check_quiz(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
+def _check_quiz(
+    data, line: int, ids: dict[str, int], issues: list[LmdIssue], in_predict: bool = False
+) -> None:
     if not isinstance(data, dict):
         issues.append(LmdIssue(line, "yaml-error", "quiz must be a mapping"))
         return
-    for key in ("id", "type", "prompt"):
+    # Inside :::predict the box label is the question, so prompt is optional.
+    for key in ("id", "type") if in_predict else ("id", "type", "prompt"):
         if key not in data or data[key] in (None, ""):
             issues.append(LmdIssue(line, "quiz-missing-field", f"quiz needs '{key}'"))
     qtype = data.get("type")
@@ -112,10 +132,92 @@ def _check_quiz(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) ->
         issues.append(LmdIssue(line, "quiz-missing-field", "quiz needs 'answer'"))
     if qtype in _NEEDS_CHOICES and not isinstance(data.get("choices"), list):
         issues.append(LmdIssue(line, "quiz-missing-field", "quiz needs a 'choices' list"))
-    if qtype == "match" and not isinstance(data.get("pairs"), list):
-        issues.append(LmdIssue(line, "quiz-missing-field", "match quiz needs a 'pairs' list"))
+    _check_quiz_shape(qtype, data, line, issues)
     if qtype == "text" and not data.get("model_answer"):
         issues.append(LmdIssue(line, "quiz-missing-field", "text quiz needs 'model_answer'"))
+    _register_id(data.get("id"), line, ids, issues)
+
+
+def _is_list(value, n: int | None = None) -> bool:
+    return isinstance(value, list) and (n is None or len(value) == n)
+
+
+def _check_quiz_shape(qtype, data: dict, line: int, issues: list[LmdIssue]) -> None:
+    """Fields of the Learning v2 P3-01 quiz types."""
+
+    def bad(message: str) -> None:
+        issues.append(LmdIssue(line, "quiz-bad-shape", message))
+
+    answer = data.get("answer")
+    if qtype == "order":
+        items = data.get("items")
+        if not _is_list(items) or len(items) < 2:
+            return bad("order quiz needs an 'items' list")
+        if not _is_list(answer, len(items)) or sorted(map(str, answer)) != sorted(
+            map(str, range(len(items)))
+        ):
+            bad("order 'answer' must list every item index once")
+    elif qtype == "match":
+        left, right = data.get("left"), data.get("right")
+        if not _is_list(left) or not _is_list(right) or not left or not right:
+            return bad("match quiz needs 'left' and 'right' lists")
+        pairs = answer if _is_list(answer) else []
+        if len(pairs) != len(left) or any(
+            not _is_list(p, 2)
+            or not all(isinstance(v, int) for v in p)
+            or not (0 <= p[0] < len(left) and 0 <= p[1] < len(right))
+            for p in pairs
+        ):
+            bad("match 'answer' must pair every left index with a right index")
+    elif qtype == "sort":
+        bins, items = data.get("bins"), data.get("items")
+        if not _is_list(bins) or not _is_list(items) or not bins or not items:
+            return bad("sort quiz needs 'bins' and 'items' lists")
+        if not _is_list(answer, len(items)) or any(
+            not isinstance(a, int) or not 0 <= a < len(bins) for a in answer
+        ):
+            bad("sort 'answer' must give a bin index for every item")
+    elif qtype == "spot":
+        lines = data.get("lines")
+        if not _is_list(lines) or len(lines) < 2:
+            return bad("spot quiz needs a 'lines' list")
+        if not isinstance(answer, int) or not 0 <= answer < len(lines):
+            bad("spot 'answer' must be a line index")
+    elif qtype == "fill":
+        tex = data.get("tex")
+        slots = len(_SQUARE.findall(tex)) if isinstance(tex, str) else 0
+        if not slots:
+            return bad("fill quiz needs 'tex' with at least one \\square")
+        values = answer if _is_list(answer) else [answer]
+        flat = [v for row in values for v in (row if isinstance(row, list) else [row])]
+        if len(flat) != slots:
+            bad(f"fill 'answer' needs {slots} value(s), one per \\square")
+
+
+def _check_diagram(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
+    if not isinstance(data, dict) or not _is_list(data.get("items")) or not data["items"]:
+        issues.append(LmdIssue(line, "yaml-error", "diagram needs an 'items' list"))
+        return
+    view = data.get("view")
+    if view is not None and (
+        not _is_list(view, 4)
+        or not all(isinstance(v, (int, float)) for v in view)
+        or view[1] <= view[0]
+        or view[3] <= view[2]
+    ):
+        issues.append(LmdIssue(line, "yaml-error", "diagram 'view' is [xmin, xmax, ymin, ymax]"))
+    _register_id(data.get("id"), line, ids, issues)
+
+
+def _check_derive(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
+    steps = data.get("steps") if isinstance(data, dict) else None
+    if (
+        not _is_list(steps)
+        or not steps
+        or any(not isinstance(s, dict) or not isinstance(s.get("tex"), str) for s in steps)
+    ):
+        issues.append(LmdIssue(line, "yaml-error", "derive needs 'steps' with 'tex'"))
+        return
     _register_id(data.get("id"), line, ids, issues)
 
 
@@ -175,6 +277,7 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
 
     ids: dict[str, int] = {}
     stack: list[tuple[int, str, int]] = []  # (colons, name, line)
+    predicts: list[list[int]] = []  # open :::predict boxes: [line, quizzes, reveals]
     lines = body.splitlines()
     prose: list[str] = []
     i = 0
@@ -205,11 +308,17 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
                     issues.append(LmdIssue(at, "yaml-error", str(getattr(exc, "problem", exc))))
                 else:
                     if info == "quiz":
-                        _check_quiz(data, lineno, ids, issues)
+                        _check_quiz(data, lineno, ids, issues, in_predict=bool(predicts))
+                        if predicts:
+                            predicts[-1][1] += 1
                     elif info == "cards":
                         _check_cards(data, lineno, ids, issues)
                     elif info == "widget":
                         _check_widget(rest.split()[0] if rest else "", data, lineno, ids, issues)
+                    elif info == "diagram":
+                        _check_diagram(data, lineno, ids, issues)
+                    elif info == "derive":
+                        _check_derive(data, lineno, ids, issues)
                     else:
                         _check_conceptmap(data, lineno, issues)
             i = j + 1
@@ -229,7 +338,17 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
                 )
             else:
                 while stack and stack[-1][0] <= colons:
-                    stack.pop()
+                    _c, closed_name, _l = stack.pop()
+                    if closed_name == "predict" and predicts:
+                        at, quizzes, reveals = predicts.pop()
+                        if quizzes != 1 or reveals != 1:
+                            issues.append(
+                                LmdIssue(
+                                    at,
+                                    "predict-shape",
+                                    "':::predict' needs exactly one quiz and one ':::reveal'",
+                                )
+                            )
                     break
             i += 1
             continue
@@ -238,6 +357,14 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
             name = opener.group(2)
             if name not in CONTAINERS:
                 issues.append(LmdIssue(lineno, "unknown-directive", f"unknown box ':::{name}'"))
+            if name == "predict":
+                predicts.append([lineno, 0, 0])
+            elif name == "reveal" and predicts:
+                predicts[-1][2] += 1
+            elif name == "reveal":
+                issues.append(
+                    LmdIssue(lineno, "predict-shape", "':::reveal' belongs inside ':::predict'")
+                )
             stack.append((len(opener.group(1)), name, lineno))
             i += 1
             continue

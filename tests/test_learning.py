@@ -375,16 +375,61 @@ def test_every_lesson_has_an_english_entry_and_file():
         assert chapter["slug"] in seed.EN_CHAPTER_TITLES, chapter["slug"]
 
 
-@pytest.mark.parametrize("qtype", ["order", "match"])
-def test_quiz_types_the_site_cannot_render_are_rejected(qtype):
-    body = (
-        "```quiz\n"
-        "id: q\n"
-        f"type: {qtype}\n"
-        "prompt: p\n"
-        "choices: [a, b]\n"
-        "answer: [0, 1]\n"
-        "pairs: [[a, b]]\n"
-        "```\n"
+def _fence(kind: str, *lines: str) -> str:
+    return "\n".join([f"```{kind}", *lines, "```", ""])
+
+
+FILL_TEX = 'tex: "\\\\begin{bmatrix}1&\\\\square\\\\\\\\0&1\\\\end{bmatrix}"'
+
+VALID_V2_QUIZZES = {
+    "order": ["items: [a, b, c]", "answer: [2, 0, 1]"],
+    "match": ["left: [a, b]", "right: [x, y]", "answer: [[0, 1], [1, 0]]"],
+    "sort": ["bins: [even, odd]", "items: ['2', '3']", "answer: [0, 1]"],
+    "spot": ["lines: [a, b, c]", "answer: 2"],
+    "fill": [FILL_TEX, "answer: [-2]"],
+}
+
+
+@pytest.mark.parametrize("qtype", sorted(VALID_V2_QUIZZES))
+def test_learning_v2_quiz_types_validate(qtype):
+    body = _fence("quiz", "id: q", f"type: {qtype}", "prompt: p", *VALID_V2_QUIZZES[qtype])
+    assert _codes(body) == []
+
+
+@pytest.mark.parametrize(
+    ("qtype", "fields"),
+    [
+        ("order", ["items: [a, b]", "answer: [0, 0]"]),
+        ("match", ["left: [a]", "right: [x]", "answer: [[0, 3]]"]),
+        ("sort", ["bins: [x]", "items: [a]", "answer: [2]"]),
+        ("spot", ["lines: [a, b]", "answer: 5"]),
+        ("fill", ['tex: "x"', "answer: [1]"]),
+    ],
+)
+def test_learning_v2_quiz_shapes_are_checked(qtype, fields):
+    body = _fence("quiz", "id: q", f"type: {qtype}", "prompt: p", *fields)
+    assert "quiz-bad-shape" in _codes(body)
+
+
+def test_predict_box_needs_one_quiz_and_one_reveal():
+    good = "\n".join(
+        [
+            ":::predict[What happens?]",
+            _fence("quiz", "id: p", "type: tf", "answer: true"),
+            ":::reveal",
+            "It flips.",
+            ":::",
+            ":::",
+            "",
+        ]
     )
-    assert "quiz-unsupported" in _codes(body)
+    assert _codes(good) == []
+    assert "predict-shape" in _codes(":::predict[Q]\ntext\n:::\n")
+    assert "predict-shape" in _codes(":::reveal\nx\n:::\n")
+
+
+def test_diagram_and_derive_fences_validate():
+    assert _codes(_fence("diagram", "id: d", "items:", "  - {grid: 1}")) == []
+    assert "yaml-error" in _codes(_fence("diagram", "id: d", "items: []"))
+    assert _codes(_fence("derive", "id: e", "steps:", '  - tex: "a=b"')) == []
+    assert "yaml-error" in _codes(_fence("derive", "id: e", "steps: [1]"))
