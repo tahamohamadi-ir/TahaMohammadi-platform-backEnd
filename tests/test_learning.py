@@ -380,3 +380,18 @@ def test_every_lesson_has_an_english_entry_and_file():
         assert (seed.SEEDS / f"{spec['slug']}.en.lmd").exists(), spec["slug"]
     for chapter in seed.CHAPTERS:
         assert chapter["slug"] in seed.EN_CHAPTER_TITLES, chapter["slug"]
+
+
+@pytest.mark.parametrize("qtype", ["order", "match"])
+def test_quiz_types_the_site_cannot_render_are_rejected(qtype):
+    body = (
+        "```quiz\n"
+        "id: q\n"
+        f"type: {qtype}\n"
+        "prompt: p\n"
+        "choices: [a, b]\n"
+        "answer: [0, 1]\n"
+        "pairs: [[a, b]]\n"
+        "```\n"
+    )
+    assert "quiz-unsupported" in _codes(body)

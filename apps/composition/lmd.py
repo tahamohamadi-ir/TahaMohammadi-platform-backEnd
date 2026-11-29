@@ -60,6 +60,10 @@ QUIZ_TYPES = frozenset(
 )
 _NEEDS_ANSWER = frozenset({"mcq", "multi", "tf", "numeric", "vector", "matrix", "order"})
 _NEEDS_CHOICES = frozenset({"mcq", "multi", "order"})
+# Known to the format but not rendered by the public site yet (Learning v2
+# plan F-06): rejected until P3-01 implements them, so no lesson ships a
+# quiz the reader cannot show.
+UNSUPPORTED_QUIZ_TYPES = frozenset({"order", "match"})
 
 _FENCE_OPEN = re.compile(r"^(\s{0,3})(`{3,}|~{3,})\s*([^\s`]*)\s*(.*)$")
 _CONTAINER_OPEN = re.compile(r"^\s{0,3}(:{3,})\s*([A-Za-z][\w-]*)")
@@ -98,6 +102,11 @@ def _check_quiz(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) ->
     qtype = data.get("type")
     if qtype is not None and qtype not in QUIZ_TYPES:
         issues.append(LmdIssue(line, "quiz-bad-type", f"unknown quiz type '{qtype}'"))
+        return
+    if qtype in UNSUPPORTED_QUIZ_TYPES:
+        issues.append(
+            LmdIssue(line, "quiz-unsupported", f"quiz type '{qtype}' is not supported yet")
+        )
         return
     if qtype in _NEEDS_ANSWER and "answer" not in data:
         issues.append(LmdIssue(line, "quiz-missing-field", "quiz needs 'answer'"))
