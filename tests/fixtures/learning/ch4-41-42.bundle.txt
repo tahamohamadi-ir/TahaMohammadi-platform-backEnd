@@ -1,0 +1,682 @@
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ chapter
+slug: ch4
+position: 4
+source_ref: "Larson 8e, Ch. 4"
+@@@
+@@@ fa
+title: فضاهای برداری
+@@@
+@@@ en
+title: Vector Spaces
+@@@
+@@@ lesson
+slug: vectors-in-rn
+chapter: ch4
+kind: lesson
+minutes: 25
+source_ref: "§4.1"
+concepts: [vector, vector-addition, scalar-multiplication, zero-vector]
+requires: []
+@@@
+@@@ fa
+title: بردارها در Rⁿ
+summary: "بردار به‌عنوان فهرستی مرتب از n عدد؛ جمع، ضرب اسکالر و خاصیت‌هایشان."
+objectives:
+  - "یک بردار در Rⁿ را بنویسی و تعبیرش را بگویی"
+  - "جمع و ضرب اسکالر را مؤلفه‌به‌مؤلفه حساب کنی"
+  - "با خاصیت‌های جمع و ضرب اسکالر یک معادلهٔ برداری را حل کنی"
+@@@
+## یک پیکان یا یک فهرست؟
+
+:::intuition[شهود]
+در صفحه، بردار $\mathbf{u}=(3,1)$ یک پیکان است: سه واحد به راست و یک واحد به بالا. همین بردار را می‌شود فقط به شکل دو عدد هم دید.
+
+حالا نمره‌های یک دانشجو در پنج درس را در نظر بگیر: $(17,\;14,\;19,\;12,\;16)$. این را نمی‌شود کشید، ولی مثل پیکان می‌شود جمعش کرد یا در عدد ضربش کرد. این یک بردار در $\mathbb{R}^5$ است.
+:::
+
+:::stage
+```widget vectors
+id: ch4-l01-s1
+u: [3, 1]
+v: [1, 2]
+c: [1, 1]
+caption: "با $c_1=c_2=1$ حاصل $\\mathbf{u}+\\mathbf{v}$ است: سرِ $\\mathbf{u}$ را به تهِ $\\mathbf{v}$ بچسبان."
+```
+:::
+
+اسلایدرها را حرکت بده: $c_1=2$ پیکان $\mathbf{u}$ را دو برابر می‌کند و $c_1=-1$ آن را برعکس می‌کند.
+
+## تعریف
+
+:::definition[تعریف · بردار در $\mathbb{R}^n$]
+یک **بردار** در $\mathbb{R}^n$ یک $n$تایی مرتب از عددهای حقیقی است: $\mathbf{u}=(u_1,u_2,\dots,u_n)$. به $u_i$ مؤلفهٔ $i$ام می‌گوییم.
+
+برای $\mathbf{u}$ و $\mathbf{v}$ در $\mathbb{R}^n$ و عدد حقیقی $c$:
+
+$$\mathbf{u}+\mathbf{v}=(u_1+v_1,\dots,u_n+v_n),\qquad c\,\mathbf{u}=(cu_1,\dots,cu_n).$$
+
+**بردار صفر** $\mathbf{0}=(0,\dots,0)$ است و **قرینهٔ** $\mathbf{u}$ بردار $-\mathbf{u}=(-u_1,\dots,-u_n)$.
+:::
+
+::::depth
+:::level[شهودی]
+جمع یعنی دو حرکت را پشت هم بزنی. ضرب در $c$ یعنی یک حرکت را $c$ برابر کنی؛ اگر $c$ منفی باشد، جهتش برعکس می‌شود.
+:::
+:::level[دقیق]
+هر دو عمل مؤلفه‌به‌مؤلفه‌اند، پس فقط برای بردارهایی با **تعداد مؤلفهٔ برابر** تعریف می‌شوند. ترتیب مؤلفه‌ها مهم است: $(1,2)\neq(2,1)$.
+:::
+:::level[تشبیه]
+دو سبد خرید را در نظر بگیر که هر جای سبد یک کالای مشخص است. جمع دو سبد یعنی کالاهای هم‌جا را روی هم بریزی؛ ضرب در ۳ یعنی سه برابر همان سبد را بخری.
+:::
+::::
+
+## خاصیت‌ها
+
+:::theorem[قضیه · خاصیت‌های جمع و ضرب اسکالر]
+برای $\mathbf{u},\mathbf{v},\mathbf{w}$ در $\mathbb{R}^n$ و عددهای $c,d$:
+
+1. $\mathbf{u}+\mathbf{v}$ و $c\mathbf{u}$ در $\mathbb{R}^n$ هستند (بسته بودن).
+2. $\mathbf{u}+\mathbf{v}=\mathbf{v}+\mathbf{u}$ و $(\mathbf{u}+\mathbf{v})+\mathbf{w}=\mathbf{u}+(\mathbf{v}+\mathbf{w})$.
+3. $\mathbf{u}+\mathbf{0}=\mathbf{u}$ و $\mathbf{u}+(-\mathbf{u})=\mathbf{0}$.
+4. $c(\mathbf{u}+\mathbf{v})=c\mathbf{u}+c\mathbf{v}$ و $(c+d)\mathbf{u}=c\mathbf{u}+d\mathbf{u}$.
+5. $c(d\mathbf{u})=(cd)\mathbf{u}$ و $1\,\mathbf{u}=\mathbf{u}$.
+:::
+
+هر خاصیت از همان خاصیت عددهای حقیقی می‌آید، چون جمع و ضرب مؤلفه‌به‌مؤلفه‌اند. با همین خاصیت‌ها می‌شود معادلهٔ برداری را مثل معادلهٔ عددی حل کرد.
+
+## مثال
+
+::::example[مثال · حساب در $\mathbb{R}^4$]
+فرض کن $\mathbf{u}=(1,-2,0,3)$ و $\mathbf{v}=(2,1,-1,0)$. (الف) $3\mathbf{u}-2\mathbf{v}$ را حساب کن. (ب) بردار $\mathbf{x}$ را طوری پیدا کن که $2\mathbf{x}-\mathbf{u}=\mathbf{v}$.
+
+:::solution
+1. $3\mathbf{u}=(3,-6,0,9)$ و $2\mathbf{v}=(4,2,-2,0)$.
+2. مؤلفه‌به‌مؤلفه کم کن: $3\mathbf{u}-2\mathbf{v}=(-1,-8,2,9)$.
+3. برای (ب)، $\mathbf{u}$ را به دو طرف اضافه کن: $2\mathbf{x}=\mathbf{u}+\mathbf{v}=(3,-1,-1,3)$.
+4. دو طرف را در $\tfrac12$ ضرب کن: $\mathbf{x}=(1.5,\;-0.5,\;-0.5,\;1.5)$.
+:::
+::::
+
+## دام
+
+:::pitfall[دام رایج]
+$(1,2)+(1,2,3)$ **تعریف نشده** است، نه $(2,4,3)$. جمع و ضرب اسکالر فقط بین بردارهای هم‌اندازه معنا دارد. یک دام دیگر: $-\mathbf{u}$ یعنی **همهٔ** مؤلفه‌ها منفی شوند، نه فقط اولی.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l01-q1
+type: vector
+prompt: "اگر $\\mathbf{u}=(2,0,-1)$ و $\\mathbf{v}=(1,3,2)$، بردار $\\mathbf{u}+2\\mathbf{v}$ چیست؟"
+labels: ["x₁", "x₂", "x₃"]
+answer: [4, 6, 3]
+explain: "$2\\mathbf{v}=(2,6,4)$ و با $\\mathbf{u}$ جمع می‌شود: $(4,6,3)$."
+hint: "اول $2\\mathbf{v}$ را حساب کن، بعد مؤلفه‌به‌مؤلفه جمع کن."
+points: 2
+tags: [جمع-برداری]
+```
+
+```quiz
+id: ch4-l01-q2
+type: tf
+prompt: "برای هر عدد $c$ داریم $c(\\mathbf{u}+\\mathbf{v})=c\\mathbf{u}+\\mathbf{v}$."
+answer: false
+explain: "$c$ باید در هر دو بردار ضرب شود: $c(\\mathbf{u}+\\mathbf{v})=c\\mathbf{u}+c\\mathbf{v}$."
+tags: [خاصیت‌ها]
+```
+
+```quiz
+id: ch4-l01-q3
+type: mcq
+prompt: "بردار صفر در $\\mathbb{R}^4$ کدام است؟"
+choices: ["عدد $0$", "$(0,0,0,0)$", "$(0,0,0)$", "$(1,1,1,1)$"]
+answer: 1
+explain: "بردار صفر در $\\mathbb{R}^4$ چهار مؤلفه دارد و همه صفرند."
+tags: [بردار-صفر]
+```
+
+## تمرین
+
+::::exercise[تمرین · بردار مجهول]
+```quiz
+id: ch4-l01-q4
+type: vector
+prompt: "بردار $\\mathbf{x}$ را پیدا کن که $3\\mathbf{x}+(1,-1,2)=(7,2,-4)$."
+labels: ["x₁", "x₂", "x₃"]
+answer: [2, 1, -2]
+explain: "$3\\mathbf{x}=(6,3,-6)$، پس $\\mathbf{x}=(2,1,-2)$."
+hint: "اول $(1,-1,2)$ را از دو طرف کم کن."
+points: 3
+tags: [معادلهٔ-برداری]
+```
+
+:::hint
+مثل معادلهٔ $3x+1=7$ عمل کن: اول جملهٔ ثابت را به آن طرف ببر.
+:::
+
+:::hint
+$(7,2,-4)-(1,-1,2)=(6,3,-6)$. حالا هر مؤلفه را بر ۳ تقسیم کن.
+:::
+
+:::solution
+1. $3\mathbf{x}=(7,2,-4)-(1,-1,2)=(6,3,-6)$.
+2. $\mathbf{x}=\tfrac13(6,3,-6)=(2,1,-2)$.
+3. آزمون: $3(2,1,-2)+(1,-1,2)=(7,2,-4)$.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- بردار در $\mathbb{R}^n$ یک فهرست مرتب از $n$ عدد حقیقی است.
+- جمع و ضرب اسکالر مؤلفه‌به‌مؤلفه‌اند و فقط بین بردارهای هم‌اندازه تعریف می‌شوند.
+- بردار صفر و قرینه همان نقش صفر و منفی را در عددها دارند.
+- با خاصیت‌های جمع و ضرب اسکالر، معادلهٔ برداری مثل معادلهٔ عددی حل می‌شود.
+:::
+
+```cards
+- id: ch4-l01-c1
+  kind: why
+  q: "چرا $(1,2)+(1,2,3)$ تعریف نشده است؟"
+  a: "چون جمع مؤلفه‌به‌مؤلفه است و مؤلفهٔ سوم بردار اول وجود ندارد."
+- id: ch4-l01-c2
+  kind: cloze
+  q: "برای هر $\\mathbf{u}$ در $\\mathbb{R}^n$ داریم $\\mathbf{u}+(-\\mathbf{u})=$ {{بردار صفر}}."
+- id: ch4-l01-c3
+  kind: apply
+  q: "اگر $\\mathbf{u}=(1,4)$، بردار $-2\\mathbf{u}$ چیست؟"
+  a: "$(-2,-8)$؛ هر مؤلفه در $-2$ ضرب می‌شود."
+```
+@@@ en
+title: Vectors in Rⁿ
+summary: "A vector as an ordered list of n numbers; addition, scalar multiplication and their properties."
+objectives:
+  - "Write a vector in Rⁿ and say what it means"
+  - "Add vectors and multiply them by scalars entry by entry"
+  - "Solve a vector equation with the properties of addition and scalar multiplication"
+@@@
+## An arrow or a list?
+
+:::intuition[Intuition]
+In the plane, the vector $\mathbf{u}=(3,1)$ is an arrow: three units right and one unit up. You can also see it as just two numbers.
+
+Now take a student's grades in five courses: $(17,\;14,\;19,\;12,\;16)$. You cannot draw it, but you can add it or scale it just like an arrow. It is a vector in $\mathbb{R}^5$.
+:::
+
+:::stage
+```widget vectors
+id: ch4-l01-s1
+caption: "With $c_1=c_2=1$ the result is $\\mathbf{u}+\\mathbf{v}$: put the tail of $\\mathbf{v}$ at the head of $\\mathbf{u}$."
+```
+:::
+
+Move the sliders: $c_1=2$ doubles the arrow $\mathbf{u}$, and $c_1=-1$ turns it around.
+
+## Definition
+
+:::definition[Definition · Vector in $\mathbb{R}^n$]
+A **vector** in $\mathbb{R}^n$ is an ordered $n$-tuple of real numbers: $\mathbf{u}=(u_1,u_2,\dots,u_n)$. We call $u_i$ the $i$th entry.
+
+For $\mathbf{u}$ and $\mathbf{v}$ in $\mathbb{R}^n$ and a real number $c$:
+
+$$\mathbf{u}+\mathbf{v}=(u_1+v_1,\dots,u_n+v_n),\qquad c\,\mathbf{u}=(cu_1,\dots,cu_n).$$
+
+The **zero vector** is $\mathbf{0}=(0,\dots,0)$, and the **negative** of $\mathbf{u}$ is $-\mathbf{u}=(-u_1,\dots,-u_n)$.
+:::
+
+::::depth
+:::level[Intuitive]
+Adding means making two moves one after the other. Multiplying by $c$ stretches a move $c$ times; a negative $c$ also reverses it.
+:::
+:::level[Precise]
+Both operations work entry by entry, so they are defined only for vectors with the **same number of entries**. Order matters: $(1,2)\neq(2,1)$.
+:::
+:::level[Analogy]
+Think of two shopping baskets where each slot holds one fixed product. Adding baskets pours matching slots together; multiplying by 3 buys three times the same basket.
+:::
+::::
+
+## Properties
+
+:::theorem[Theorem · Properties of addition and scalar multiplication]
+For $\mathbf{u},\mathbf{v},\mathbf{w}$ in $\mathbb{R}^n$ and numbers $c,d$:
+
+1. $\mathbf{u}+\mathbf{v}$ and $c\mathbf{u}$ are in $\mathbb{R}^n$ (closure).
+2. $\mathbf{u}+\mathbf{v}=\mathbf{v}+\mathbf{u}$ and $(\mathbf{u}+\mathbf{v})+\mathbf{w}=\mathbf{u}+(\mathbf{v}+\mathbf{w})$.
+3. $\mathbf{u}+\mathbf{0}=\mathbf{u}$ and $\mathbf{u}+(-\mathbf{u})=\mathbf{0}$.
+4. $c(\mathbf{u}+\mathbf{v})=c\mathbf{u}+c\mathbf{v}$ and $(c+d)\mathbf{u}=c\mathbf{u}+d\mathbf{u}$.
+5. $c(d\mathbf{u})=(cd)\mathbf{u}$ and $1\,\mathbf{u}=\mathbf{u}$.
+:::
+
+Each property comes from the same property of real numbers, because the operations work entry by entry. With them you can solve a vector equation the way you solve a number equation.
+
+## Example
+
+::::example[Example · Arithmetic in $\mathbb{R}^4$]
+Let $\mathbf{u}=(1,-2,0,3)$ and $\mathbf{v}=(2,1,-1,0)$. (a) Compute $3\mathbf{u}-2\mathbf{v}$. (b) Find $\mathbf{x}$ with $2\mathbf{x}-\mathbf{u}=\mathbf{v}$.
+
+:::solution
+1. $3\mathbf{u}=(3,-6,0,9)$ and $2\mathbf{v}=(4,2,-2,0)$.
+2. Subtract entry by entry: $3\mathbf{u}-2\mathbf{v}=(-1,-8,2,9)$.
+3. For (b), add $\mathbf{u}$ to both sides: $2\mathbf{x}=\mathbf{u}+\mathbf{v}=(3,-1,-1,3)$.
+4. Multiply both sides by $\tfrac12$: $\mathbf{x}=(1.5,\;-0.5,\;-0.5,\;1.5)$.
+:::
+::::
+
+## Pitfall
+
+:::pitfall[Common trap]
+$(1,2)+(1,2,3)$ is **undefined**, not $(2,4,3)$. Addition and scalar multiplication only make sense for vectors of the same size. Another trap: $-\mathbf{u}$ negates **every** entry, not just the first.
+:::
+
+## Check
+
+```quiz
+id: ch4-l01-q1
+prompt: "If $\\mathbf{u}=(2,0,-1)$ and $\\mathbf{v}=(1,3,2)$, what is $\\mathbf{u}+2\\mathbf{v}$?"
+labels: ["x₁", "x₂", "x₃"]
+explain: "$2\\mathbf{v}=(2,6,4)$; adding $\\mathbf{u}$ gives $(4,6,3)$."
+hint: "Compute $2\\mathbf{v}$ first, then add entry by entry."
+```
+
+```quiz
+id: ch4-l01-q2
+prompt: "For every number $c$, $c(\\mathbf{u}+\\mathbf{v})=c\\mathbf{u}+\\mathbf{v}$."
+explain: "$c$ multiplies both vectors: $c(\\mathbf{u}+\\mathbf{v})=c\\mathbf{u}+c\\mathbf{v}$."
+```
+
+```quiz
+id: ch4-l01-q3
+prompt: "Which is the zero vector of $\\mathbb{R}^4$?"
+choices: ["The number $0$", "$(0,0,0,0)$", "$(0,0,0)$", "$(1,1,1,1)$"]
+explain: "The zero vector of $\\mathbb{R}^4$ has four entries, all zero."
+```
+
+## Practice
+
+::::exercise[Exercise · The unknown vector]
+```quiz
+id: ch4-l01-q4
+prompt: "Find $\\mathbf{x}$ with $3\\mathbf{x}+(1,-1,2)=(7,2,-4)$."
+labels: ["x₁", "x₂", "x₃"]
+explain: "$3\\mathbf{x}=(6,3,-6)$, so $\\mathbf{x}=(2,1,-2)$."
+hint: "Subtract $(1,-1,2)$ from both sides first."
+```
+
+:::hint
+Treat it like $3x+1=7$: move the constant to the other side first.
+:::
+
+:::hint
+$(7,2,-4)-(1,-1,2)=(6,3,-6)$. Now divide each entry by 3.
+:::
+
+:::solution
+1. $3\mathbf{x}=(7,2,-4)-(1,-1,2)=(6,3,-6)$.
+2. $\mathbf{x}=\tfrac13(6,3,-6)=(2,1,-2)$.
+3. Check: $3(2,1,-2)+(1,-1,2)=(7,2,-4)$.
+:::
+::::
+
+## Summary
+
+:::summary
+- A vector in $\mathbb{R}^n$ is an ordered list of $n$ real numbers.
+- Addition and scalar multiplication work entry by entry and need vectors of the same size.
+- The zero vector and the negative play the roles of zero and minus for numbers.
+- With the properties of the operations, a vector equation is solved like a number equation.
+:::
+
+```cards
+- id: ch4-l01-c1
+  q: "Why is $(1,2)+(1,2,3)$ undefined?"
+  a: "Addition is entry by entry, and the first vector has no third entry."
+- id: ch4-l01-c2
+  q: "For every $\\mathbf{u}$ in $\\mathbb{R}^n$, $\\mathbf{u}+(-\\mathbf{u})=$ {{the zero vector}}."
+- id: ch4-l01-c3
+  q: "If $\\mathbf{u}=(1,4)$, what is $-2\\mathbf{u}$?"
+  a: "$(-2,-8)$: every entry is multiplied by $-2$."
+```
+@@@ lesson
+slug: vector-spaces
+chapter: ch4
+kind: lesson
+minutes: 30
+source_ref: "§4.2"
+concepts: [vector-space, closure, vector-space-axioms]
+requires: [vectors-in-rn]
+@@@
+@@@ fa
+title: فضاهای برداری
+summary: "ده اصل فضای برداری؛ ماتریس‌ها، چندجمله‌ای‌ها و تابع‌ها هم بردارند، و مجموعه‌هایی که فضای برداری نیستند."
+objectives:
+  - "ده اصل فضای برداری را بشناسی"
+  - "نشان دهی ماتریس‌ها و چندجمله‌ای‌ها فضای برداری‌اند"
+  - "با یک مثال نقض نشان دهی مجموعه‌ای فضای برداری نیست"
+@@@
+## همه‌چیز می‌تواند بردار باشد
+
+:::intuition[شهود]
+در درس قبل دیدیم بردارهای $\mathbb{R}^n$ دو کار بلدند: با هم جمع می‌شوند و در عدد ضرب می‌شوند. ماتریس‌ها هم این دو کار را بلدند. چندجمله‌ای‌ها و تابع‌ها هم.
+
+پس به‌جای اینکه هر بار از نو ثابت کنیم، **قاعده‌های بازی** را یک بار می‌نویسیم. هر مجموعه‌ای که این قاعده‌ها را رعایت کند، یک **فضای برداری** است.
+:::
+
+:::stage
+```widget vectors
+id: ch4-l02-s1
+u: [1, 0]
+v: [0, 1]
+c: [1, 1]
+target: [2, 3]
+lattice: true
+caption: "با جمع و ضرب اسکالر از $\\mathbf{e}_1$ و $\\mathbf{e}_2$ به $(2,3)$ برس؛ حاصل هیچ‌وقت از صفحه بیرون نمی‌رود."
+```
+:::
+
+## تعریف
+
+:::definition[تعریف · فضای برداری]
+مجموعهٔ $V$ با دو عمل «جمع» و «ضرب اسکالر» یک **فضای برداری** است اگر برای هر $\mathbf{u},\mathbf{v},\mathbf{w}$ در $V$ و هر عدد حقیقی $c,d$ این ده اصل برقرار باشند:
+
+1. $\mathbf{u}+\mathbf{v}$ در $V$ است.
+2. $\mathbf{u}+\mathbf{v}=\mathbf{v}+\mathbf{u}$.
+3. $\mathbf{u}+(\mathbf{v}+\mathbf{w})=(\mathbf{u}+\mathbf{v})+\mathbf{w}$.
+4. یک بردار صفر $\mathbf{0}$ در $V$ هست که $\mathbf{u}+\mathbf{0}=\mathbf{u}$.
+5. برای هر $\mathbf{u}$ یک $-\mathbf{u}$ در $V$ هست که $\mathbf{u}+(-\mathbf{u})=\mathbf{0}$.
+6. $c\mathbf{u}$ در $V$ است.
+7. $c(\mathbf{u}+\mathbf{v})=c\mathbf{u}+c\mathbf{v}$.
+8. $(c+d)\mathbf{u}=c\mathbf{u}+d\mathbf{u}$.
+9. $c(d\mathbf{u})=(cd)\mathbf{u}$.
+10. $1\,\mathbf{u}=\mathbf{u}$.
+:::
+
+::::depth
+:::level[شهودی]
+اصل ۱ و ۶ می‌گویند با جمع و ضرب از مجموعه **بیرون نمی‌افتی**. بقیه می‌گویند این دو عمل همان رفتار آشنای عددها را دارند.
+:::
+:::level[دقیق]
+فضای برداری سه جزء دارد: مجموعه، عمل جمع و عمل ضرب اسکالر. همان مجموعه با عمل‌های دیگر ممکن است فضای برداری نباشد. برای رد کردن، **یک** اصل که نقض شود کافی است.
+:::
+:::level[تشبیه]
+اصل‌ها مثل قوانین یک بازی‌اند. مهره‌ها می‌توانند پیکان، ماتریس یا چندجمله‌ای باشند؛ اگر قوانین رعایت شود، همهٔ ترفندهایی که برای یکی یاد گرفتی برای بقیه هم کار می‌کند.
+:::
+::::
+
+## مثال‌ها
+
+::::example[مثال · چندجمله‌ای‌های درجهٔ حداکثر ۲]
+نشان بده $P_2$، مجموعهٔ چندجمله‌ای‌های $a_0+a_1x+a_2x^2$، زیر جمع و ضرب اسکالر معمول بسته است.
+
+:::solution
+1. دو عضو بگیر: $p=a_0+a_1x+a_2x^2$ و $q=b_0+b_1x+b_2x^2$.
+2. جمع: $p+q=(a_0+b_0)+(a_1+b_1)x+(a_2+b_2)x^2$؛ درجه‌اش از ۲ بیشتر نیست، پس در $P_2$ است.
+3. ضرب: $cp=ca_0+ca_1x+ca_2x^2$ هم در $P_2$ است.
+4. بردار صفر چندجمله‌ای صفر $0+0x+0x^2$ است و قرینهٔ $p$ همان $-a_0-a_1x-a_2x^2$.
+5. بقیهٔ اصل‌ها از خاصیت عددهای ضریب‌ها می‌آیند، پس $P_2$ یک فضای برداری است.
+:::
+::::
+
+به همین شکل، $M_{m,n}$ (ماتریس‌های $m\times n$) با جمع ماتریسی و $C(-\infty,\infty)$ (تابع‌های پیوسته) با جمع تابع‌ها فضای برداری‌اند. در $M_{2,2}$ بردار صفر ماتریس صفر $\begin{bmatrix}0&0\\0&0\end{bmatrix}$ است.
+
+## وقتی فضای برداری نیست
+
+::::example[مثال · دو مثال نقض]
+(الف) مجموعهٔ عددهای صحیح $\mathbb{Z}$ با عمل‌های معمول. (ب) مجموعهٔ چندجمله‌ای‌های **دقیقاً** درجهٔ ۲.
+
+:::solution
+1. در (الف)، $1$ در $\mathbb{Z}$ است ولی $\tfrac12\cdot 1=\tfrac12$ نیست. اصل ۶ نقض شد.
+2. در (ب)، $x^2$ و $-x^2+x$ هر دو درجهٔ ۲ دارند، ولی جمعشان $x$ درجهٔ ۱ دارد. اصل ۱ نقض شد.
+3. یک اصل نقض‌شده کافی است: هیچ‌کدام فضای برداری نیست.
+:::
+::::
+
+## دام
+
+:::pitfall[دام رایج]
+فقط وجود صفر را چک نکن. مجموعهٔ $\{(x,y): x\ge 0\}$ صفر دارد و زیر جمع هم بسته است، ولی $(-1)(1,0)=(-1,0)$ در آن نیست. همیشه هر دو بسته بودن (اصل ۱ و ۶) را چک کن.
+:::
+
+## بررسی
+
+```quiz
+id: ch4-l02-q1
+type: mcq
+prompt: "کدام با عمل‌های معمول یک فضای برداری است؟"
+choices: ["چندجمله‌ای‌های دقیقاً درجهٔ ۳", "ماتریس‌های $2\\times 3$", "عددهای صحیح", "بردارهای $(x,1)$"]
+answer: 1
+explain: "جمع و ضرب اسکالر ماتریس‌های $2\\times 3$ باز هم $2\\times 3$ است و همهٔ اصل‌ها برقرارند."
+hint: "برای هر گزینه یک جمع یا یک ضرب پیدا کن که از مجموعه بیرون بیفتد."
+tags: [فضای-برداری]
+```
+
+```quiz
+id: ch4-l02-q2
+type: tf
+prompt: "مجموعهٔ نقطه‌های $(x,y)$ با $y=2x$ یک فضای برداری است."
+answer: true
+explain: "این خطی است که از مبدأ می‌گذرد: جمع دو نقطه و ضرب یک نقطه در عدد باز روی همان خط می‌ماند."
+tags: [بسته-بودن]
+```
+
+```quiz
+id: ch4-l02-q3
+type: multi
+prompt: "برای $\\{(x,y): x\\ge 0\\}$ با عمل‌های معمول، کدام اصل‌ها نقض می‌شوند؟"
+choices: ["بسته بودن جمع", "بسته بودن ضرب اسکالر", "وجود قرینه", "وجود بردار صفر"]
+answer: [1, 2]
+explain: "$(-1)(1,0)$ و قرینهٔ $(1,0)$ هر دو $(-1,0)$ هستند که در مجموعه نیست. جمع و صفر مشکلی ندارند."
+tags: [اصل‌ها]
+```
+
+## تمرین
+
+::::exercise[تمرین · خط بدون مبدأ]
+```quiz
+id: ch4-l02-q4
+type: mcq
+prompt: "چرا $V=\\{(x,y): x+y=1\\}$ با عمل‌های معمول فضای برداری نیست؟"
+choices: ["$(0,0)$ در $V$ نیست", "جمع جابه‌جایی نیست", "ضرب اسکالر شرکت‌پذیر نیست", "$V$ تهی است"]
+answer: 0
+explain: "$0+0\\neq 1$، پس بردار صفر در $V$ نیست و اصل ۴ نقض می‌شود."
+hint: "اول ببین بردار صفر $\\mathbb{R}^2$ شرط $x+y=1$ را دارد یا نه."
+points: 3
+tags: [مثال-نقض]
+```
+
+:::hint
+خاصیت‌هایی مثل جابه‌جایی را عمل‌ها با خودشان می‌آورند؛ مشکل معمولاً در «بودن در مجموعه» است.
+:::
+
+:::hint
+$(0,0)$ را در شرط بگذار: $0+0=0$، نه $1$.
+:::
+
+:::solution
+1. بردار صفر $\mathbb{R}^2$ همان $(0,0)$ است و $0+0=0\neq 1$.
+2. پس $V$ بردار صفر ندارد و اصل ۴ نقض می‌شود.
+3. بسته بودن هم نقض می‌شود: $(1,0)+(0,1)=(1,1)$ و $1+1\neq 1$.
+:::
+::::
+
+## جمع‌بندی
+
+:::summary
+- فضای برداری یک مجموعه با جمع و ضرب اسکالر است که ده اصل را رعایت کند.
+- $\mathbb{R}^n$، $M_{m,n}$، $P_n$ و تابع‌های پیوسته همه فضای برداری‌اند.
+- برای رد کردن، یک مثال نقض برای یک اصل کافی است.
+- اول دو بسته بودن و وجود صفر را چک کن؛ معمولاً همان‌جا مشکل پیدا می‌شود.
+:::
+
+```cards
+- id: ch4-l02-c1
+  kind: why
+  q: "چرا یک خط که از مبدأ نمی‌گذرد فضای برداری نیست؟"
+  a: "چون بردار صفر روی آن نیست و اصل وجود صفر نقض می‌شود."
+- id: ch4-l02-c2
+  kind: cloze
+  q: "برای رد کردن فضای برداری، نقض {{یک}} اصل کافی است."
+- id: ch4-l02-c3
+  kind: apply
+  q: "بردار صفر $M_{2,3}$ چیست؟"
+  a: "ماتریس $2\\times 3$ که همهٔ درایه‌هایش صفر است."
+```
+@@@ en
+title: Vector Spaces
+summary: "The ten vector space axioms; matrices, polynomials and functions are vectors too, and sets that are not vector spaces."
+objectives:
+  - "Know the ten vector space axioms"
+  - "Show that matrices and polynomials form vector spaces"
+  - "Show with a counterexample that a set is not a vector space"
+@@@
+## Anything can be a vector
+
+:::intuition[Intuition]
+In the last lesson, vectors in $\mathbb{R}^n$ could do two things: add and be multiplied by numbers. Matrices can do both too. So can polynomials and functions.
+
+So instead of proving everything again each time, we write the **rules of the game** once. Any set that follows them is a **vector space**.
+:::
+
+:::stage
+```widget vectors
+id: ch4-l02-s1
+caption: "Reach $(2,3)$ with addition and scalar multiples of $\\mathbf{e}_1$ and $\\mathbf{e}_2$; the result never leaves the plane."
+```
+:::
+
+## Definition
+
+:::definition[Definition · Vector space]
+A set $V$ with two operations, "addition" and "scalar multiplication", is a **vector space** if for all $\mathbf{u},\mathbf{v},\mathbf{w}$ in $V$ and all real numbers $c,d$ these ten axioms hold:
+
+1. $\mathbf{u}+\mathbf{v}$ is in $V$.
+2. $\mathbf{u}+\mathbf{v}=\mathbf{v}+\mathbf{u}$.
+3. $\mathbf{u}+(\mathbf{v}+\mathbf{w})=(\mathbf{u}+\mathbf{v})+\mathbf{w}$.
+4. There is a zero vector $\mathbf{0}$ in $V$ with $\mathbf{u}+\mathbf{0}=\mathbf{u}$.
+5. For each $\mathbf{u}$ there is $-\mathbf{u}$ in $V$ with $\mathbf{u}+(-\mathbf{u})=\mathbf{0}$.
+6. $c\mathbf{u}$ is in $V$.
+7. $c(\mathbf{u}+\mathbf{v})=c\mathbf{u}+c\mathbf{v}$.
+8. $(c+d)\mathbf{u}=c\mathbf{u}+d\mathbf{u}$.
+9. $c(d\mathbf{u})=(cd)\mathbf{u}$.
+10. $1\,\mathbf{u}=\mathbf{u}$.
+:::
+
+::::depth
+:::level[Intuitive]
+Axioms 1 and 6 say adding and scaling never **take you out** of the set. The rest say the two operations behave like ordinary arithmetic.
+:::
+:::level[Precise]
+A vector space has three parts: the set, the addition and the scalar multiplication. The same set with other operations may not be a vector space. To rule a set out, **one** failed axiom is enough.
+:::
+:::level[Analogy]
+The axioms are like the rules of a game. The pieces can be arrows, matrices or polynomials; when the rules hold, every trick you learned for one works for all of them.
+:::
+::::
+
+## Examples
+
+::::example[Example · Polynomials of degree at most 2]
+Show that $P_2$, the set of polynomials $a_0+a_1x+a_2x^2$, is closed under the usual addition and scalar multiplication.
+
+:::solution
+1. Take two members: $p=a_0+a_1x+a_2x^2$ and $q=b_0+b_1x+b_2x^2$.
+2. Sum: $p+q=(a_0+b_0)+(a_1+b_1)x+(a_2+b_2)x^2$; its degree is at most 2, so it is in $P_2$.
+3. Scalar multiple: $cp=ca_0+ca_1x+ca_2x^2$ is in $P_2$ too.
+4. The zero vector is the zero polynomial $0+0x+0x^2$, and the negative of $p$ is $-a_0-a_1x-a_2x^2$.
+5. The other axioms follow from properties of the number coefficients, so $P_2$ is a vector space.
+:::
+::::
+
+In the same way, $M_{m,n}$ ($m\times n$ matrices) with matrix addition and $C(-\infty,\infty)$ (continuous functions) with function addition are vector spaces. In $M_{2,2}$ the zero vector is the zero matrix $\begin{bmatrix}0&0\\0&0\end{bmatrix}$.
+
+## When it is not a vector space
+
+::::example[Example · Two counterexamples]
+(a) The integers $\mathbb{Z}$ with the usual operations. (b) The polynomials of degree **exactly** 2.
+
+:::solution
+1. In (a), $1$ is in $\mathbb{Z}$ but $\tfrac12\cdot 1=\tfrac12$ is not. Axiom 6 fails.
+2. In (b), $x^2$ and $-x^2+x$ both have degree 2, but their sum $x$ has degree 1. Axiom 1 fails.
+3. One failed axiom is enough: neither is a vector space.
+:::
+::::
+
+## Pitfall
+
+:::pitfall[Common trap]
+Do not check only for zero. The set $\{(x,y): x\ge 0\}$ contains zero and is closed under addition, but $(-1)(1,0)=(-1,0)$ is not in it. Always check both closures (axioms 1 and 6).
+:::
+
+## Check
+
+```quiz
+id: ch4-l02-q1
+prompt: "Which is a vector space with the usual operations?"
+choices: ["Polynomials of degree exactly 3", "$2\\times 3$ matrices", "The integers", "Vectors $(x,1)$"]
+explain: "Sums and scalar multiples of $2\\times 3$ matrices are again $2\\times 3$, and every axiom holds."
+hint: "For each option, look for one sum or one multiple that leaves the set."
+```
+
+```quiz
+id: ch4-l02-q2
+prompt: "The set of points $(x,y)$ with $y=2x$ is a vector space."
+explain: "It is a line through the origin: sums and multiples of its points stay on the same line."
+```
+
+```quiz
+id: ch4-l02-q3
+prompt: "For $\\{(x,y): x\\ge 0\\}$ with the usual operations, which axioms fail?"
+choices: ["Closure under addition", "Closure under scalar multiplication", "Additive inverses", "Zero vector"]
+explain: "$(-1)(1,0)$ and the negative of $(1,0)$ are both $(-1,0)$, which is not in the set. Addition and zero are fine."
+```
+
+## Practice
+
+::::exercise[Exercise · A line that misses the origin]
+```quiz
+id: ch4-l02-q4
+prompt: "Why is $V=\\{(x,y): x+y=1\\}$ with the usual operations not a vector space?"
+choices: ["$(0,0)$ is not in $V$", "Addition is not commutative", "Scalar multiplication is not associative", "$V$ is empty"]
+explain: "$0+0\\neq 1$, so the zero vector is not in $V$ and axiom 4 fails."
+hint: "First check whether the zero vector of $\\mathbb{R}^2$ satisfies $x+y=1$."
+```
+
+:::hint
+Properties like commutativity come with the operations themselves; the trouble is usually with "being in the set".
+:::
+
+:::hint
+Put $(0,0)$ into the condition: $0+0=0$, not $1$.
+:::
+
+:::solution
+1. The zero vector of $\mathbb{R}^2$ is $(0,0)$, and $0+0=0\neq 1$.
+2. So $V$ has no zero vector and axiom 4 fails.
+3. Closure fails too: $(1,0)+(0,1)=(1,1)$ and $1+1\neq 1$.
+:::
+::::
+
+## Summary
+
+:::summary
+- A vector space is a set with addition and scalar multiplication that satisfies ten axioms.
+- $\mathbb{R}^n$, $M_{m,n}$, $P_n$ and continuous functions are all vector spaces.
+- To rule a set out, one counterexample to one axiom is enough.
+- Check the two closures and the zero vector first; that is usually where it breaks.
+:::
+
+```cards
+- id: ch4-l02-c1
+  q: "Why is a line that misses the origin not a vector space?"
+  a: "The zero vector is not on it, so the zero-vector axiom fails."
+- id: ch4-l02-c2
+  q: "To show a set is not a vector space, it is enough that {{one}} axiom fails."
+- id: ch4-l02-c3
+  q: "What is the zero vector of $M_{2,3}$?"
+  a: "The $2\\times 3$ matrix whose entries are all zero."
+```

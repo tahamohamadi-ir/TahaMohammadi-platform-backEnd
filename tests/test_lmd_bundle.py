@@ -97,3 +97,12 @@ def test_check_command_json(capsys):
     assert '"ok": true' in capsys.readouterr().out
     with pytest.raises(SystemExit):
         call_command("lmd_bundle_check", str(FIXTURES / "invalid-DUP_SLUG.txt"))
+
+
+def test_real_chapter_bundle_is_clean():
+    """Lessons 4.1-4.2, written through the v2 pipeline (Learning v2 Q1)."""
+    path = Path(__file__).parent / "fixtures" / "learning" / "ch4-41-42.bundle.txt"
+    result = check_bundle(path.read_text(encoding="utf-8"))
+    assert result.ok, result.report()
+    assert [lesson.slug for lesson in result.lessons] == ["vectors-in-rn", "vector-spaces"]
+    assert all(not lesson.warnings for lesson in result.lessons)
