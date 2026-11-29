@@ -1,0 +1,200 @@
+"""Learning v2 B1-04: import an LMD bundle v2 through the admin API."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from django.test import Client
+from django.utils import timezone
+from django_otp.plugins.otp_totp.models import TOTPDevice
+
+from apps.content.learning_import import _lesson_body
+from apps.content.models import Chapter, Course, Lesson
+
+FIXTURES = Path(__file__).parent / "fixtures" / "lmd-bundle-v2"
+SLUG = "elementary-linear-algebra"
+
+
+@pytest.fixture
+def admin_api_client(db, admin_user):
+    device = TOTPDevice.objects.create(user=admin_user, name="default", confirmed=True)
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(admin_user)
+    session = client.session
+    session["otp_device_id"] = device.persistent_id
+    session["django_otp_device_id"] = device.persistent_id
+    session.save()
+    client.defaults["HTTP_X_CSRFTOKEN"] = client.get("/api/v1/admin/auth/csrf").json()["csrfToken"]
+    return client
+
+
+@pytest.fixture
+def course(db):
+    return Course.objects.create(locale="fa", slug=SLUG, title="جبر خطی", status="draft")
+
+
+def _text(name: str) -> str:
+    return (FIXTURES / f"{name}.txt").read_text(encoding="utf-8")
+
+
+def _post(client, course, step, text, **extra):
+    return client.post(
+        f"/api/v1/admin/learning/courses/{course.pk}/import/{step}",
+        {"text": text, **extra},
+        content_type="application/json",
+    )
+
+
+def test_preview_writes_nothing_and_reports_create(admin_api_client, course):
+    r = _post(admin_api_client, course, "preview", _text("valid-minimal"))
+    assert r.status_code == 200
+    data = r.json()
+    assert data["ok"] is True
+    assert data["chapters"][0]["action"] == "create"
+    assert data["lessons"][0]["action"] == "create"
+    assert not Lesson.objects.exists() and not Chapter.objects.exists()
+
+
+def test_commit_creates_both_locales_with_merged_english(admin_api_client, course):
+    r = _post(admin_api_client, course, "commit", _text("valid-minimal"), acceptWarnings=True)
+    assert r.status_code == 200, r.json()
+    en_course = Course.objects.get(locale="en", slug=SLUG)
+    assert en_course.translation_key == Course.objects.get(pk=course.pk).translation_key
+    fa = Lesson.objects.get(locale="fa", slug="test-lesson")
+    en = Lesson.objects.get(locale="en", slug="test-lesson")
+    assert fa.status == en.status == "draft"
+    assert fa.translation_key == en.translation_key
+    assert fa.chapter.slug == en.chapter.slug == "ch9" and fa.position == 0
+    assert "answer:" in _lesson_body(en)  # neutral field copied from Persian
+    again = _post(admin_api_client, course, "preview", _text("valid-minimal")).json()
+    assert again["lessons"][0]["action"] == "unchanged"
+    assert again["chapters"][0]["action"] == "unchanged"
+
+
+def test_commit_refuses_errors_with_422(admin_api_client, course):
+    r = _post(admin_api_client, course, "commit", _text("invalid-FENCE_SEQ"), acceptWarnings=True)
+    assert r.status_code == 422
+    assert r.json()["lessons"][0]["errors"][0]["code"] == "FENCE_SEQ"
+    assert not Lesson.objects.exists()
+
+
+def test_commit_needs_accept_warnings(admin_api_client, course):
+    r = _post(admin_api_client, course, "commit", _text("valid-minimal"))
+    assert r.status_code == 409
+    assert r.json()["lessons"][0]["warnings"]
+    assert not Lesson.objects.exists()
+
+
+def test_published_lesson_is_blocked(admin_api_client, course):
+    _post(admin_api_client, course, "commit", _text("valid-minimal"), acceptWarnings=True)
+    Lesson.objects.filter(locale="fa").update(status="published", published_at=timezone.now())
+    changed = _text("valid-minimal").replace("minutes: ", "minutes: 1", 1)
+    r = _post(admin_api_client, course, "commit", changed, acceptWarnings=True)
+    assert r.status_code == 422
+    assert r.json()["lessons"][0]["action"] == "blocked"
+
+
+def test_bundle_for_another_course_is_refused(admin_api_client, course):
+    text = _text("valid-minimal").replace(f"course: {SLUG}", "course: other", 1)
+    r = _post(admin_api_client, course, "preview", text)
+    assert r.json()["ok"] is False
+    assert r.json()["errors"][0]["code"] == "COURSE_MISMATCH"
+
+
+def test_full_chapter_imports(admin_api_client, course):
+    r = _post(admin_api_client, course, "commit", _text("valid-full"), acceptWarnings=True)
+    assert r.status_code == 200, r.json()
+    slugs = list(
+        Lesson.objects.filter(locale="en", chapter__slug="ch3")
+        .order_by("position")
+        .values_list("slug", flat=True)
+    )
+    assert slugs[0] == "det-2x2" and len(slugs) == 5
+
+
+def test_import_requires_admin(course):
+    r = Client().post(
+        f"/api/v1/admin/learning/courses/{course.pk}/import/preview",
+        {"text": ""},
+        content_type="application/json",
+    )
+    assert r.status_code in (401, 403)
+
+
+# ------------------------------------------------ B1-05 / B1-06
+
+
+def _imported(client, course):
+    r = _post(client, course, "commit", _text("valid-full"), acceptWarnings=True)
+    assert r.status_code == 200, r.json()
+    return Lesson.objects.get(locale="fa", slug="cofactor-expansion")
+
+
+def test_import_sets_concepts_and_requires(admin_api_client, course):
+    fa = _imported(admin_api_client, course)
+    assert list(fa.requires.values_list("slug", flat=True)) == ["det-2x2"]
+    assert fa.requires.get().locale == "fa"
+    again = _post(admin_api_client, course, "preview", _text("valid-full")).json()
+    assert {lesson["action"] for lesson in again["lessons"]} == {"unchanged"}
+
+
+def test_review_checks_patch(admin_api_client, course):
+    fa = _imported(admin_api_client, course)
+    url = f"/api/v1/admin/learning/lessons/{fa.pk}/review-checks"
+    r = admin_api_client.patch(url, {"answers": True}, content_type="application/json")
+    assert r.status_code == 200
+    assert r.json()["reviewChecks"] == {"solutions": False, "answers": True, "translation": False}
+
+
+def test_publish_pair_publishes_both_with_snapshots(admin_api_client, course):
+    from apps.content.models import PublicationSnapshot
+
+    fa = _imported(admin_api_client, course)
+    r = admin_api_client.post(
+        f"/api/v1/admin/learning/lessons/{fa.pk}/publish-pair", {}, content_type="application/json"
+    )
+    assert r.status_code == 200, r.json()
+    assert {m["status"] for m in r.json()["lessons"]} == {"published"}
+    rows = Lesson.objects.filter(slug="cofactor-expansion")
+    assert all(row.published_at for row in rows) and rows.count() == 2
+    snaps = PublicationSnapshot.objects.filter(entity_key="lesson", slug="cofactor-expansion")
+    assert snaps.count() == 2
+
+
+def test_publish_pair_without_twin_needs_confirm(admin_api_client, course):
+    fa = _imported(admin_api_client, course)
+    Lesson.objects.filter(locale="en", slug=fa.slug).delete()
+    url = f"/api/v1/admin/learning/lessons/{fa.pk}/publish-pair"
+    r = admin_api_client.post(url, {}, content_type="application/json")
+    assert r.status_code == 409 and "PAIR_INCOMPLETE" in r.content.decode()
+    r = admin_api_client.post(url, {"confirmSingle": True}, content_type="application/json")
+    assert r.status_code == 200 and len(r.json()["lessons"]) == 1
+
+
+def test_public_lesson_exposes_concepts_and_requires(admin_api_client, course):
+    fa = _imported(admin_api_client, course)
+    Course.objects.filter(pk=course.pk).update(status="published", published_at=timezone.now())
+    for slug in ("det-2x2", "cofactor-expansion"):
+        row = Lesson.objects.get(locale="fa", slug=slug)
+        admin_api_client.post(
+            f"/api/v1/admin/learning/lessons/{row.pk}/publish-pair",
+            {},
+            content_type="application/json",
+        )
+    data = Client().get(f"/api/v1/lessons/fa/{SLUG}/{fa.slug}").json()
+    assert data["requires"] == ["det-2x2"]
+    assert data["concepts"] == fa.concepts and data["concepts"]
+
+
+def test_export_import_export_round_trip(admin_api_client, course):
+    from apps.content.management.commands.export_learning_bundle import export_bundle
+    from apps.content.models import Chapter as Ch
+
+    _imported(admin_api_client, course)
+    first = export_bundle(Course.objects.get(pk=course.pk), ["ch3"])
+    Lesson.objects.all().delete()
+    Ch.objects.all().delete()
+    r = _post(admin_api_client, course, "commit", first, acceptWarnings=True)
+    assert r.status_code == 200, r.json()
+    assert export_bundle(Course.objects.get(pk=course.pk), ["ch3"]) == first

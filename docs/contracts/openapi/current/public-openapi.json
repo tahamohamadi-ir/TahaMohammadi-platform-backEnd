@@ -2355,6 +2355,13 @@
               }
             ]
           },
+          "concepts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
           "courseSlug": {
             "title": "Courseslug",
             "type": "string"
@@ -2409,6 +2416,13 @@
                 "type": "null"
               }
             ]
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
           },
           "resources": {
             "items": {

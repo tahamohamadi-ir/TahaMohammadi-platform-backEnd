@@ -255,3 +255,21 @@ def test_bridge_against_real_django_auth_create_update_and_stale_revision(tmp_pa
     assert media["mime"] == "application/pdf"
     assert media["size"] == len(data)
     assert media["title"] == "رزومه"
+
+
+def test_learning_import_is_allowed_but_publishing_is_not():
+    for step in ("preview", "commit"):
+        validate_operation(
+            {"method": "POST", "path": f"/learning/courses/3/import/{step}", "body": {"text": "x"}}
+        )
+    for path in ("/learning/lessons/3/publish-pair", "/content/lesson/3/transition"):
+        with pytest.raises(BridgeError):
+            validate_operation({"method": "POST", "path": path, "body": {}})
+
+
+def test_learning_import_body_is_capped():
+    big = {"text": "x" * 2_000_001}
+    with pytest.raises(BridgeError):
+        validate_operation(
+            {"method": "POST", "path": "/learning/courses/3/import/commit", "body": big}
+        )

@@ -1,5 +1,5 @@
 {
-  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only",
+  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair and build-status (5 paths, 5 operations); additive only, zero removals",
   "acceptanceRecord": "Docs/03-contracts/OPENAPI-ACCEPTANCE.md",
   "accessEvidence": {
     "admin": "Back-End/tests/test_admin_openapi.py",
@@ -8,17 +8,17 @@
   },
   "artifacts": {
     "admin-openapi.json": {
-      "paths": 84,
-      "sha256": "e8bf8696a544f82a6d8fdc258e385bddbeeff3cc37648872d245e6925c3ea222",
+      "paths": 89,
+      "sha256": "d3be58572e04a7b346a074f5b18cf7433e6b6d9f0e4feb02257ef170a00bc4b4",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
-      "operations": 172,
-      "sha256": "da99476693acabd63080e0a1870622f7c71a21110f9e4a07bdd1723b2a7e8535"
+      "operations": 177,
+      "sha256": "88fd25fec7d09c42159f319c568a14fb293e2fdeda6c2201c330affeabc4240c"
     },
     "public-openapi.json": {
       "paths": 53,
-      "sha256": "d1c497b0490ee6e214bea6068d4c6836c6edae095a8a6fffb83fb76d8f581b82",
+      "sha256": "b64803d2e9c35c0aa47912fbfcad069a86ebba48b9577592716f992f65f80f49",
       "version": "0.4.0"
     }
   },

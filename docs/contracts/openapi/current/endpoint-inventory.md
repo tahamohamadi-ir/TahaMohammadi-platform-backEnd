@@ -139,6 +139,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/home-modules/{locale}` | Every home module row of a locale (draft+published), ordered. |
 | admin | PUT | `/api/v1/admin/home-modules/{locale}` | Full-array bulk save with optimistic locking via If-Match. |
 | admin | POST | `/api/v1/admin/home-modules/{locale}/validate` | Dry-run validation of a home composition payload (no writes). |
+| admin | GET | `/api/v1/admin/learning/build-status` | Build Status |
 | admin | DELETE | `/api/v1/admin/learning/chapters/{chapter_id}` | Delete Chapter |
 | admin | PATCH | `/api/v1/admin/learning/chapters/{chapter_id}` | Update Chapter |
 | admin | GET | `/api/v1/admin/learning/courses/{course_id}/chapters` | List Chapters |
@@ -146,8 +147,12 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/chapters/reorder` | Reorder Chapters |
 | admin | GET | `/api/v1/admin/learning/courses/{course_id}/glossary` | List Terms |
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/glossary` | Create Term |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/commit` | Import Commit |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/preview` | Import Preview |
 | admin | DELETE | `/api/v1/admin/learning/glossary/{term_id}` | Delete Term |
 | admin | PATCH | `/api/v1/admin/learning/glossary/{term_id}` | Update Term |
+| admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/publish-pair` | Publish Pair |
+| admin | PATCH | `/api/v1/admin/learning/lessons/{lesson_id}/review-checks` | Update Review Checks |
 | admin | GET | `/api/v1/admin/media` | List media. |
 | admin | POST | `/api/v1/admin/media` | Upload media (multipart). |
 | admin | GET | `/api/v1/admin/media/licenses` | Reference list of licenses ordered by name (backs the AF select box). |
