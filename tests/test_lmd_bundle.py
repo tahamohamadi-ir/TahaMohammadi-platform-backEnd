@@ -87,7 +87,7 @@ def test_known_course_chapters_satisfy_lesson_chapter():
 def test_lint_flags_a_bare_lesson_and_passes_a_rich_one():
     codes = {i.code for i in lint_lesson("## Step\n\nJust text.\n")}
     assert {"LINT_NO_STAGE", "LINT_FEW_QUIZ", "LINT_NO_SUMMARY", "LINT_FEW_CARDS"} <= codes
-    seed = Path("apps/content/seeds/learning")
+    seed = Path(__file__).parent / "fixtures" / "learning"
     rich = next(seed.glob("*.fa.lmd")).read_text(encoding="utf-8")
     assert "LINT_NO_SUMMARY" not in {i.code for i in lint_lesson(rich)}
 

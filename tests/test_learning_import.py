@@ -212,3 +212,16 @@ def test_lesson_learning_state_and_update(admin_api_client, course):
     assert r.status_code == 200 and r.json()["requires"] == [] and r.json()["concepts"] == ["minor"]
     bad = admin_api_client.put(url, {"requires": ["nope"]}, content_type="application/json")
     assert bad.status_code == 400
+
+
+def test_import_command_writes_drafts(course, capsys):
+    from django.core.management import CommandError, call_command
+
+    path = str(FIXTURES / "valid-minimal.txt")
+    with pytest.raises(CommandError):
+        call_command("lmd_bundle_import", path, "--course", SLUG)  # warnings
+    call_command("lmd_bundle_import", path, "--course", SLUG, "--dry-run", "--accept-warnings")
+    assert not Lesson.objects.exists()
+    call_command("lmd_bundle_import", path, "--course", SLUG, "--accept-warnings")
+    assert set(Lesson.objects.values_list("status", flat=True)) == {"draft"}
+    assert Lesson.objects.count() == 2

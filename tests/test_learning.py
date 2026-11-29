@@ -16,14 +16,7 @@ from apps.composition.lmd import extract_media_ids, validate_lmd
 from apps.composition.models import CompositionBlock, CompositionPage, CompositionSection
 from apps.content.models import Chapter, Course, GlossaryTerm, Lesson, LifecycleStatus
 
-SEED = (
-    Path(__file__).resolve().parents[1]
-    / "apps"
-    / "content"
-    / "seeds"
-    / "learning"
-    / "linear-combinations.fa.lmd"
-)
+SEED = Path(__file__).resolve().parent / "fixtures" / "learning" / "linear-combinations.fa.lmd"
 
 
 @pytest.fixture(autouse=True)
