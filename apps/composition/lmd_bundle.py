@@ -25,12 +25,29 @@ LOCALES = ("fa", "en")
 _HEADER = re.compile(r"^@@@ ([A-Za-z]+)\s*$")
 _CLOSE = re.compile(r"^@@@\s*$")
 _STEP = re.compile(r"^##\s")
-DATA_FENCES = ("quiz", "cards", "widget", "conceptmap")
+DATA_FENCES = ("quiz", "cards", "widget", "conceptmap", "diagram", "derive")
 
 QUIZ_TRANSLATABLE = frozenset(
-    {"prompt", "choices", "explain", "hint", "feedback", "model_answer", "rubric", "labels"}
+    {
+        "prompt",
+        "choices",
+        "explain",
+        "hint",
+        "feedback",
+        "model_answer",
+        "rubric",
+        "labels",
+        # Learning v2 P3-01 quiz types
+        "items",
+        "left",
+        "right",
+        "bins",
+        "lines",
+    }
 )
-WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels"})
+WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels", "presets"})
+DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
+DERIVE_TRANSLATABLE: frozenset[str] = frozenset()
 CARD_TRANSLATABLE = frozenset({"q", "a"})
 
 
@@ -147,8 +164,8 @@ def _fence_key(fence: Fence, data) -> tuple:
             else ()
         )
         return ("cards", ids)
-    if fence.lang == "quiz":
-        return ("quiz", str(data.get("id")) if isinstance(data, dict) else None)
+    if fence.lang in ("quiz", "diagram", "derive"):
+        return (fence.lang, str(data.get("id")) if isinstance(data, dict) else None)
     return (fence.lang, None)
 
 
@@ -159,7 +176,11 @@ def data_fences(body: str) -> list[tuple[Fence, object]]:
 def fence_ids(body: str) -> list[str]:
     ids: list[str] = []
     for fence, data in data_fences(body):
-        if fence.lang in ("quiz", "widget") and isinstance(data, dict) and data.get("id"):
+        if (
+            fence.lang in ("quiz", "widget", "diagram", "derive")
+            and isinstance(data, dict)
+            and data.get("id")
+        ):
             ids.append(str(data["id"]))
         elif fence.lang == "cards" and isinstance(data, list):
             ids.extend(str(c["id"]) for c in data if isinstance(c, dict) and c.get("id"))
@@ -448,7 +469,13 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
         elif isinstance(data, dict):
             twin = fa_by_key.get(_fence_key(fence, data))
             if isinstance(twin, dict):
-                translatable = QUIZ_TRANSLATABLE if fence.lang == "quiz" else WIDGET_TRANSLATABLE
+                translatable = {
+                    "quiz": QUIZ_TRANSLATABLE,
+                    "diagram": DIAGRAM_TRANSLATABLE,
+                    "derive": DERIVE_TRANSLATABLE,
+                }.get(fence.lang, WIDGET_TRANSLATABLE)
+                if fence.lang == "diagram":
+                    translatable = translatable | {"items"}
                 merged = _merge_mapping(
                     twin,
                     data,
@@ -457,6 +484,22 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                     issues,
                     line,
                 )
+                if fence.lang == "diagram" and isinstance(twin.get("items"), list):
+                    # Only item labels are translatable; geometry comes from Persian.
+                    en_items = data.get("items") if isinstance(data.get("items"), list) else []
+                    items = []
+                    for idx, item in enumerate(twin["items"]):
+                        item = dict(item) if isinstance(item, dict) else item
+                        if (
+                            isinstance(item, dict)
+                            and idx < len(en_items)
+                            and isinstance(en_items[idx], dict)
+                        ):
+                            for key in ("label", "text"):
+                                if key in en_items[idx]:
+                                    item[key] = en_items[idx][key]
+                        items.append(item)
+                    merged["items"] = items
                 if "steps" in twin:
                     fa_steps = twin["steps"] if isinstance(twin["steps"], list) else []
                     en_steps = data.get("steps") if isinstance(data.get("steps"), list) else []

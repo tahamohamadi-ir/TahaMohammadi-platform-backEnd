@@ -13,7 +13,7 @@ import yaml
 
 from apps.composition.lmd import _CONTAINER_CLOSE, _CONTAINER_OPEN, _FENCE_OPEN, _LEAF
 
-LINT_PREDICT_ENABLED = False  # turns on with the predict box (Learning v2 P3-02)
+LINT_PREDICT_ENABLED = True  # the predict box exists since Learning v2 P3-02
 MIN_QUIZZES = 3
 MIN_QUIZ_TYPES = 2
 MIN_CARDS = 3
@@ -90,6 +90,12 @@ def lint_lesson(body: str) -> list[LintIssue]:
                 quiz_types.append(str(data.get("type")))
             elif lang == "cards" and isinstance(data, list):
                 cards += len(data)
+            elif lang == "diagram":
+                stage_widget = True  # a static figure also gives the lesson a picture
+                if not (isinstance(data, dict) and (data.get("alt") or data.get("caption"))):
+                    issues.append(
+                        LintIssue("LINT_NO_ALT", "diagram needs 'alt' or 'caption'", line)
+                    )
             elif lang == "widget":
                 if any(c["name"] == "stage" for c in stack):
                     stage_widget = True

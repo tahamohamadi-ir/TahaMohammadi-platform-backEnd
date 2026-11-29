@@ -105,4 +105,6 @@ def test_real_chapter_bundle_is_clean():
     result = check_bundle(path.read_text(encoding="utf-8"))
     assert result.ok, result.report()
     assert [lesson.slug for lesson in result.lessons] == ["vectors-in-rn", "vector-spaces"]
-    assert all(not lesson.warnings for lesson in result.lessons)
+    # Written before the predict box existed (Learning v2 P3-02): that is its only warning.
+    for lesson in result.lessons:
+        assert {w.code for w in lesson.warnings} <= {"LINT_NO_PREDICT"}
