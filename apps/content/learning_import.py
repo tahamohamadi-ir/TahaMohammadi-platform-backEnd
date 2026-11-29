@@ -121,7 +121,8 @@ def _positions(check: BundleCheck) -> dict[str, int]:
     return out
 
 
-def plan_import(course: Course, text: str) -> ImportPlan:
+def plan_import(course: Course, text: str, update_published: bool = False) -> ImportPlan:
+    """``update_published`` (operator command only) plans updates to published lessons."""
     courses = course_pair(course)
     known_chapters: set[str] = set()
     known_lessons: set[str] = set()
@@ -170,7 +171,7 @@ def plan_import(course: Course, text: str) -> ImportPlan:
             if row is None:
                 states.append("create")
                 continue
-            if row.status == "published":
+            if row.status == "published" and not update_published:
                 states.append("blocked")
                 continue
             fields = _lesson_fields(lesson, loc, positions[lesson.slug])
@@ -306,3 +307,31 @@ def commit_import(course: Course, plan: ImportPlan) -> dict[str, int]:
         wanted = _slugs(lesson.meta.get("requires"))
         row.requires.set(Lesson.objects.filter(course=row.course, slug__in=wanted))
     return counts
+
+
+def publish_lesson(item: Lesson, user=None, ip: str = "") -> None:
+    """Publish one lesson the way the admin does: lifecycle transition, story
+    status and a fresh publication snapshot. A lesson that is already published
+    only gets a new snapshot (its text may have changed).
+
+    Callers hold a transaction and, for concurrent use, a row lock.
+    """
+    from apps.api.admin_content import _record_publication_snapshot
+    from apps.content.services.lifecycle import transition_item
+
+    if item.status != "published":
+        transition_item(
+            item,
+            entity="lesson",
+            to_status="published",
+            reason="publish-pair",
+            scheduled_for=None,
+            user=user,
+            ip=ip,
+        )
+    story = item.story
+    if story is not None and story.status != "published":
+        story.status = "published"
+        story.published_at = story.published_at or item.published_at
+        story.save(update_fields=["status", "published_at"])
+    _record_publication_snapshot(item, "lesson", user=user)
