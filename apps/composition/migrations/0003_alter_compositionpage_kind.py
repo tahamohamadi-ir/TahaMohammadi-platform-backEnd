@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('composition', '0002_compositionpage_kind'),
+        ("composition", "0002_compositionpage_kind"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='compositionpage',
-            name='kind',
-            field=models.CharField(choices=[('landing', 'Landing'), ('story', 'Story'), ('page', 'Page')], db_index=True, default='landing', max_length=16),
+            model_name="compositionpage",
+            name="kind",
+            field=models.CharField(
+                choices=[("landing", "Landing"), ("story", "Story"), ("page", "Page")],
+                db_index=True,
+                default="landing",
+                max_length=16,
+            ),
         ),
     ]
