@@ -225,3 +225,32 @@ def test_import_command_writes_drafts(course, capsys):
     call_command("lmd_bundle_import", path, "--course", SLUG, "--accept-warnings")
     assert set(Lesson.objects.values_list("status", flat=True)) == {"draft"}
     assert Lesson.objects.count() == 2
+
+
+def test_operator_import_updates_and_publishes(course):
+    from django.core.management import CommandError, call_command
+
+    path = str(FIXTURES / "valid-minimal.txt")
+    call_command("lmd_bundle_import", path, "--course", SLUG, "--accept-warnings", "--publish")
+    assert set(Lesson.objects.values_list("status", flat=True)) == {"published"}
+    text = _text("valid-minimal").replace("minutes: 5", "minutes: 7", 1)
+    tmp = FIXTURES.parent / "tmp-operator.txt"
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        with pytest.raises(CommandError):  # published lessons are blocked by default
+            call_command("lmd_bundle_import", str(tmp), "--course", SLUG, "--accept-warnings")
+        call_command(
+            "lmd_bundle_import",
+            str(tmp),
+            "--course",
+            SLUG,
+            "--accept-warnings",
+            "--update-published",
+            "--publish",
+        )
+    finally:
+        tmp.unlink()
+    assert set(Lesson.objects.values_list("minutes", flat=True)) == {7}
+    from apps.content.models import PublicationSnapshot
+
+    assert PublicationSnapshot.objects.filter(entity_key="lesson").count() == 4

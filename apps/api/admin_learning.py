@@ -444,12 +444,9 @@ def _story_issues(row: Lesson) -> list[str]:
 def publish_pair(request, lesson_id: int, body: PublishPairIn):
     """Publish a lesson and its other-language twin together (Learning v2 B1-05)."""
     from apps.api.admin_common import _client_ip
-    from apps.api.admin_content import (
-        _enforce_publication_gate,
-        _lifecycle_admin_error,
-        _record_publication_snapshot,
-    )
-    from apps.content.services.lifecycle import LifecycleError, transition_item
+    from apps.api.admin_content import _enforce_publication_gate, _lifecycle_admin_error
+    from apps.content.learning_import import publish_lesson
+    from apps.content.services.lifecycle import LifecycleError
 
     _require_admin_otp(request)
     _check_csrf(request)
@@ -473,23 +470,9 @@ def publish_pair(request, lesson_id: int, body: PublishPairIn):
                 continue
             _enforce_publication_gate(item, Lesson)
             try:
-                transition_item(
-                    item,
-                    entity="lesson",
-                    to_status="published",
-                    reason="publish-pair",
-                    scheduled_for=None,
-                    user=request.user,
-                    ip=_client_ip(request),
-                )
+                publish_lesson(item, user=request.user, ip=_client_ip(request))
             except LifecycleError as exc:
                 raise _lifecycle_admin_error(exc) from None
-            story = item.story
-            if story is not None and story.status != "published":
-                story.status = "published"
-                story.published_at = story.published_at or item.published_at
-                story.save(update_fields=["status", "published_at"])
-            _record_publication_snapshot(item, "lesson", user=request.user)
     return PublishPairOut(lessons=[_member(item) for item in rows])
 
 
