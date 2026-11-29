@@ -79,6 +79,17 @@ LOGIN_URL = "/staff/login/"
 LOGIN_REDIRECT_URL = "/admin/"
 
 REBUILD_TRIGGER_ENABLED = False
+
+# Learning v2 B1-07: ask GitHub to rebuild the public site after a course or
+# lesson is published or unpublished. No token -> no dispatch (local, tests).
+SITE_BUILD_DISPATCH = {
+    "owner": os.environ.get("SITE_BUILD_DISPATCH_OWNER", "tahamohamadi-ir"),
+    "repo": os.environ.get(
+        "SITE_BUILD_DISPATCH_REPO", "TahaMohammadi-platform-FrontEnd-publicSite"
+    ),
+    "workflow": "deploy-production.yml",
+    "token": os.environ.get("SITE_BUILD_DISPATCH_TOKEN", ""),
+}
 REBUILD_TRIGGER_SECRET = ""
 REBUILD_SCRIPT_PATH = ""
 # A03: standalone product-runner dispatch (Infra/staging/rebuild-product.py).

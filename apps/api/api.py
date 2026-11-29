@@ -1649,6 +1649,8 @@ class LessonDetailOut(Schema):
     minutes: int | None = None
     sourceRef: str = ""
     objectives: list[str] = Field(default_factory=list)
+    concepts: list[str] = Field(default_factory=list)
+    requires: list[str] = Field(default_factory=list)
     chapter: ChapterRefOut | None = None
     story: StoryDocumentOut | None = None
     resources: list[WorkRefOut] = Field(default_factory=list)
@@ -2251,6 +2253,12 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
             for line in (getattr(lesson, "objectives", "") or "").splitlines()
             if line.strip()
         ],
+        concepts=[str(c) for c in (getattr(lesson, "concepts", None) or []) if isinstance(c, str)],
+        requires=sorted(
+            Lesson.objects.public()
+            .filter(required_by=lesson.pk, course_id=parent_course.pk, locale=lesson.locale)
+            .values_list("slug", flat=True)
+        ),
         chapter=(
             ChapterRefOut(
                 slug=lesson.chapter.slug,

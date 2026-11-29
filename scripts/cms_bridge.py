@@ -21,12 +21,17 @@ ENTITY = (
     r"research-statement)"
 )
 CONTENT = rf"/content/{ENTITY}"
+LEARNING_IMPORT = r"/learning/courses/[1-9]\d*/import/(?:preview|commit)"
+BUNDLE_MAX_BYTES = 2_000_000
 WRITES = {
     "POST": [
         CONTENT,
         rf"{CONTENT}/[1-9]\d*/(?:transition|preview-link)",
         r"/site/(?:en|fa)/publish",
         r"/media",
+        # Learning v2 B1-10: bundle import writes drafts only. Publishing
+        # (publish-pair, transition) stays in the admin, never in the bridge.
+        LEARNING_IMPORT,
     ],
     "PUT": [rf"{CONTENT}/[1-9]\d*(?:/case-study)?", r"/site(?:/(?:en|fa))?"],
 }
@@ -36,6 +41,9 @@ READS = [
     r"/site(?:/(?:en|fa))?",
     r"/media(?:/[1-9]\d*)?",
     r"/publication-jobs(?:/[0-9a-f-]{36})?",
+    r"/content/(?:course|lesson)(?:/[1-9]\d*)?",
+    r"/learning/courses/[1-9]\d*/chapters",
+    r"/learning/build-status",
 ]
 
 
@@ -97,6 +105,9 @@ def validate_operation(operation):
         pdf_bytes(operation)
     elif "file" in operation or not isinstance(operation.get("body"), dict):
         raise BridgeError("Content operations require a JSON object body")
+    if re.fullmatch(LEARNING_IMPORT, path):
+        if len(json.dumps(operation["body"]).encode("utf-8")) > BUNDLE_MAX_BYTES:
+            raise BridgeError("Bundle import body is larger than 2 MB")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

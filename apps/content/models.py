@@ -1698,6 +1698,21 @@ class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMi
     source_ref = models.CharField(max_length=200, blank=True)
     objectives = models.TextField(blank=True, help_text="One objective per line.")
     summary = models.TextField(blank=True, help_text="Short lesson summary.")
+    concepts = models.JSONField(
+        default=list, blank=True, help_text="Concept slugs this lesson teaches."
+    )
+    requires = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="required_by",
+        help_text="Lessons (same course and locale) to read first.",
+    )
+    review_checks = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Owner review ticks: solutions, answers, translation (Learning v2 B1-05).",
+    )
     story = models.ForeignKey(
         "composition.CompositionPage",
         null=True,

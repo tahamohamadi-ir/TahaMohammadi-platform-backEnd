@@ -1,0 +1,50 @@
+@@@ bundle
+version: 2
+course: elementary-linear-algebra
+@@@
+@@@ chapter
+slug: ch9
+position: 9
+source_ref: "Test, Ch. 9"
+@@@
+@@@ fa
+title: فصل آزمایشی
+@@@
+@@@ en
+title: Test chapter
+@@@
+@@@ lesson
+slug: test-lesson
+chapter: ch9
+minutes: 5
+concepts: [test]
+@@@
+@@@ fa
+title: درس آزمایشی
+summary: یک درس کوتاه.
+@@@
+## گام یک
+
+متن.
+
+```quiz
+id: m-q1
+type: mcq
+prompt: 'یک یا دو؟'
+choices: ['یک', 'دو']
+answer: 0
+points: 1
+```
+@@@ en
+title: Test lesson
+summary: A short lesson.
+@@@
+# Step one
+
+Text.
+
+```quiz
+id: m-q1
+prompt: 'One or two?'
+choices: ['One', 'Two']
+```

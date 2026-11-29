@@ -803,8 +803,7 @@ def _catalog(kind: str) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
     specs = _specs_for(kind)
     spec_by_type = {spec["type"]: spec for spec in specs}
     field_by_type = {
-        spec["type"]: {field["key"]: field for field in spec["fields"]}
-        for spec in specs
+        spec["type"]: {field["key"]: field for field in spec["fields"]} for spec in specs
     }
     return spec_by_type, field_by_type
 
@@ -824,13 +823,9 @@ def _check_media_pk(key: str, value, family: str | None = None) -> None:
         ) from None
     media = Media.objects.filter(pk=pk).only("pk", "mime").first()
     if media is None:
-        raise BlockValidationError(
-            f"Setting '{key}' must reference an existing media id."
-        )
+        raise BlockValidationError(f"Setting '{key}' must reference an existing media id.")
     if family is not None and mime_family(media.mime) != family:
-        raise BlockValidationError(
-            f"Setting '{key}' must reference {family} media."
-        )
+        raise BlockValidationError(f"Setting '{key}' must reference {family} media.")
 
 
 def _check_download_pk(key: str, value) -> None:
@@ -843,9 +838,7 @@ def _check_download_pk(key: str, value) -> None:
             f"Setting '{key}' must reference an existing download id."
         ) from None
     if not Download.objects.filter(pk=pk).exists():
-        raise BlockValidationError(
-            f"Setting '{key}' must reference an existing download id."
-        )
+        raise BlockValidationError(f"Setting '{key}' must reference an existing download id.")
 
 
 def _validate_table_settings(settings: dict) -> None:
@@ -870,17 +863,11 @@ def _validate_table_settings(settings: dict) -> None:
             raise BlockValidationError(f"Setting 'columns[{idx}]' must be an object.")
         extra = sorted(k for k in col if k not in ("key", "label"))
         if extra:
-            raise BlockValidationError(
-                f"Unknown key(s) in 'columns[{idx}]': {', '.join(extra)}."
-            )
+            raise BlockValidationError(f"Unknown key(s) in 'columns[{idx}]': {', '.join(extra)}.")
         if "key" not in col:
-            raise BlockValidationError(
-                f"Missing required field 'key' in 'columns[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'key' in 'columns[{idx}]'.")
         if "label" not in col:
-            raise BlockValidationError(
-                f"Missing required field 'label' in 'columns[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'label' in 'columns[{idx}]'.")
         k = col["key"]
         lbl = col["label"]
         if not isinstance(k, str) or not k.strip():
@@ -899,9 +886,7 @@ def _validate_table_settings(settings: dict) -> None:
     if not isinstance(rows, list):
         raise BlockValidationError("Setting 'rows' must be a list.")
     if len(rows) > TABLE_MAX_ROWS:
-        raise BlockValidationError(
-            f"Setting 'rows' must contain at most {TABLE_MAX_ROWS} rows."
-        )
+        raise BlockValidationError(f"Setting 'rows' must contain at most {TABLE_MAX_ROWS} rows.")
     for idx, row in enumerate(rows):
         if not isinstance(row, dict):
             raise BlockValidationError(f"Setting 'rows[{idx}]' must be an object.")
@@ -926,18 +911,12 @@ def _validate_references_list(key: str, value) -> None:
                 f"Unknown item key(s) in '{key}[{idx}]': {', '.join(extra)}."
             )
         if "label" not in item:
-            raise BlockValidationError(
-                f"Missing required field 'label' in '{key}[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'label' in '{key}[{idx}]'.")
         label = item["label"]
         if not isinstance(label, str) or not label.strip():
-            raise BlockValidationError(
-                f"Item '{key}[{idx}].label' must be a non-empty string."
-            )
+            raise BlockValidationError(f"Item '{key}[{idx}].label' must be a non-empty string.")
         if len(label) > 500:
-            raise BlockValidationError(
-                f"Item '{key}[{idx}].label' must be at most 500 characters."
-            )
+            raise BlockValidationError(f"Item '{key}[{idx}].label' must be at most 500 characters.")
         url = item.get("url")
         if url is not None:
             if not isinstance(url, str):
@@ -950,23 +929,17 @@ def _validate_references_list(key: str, value) -> None:
                     or lower.startswith("data:")
                     or lower.startswith("vbscript:")
                 ):
-                    raise BlockValidationError(
-                        "Reference url has invalid scheme or protocol."
-                    )
+                    raise BlockValidationError("Reference url has invalid scheme or protocol.")
                 if ":" in lower and not (
                     lower.startswith("http://") or lower.startswith("https://")
                 ):
-                    raise BlockValidationError(
-                        "Reference url has invalid scheme or protocol."
-                    )
+                    raise BlockValidationError("Reference url has invalid scheme or protocol.")
                 if not (
                     lower.startswith("http://")
                     or lower.startswith("https://")
                     or url_trimmed.startswith("/")
                 ):
-                    raise BlockValidationError(
-                        "Reference url has invalid scheme or protocol."
-                    )
+                    raise BlockValidationError("Reference url has invalid scheme or protocol.")
 
 
 def _validate_related_list(key: str, value) -> None:
@@ -985,13 +958,9 @@ def _validate_related_list(key: str, value) -> None:
                 f"Unknown item key(s) in '{key}[{idx}]': {', '.join(extra)}."
             )
         if "family" not in item:
-            raise BlockValidationError(
-                f"Missing required field 'family' in '{key}[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'family' in '{key}[{idx}]'.")
         if "id" not in item:
-            raise BlockValidationError(
-                f"Missing required field 'id' in '{key}[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'id' in '{key}[{idx}]'.")
         family = item["family"]
         if family not in ALLOWED_RELATED_FAMILIES:
             raise BlockValidationError(f"Unknown family '{family}'.")
@@ -1039,15 +1008,11 @@ def _validate_item_list(key: str, value, field: dict) -> None:
         )
     allowed_item_keys = {item_field["key"] for item_field in item_fields}
     required_item_keys = [
-        item_field["key"]
-        for item_field in item_fields
-        if item_field.get("required")
+        item_field["key"] for item_field in item_fields if item_field.get("required")
     ]
     for index, item in enumerate(value):
         if not isinstance(item, dict):
-            raise BlockValidationError(
-                f"Setting '{key}[{index}]' must be an object."
-            )
+            raise BlockValidationError(f"Setting '{key}[{index}]' must be an object.")
         extra = sorted(item_key for item_key in item if item_key not in allowed_item_keys)
         if extra:
             raise BlockValidationError(
@@ -1145,9 +1110,7 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
             if not isinstance(value, str):
                 raise BlockValidationError(f"Setting '{key}' must be a string.")
             if key in spec["required"] and not value.strip():
-                raise BlockValidationError(
-                    f"Setting '{key}' must not be empty."
-                )
+                raise BlockValidationError(f"Setting '{key}' must not be empty.")
             if block_type == "math" and key == "html" and len(value) > MATH_HTML_MAX_LENGTH:
                 raise BlockValidationError(
                     f"Setting '{key}' must be at most {MATH_HTML_MAX_LENGTH} characters."
@@ -1157,17 +1120,11 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
                     f"Setting '{key}' must be at most {CODE_MAX_LENGTH} characters."
                 )
             if block_type == "code" and key == "language" and len(value) > 50:
-                raise BlockValidationError(
-                    f"Setting '{key}' must be at most 50 characters."
-                )
+                raise BlockValidationError(f"Setting '{key}' must be at most 50 characters.")
             if key == "caption" and len(value) > 500:
-                raise BlockValidationError(
-                    f"Setting '{key}' must be at most 500 characters."
-                )
+                raise BlockValidationError(f"Setting '{key}' must be at most 500 characters.")
             if key == "label" and len(value) > 200:
-                raise BlockValidationError(
-                    f"Setting '{key}' must be at most 200 characters."
-                )
+                raise BlockValidationError(f"Setting '{key}' must be at most 200 characters.")
             if kind == KIND_PAGE and key.endswith("Url") and not _is_safe_link(value):
                 raise BlockValidationError(
                     f"Setting '{key}' must be a site-relative or http(s) URL."

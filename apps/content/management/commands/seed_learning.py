@@ -2,13 +2,16 @@
 
 Creates the "Elementary Linear Algebra" course in the selected locale with its chapters and
 lessons, each lesson a story with one ``lesson_text`` block read from
-``apps/content/seeds/learning/*.lmd``. New records are created as ``draft``.
+``tests/fixtures/learning/*.lmd``. New records are created as ``draft``.
 Existing lesson content is preserved unless ``--force`` is given. Matching
 English and Persian records share a translation key for the language switcher.
 
 ``--publish`` publishes the course and every seeded lesson the way the admin
 does: status, ``published_at`` and a publication snapshot for the record and
 its story. Already-published records get a fresh snapshot only with --force.
+
+For a local or test database only; production content is edited in the admin
+or imported as an LMD bundle (``lmd_bundle_import`` / the import API).
 
 Usage: python manage.py seed_learning [--locale {fa,en}] [--force] [--publish]
 """
@@ -27,7 +30,8 @@ from apps.composition.blocks import KIND_STORY, validate_block_settings
 from apps.composition.models import CompositionBlock, CompositionPage, CompositionSection
 from apps.content.models import Chapter, Course, Lesson
 
-SEEDS = Path(__file__).resolve().parents[2] / "seeds" / "learning"
+# Local and test data only (Learning v2 C1-04): new lessons go in as bundles.
+SEEDS = Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "learning"
 
 COURSE = {
     "slug": "elementary-linear-algebra",

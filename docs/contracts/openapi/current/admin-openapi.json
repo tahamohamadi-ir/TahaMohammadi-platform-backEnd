@@ -1649,6 +1649,92 @@
         "title": "BlockTypeOut",
         "type": "object"
       },
+      "BuildRunOut": {
+        "properties": {
+          "conclusion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conclusion"
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "htmlUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Htmlurl"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "BuildRunOut",
+        "type": "object"
+      },
+      "BuildStatusOut": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "error": {
+            "default": false,
+            "title": "Error",
+            "type": "boolean"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/BuildRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "configured"
+        ],
+        "title": "BuildStatusOut",
+        "type": "object"
+      },
       "CaseStudyCollaboratorIn": {
         "description": "Collaborator credit update row; id is optional for new rows.",
         "properties": {
@@ -3060,6 +3146,24 @@
         "title": "ContentUpdateIn",
         "type": "object"
       },
+      "CourseLessonOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "CourseLessonOut",
+        "type": "object"
+      },
       "CurrentDocumentOut": {
         "description": "Admin projection of one current CV/resume media slot.",
         "properties": {
@@ -3698,6 +3802,173 @@
           "revision"
         ],
         "title": "HomeModulesRevisionOut",
+        "type": "object"
+      },
+      "ImportIn": {
+        "properties": {
+          "acceptWarnings": {
+            "default": false,
+            "title": "Acceptwarnings",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "ImportReportOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "committed": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed"
+          },
+          "errors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "lessons": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "chapters",
+          "lessons",
+          "errors"
+        ],
+        "title": "ImportReportOut",
+        "type": "object"
+      },
+      "LessonLearningIn": {
+        "properties": {
+          "concepts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concepts"
+          },
+          "requires": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requires"
+          }
+        },
+        "title": "LessonLearningIn",
+        "type": "object"
+      },
+      "LessonLearningOut": {
+        "properties": {
+          "concepts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
+          "courseLessons": {
+            "items": {
+              "$ref": "#/components/schemas/CourseLessonOut"
+            },
+            "title": "Courselessons",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          },
+          "reviewChecks": {
+            "additionalProperties": true,
+            "title": "Reviewchecks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "twin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status",
+          "reviewChecks",
+          "concepts",
+          "requires",
+          "courseLessons"
+        ],
+        "title": "LessonLearningOut",
         "type": "object"
       },
       "LocaleTranslationOut": {
@@ -4583,6 +4854,47 @@
         "title": "OkOut",
         "type": "object"
       },
+      "PairMemberOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "reviewChecks": {
+            "additionalProperties": true,
+            "title": "Reviewchecks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status",
+          "publishedAt",
+          "reviewChecks"
+        ],
+        "title": "PairMemberOut",
+        "type": "object"
+      },
       "PreviewLinkOut": {
         "description": "Short-lived public preview share URL.",
         "properties": {
@@ -5012,6 +5324,33 @@
         "title": "PublicationJobOut",
         "type": "object"
       },
+      "PublishPairIn": {
+        "properties": {
+          "confirmSingle": {
+            "default": false,
+            "title": "Confirmsingle",
+            "type": "boolean"
+          }
+        },
+        "title": "PublishPairIn",
+        "type": "object"
+      },
+      "PublishPairOut": {
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/PairMemberOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lessons"
+        ],
+        "title": "PublishPairOut",
+        "type": "object"
+      },
       "RecoveryCodesOut": {
         "properties": {
           "codes": {
@@ -5045,6 +5384,45 @@
         "description": "Empty payload for job retry.",
         "properties": {},
         "title": "RetryJobIn",
+        "type": "object"
+      },
+      "ReviewChecksIn": {
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
+          },
+          "solutions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solutions"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          }
+        },
+        "title": "ReviewChecksIn",
         "type": "object"
       },
       "SectionLayoutOut": {
@@ -5997,6 +6375,29 @@
           }
         },
         "title": "TranslationQueueOut",
+        "type": "object"
+      },
+      "TwinOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status"
+        ],
+        "title": "TwinOut",
         "type": "object"
       }
     }
@@ -8892,6 +9293,29 @@
         "summary": "Dry-run validation of a home composition payload (no writes)."
       }
     },
+    "/api/v1/admin/learning/build-status": {
+      "get": {
+        "description": "Latest public-site production builds (Learning v2 B1-07).",
+        "operationId": "apps_api_admin_learning_build_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildStatusOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Build Status",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/admin/learning/chapters/{chapter_id}": {
       "delete": {
         "operationId": "apps_api_admin_learning_delete_chapter",
@@ -9155,6 +9579,110 @@
         ]
       }
     },
+    "/api/v1/admin/learning/courses/{course_id}/import/commit": {
+      "post": {
+        "operationId": "apps_api_admin_learning_import_commit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Import Commit",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/import/preview": {
+      "post": {
+        "operationId": "apps_api_admin_learning_import_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Import Preview",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/admin/learning/glossary/{term_id}": {
       "delete": {
         "operationId": "apps_api_admin_learning_delete_term",
@@ -9215,6 +9743,164 @@
           }
         },
         "summary": "Update Term",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/learning": {
+      "get": {
+        "operationId": "apps_api_admin_learning_get_lesson_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonLearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Lesson Learning",
+        "tags": [
+          "learning"
+        ]
+      },
+      "put": {
+        "description": "Set a lesson's concepts and prerequisites (same course and locale).",
+        "operationId": "apps_api_admin_learning_put_lesson_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonLearningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonLearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Put Lesson Learning",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/publish-pair": {
+      "post": {
+        "description": "Publish a lesson and its other-language twin together (Learning v2 B1-05).",
+        "operationId": "apps_api_admin_learning_publish_pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPairIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishPairOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Publish Pair",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/review-checks": {
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_review_checks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewChecksIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairMemberOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Review Checks",
         "tags": [
           "learning"
         ]
