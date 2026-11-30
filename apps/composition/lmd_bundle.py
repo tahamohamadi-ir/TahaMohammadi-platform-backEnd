@@ -25,7 +25,7 @@ LOCALES = ("fa", "en")
 _HEADER = re.compile(r"^@@@ ([A-Za-z]+)\s*$")
 _CLOSE = re.compile(r"^@@@\s*$")
 _STEP = re.compile(r"^##\s")
-DATA_FENCES = ("quiz", "cards", "widget", "conceptmap", "diagram", "derive")
+DATA_FENCES = ("quiz", "cards", "widget", "conceptmap", "diagram", "derive", "chart")
 
 QUIZ_TRANSLATABLE = frozenset(
     {
@@ -47,6 +47,8 @@ QUIZ_TRANSLATABLE = frozenset(
 )
 WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels", "presets"})
 DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
+# Chart labels translate; numbers come from the Persian half.
+CHART_TRANSLATABLE = frozenset({"caption", "alt", "x"})
 DERIVE_TRANSLATABLE: frozenset[str] = frozenset()
 CARD_TRANSLATABLE = frozenset({"q", "a"})
 
@@ -164,7 +166,7 @@ def _fence_key(fence: Fence, data) -> tuple:
             else ()
         )
         return ("cards", ids)
-    if fence.lang in ("quiz", "diagram", "derive"):
+    if fence.lang in ("quiz", "diagram", "derive", "chart"):
         return (fence.lang, str(data.get("id")) if isinstance(data, dict) else None)
     return (fence.lang, None)
 
@@ -177,7 +179,7 @@ def fence_ids(body: str) -> list[str]:
     ids: list[str] = []
     for fence, data in data_fences(body):
         if (
-            fence.lang in ("quiz", "widget", "diagram", "derive")
+            fence.lang in ("quiz", "widget", "diagram", "derive", "chart")
             and isinstance(data, dict)
             and data.get("id")
         ):
@@ -473,7 +475,10 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                     "quiz": QUIZ_TRANSLATABLE,
                     "diagram": DIAGRAM_TRANSLATABLE,
                     "derive": DERIVE_TRANSLATABLE,
+                    "chart": CHART_TRANSLATABLE,
                 }.get(fence.lang, WIDGET_TRANSLATABLE)
+                if fence.lang == "chart":
+                    translatable = translatable | {"series"}
                 if fence.lang == "diagram":
                     translatable = translatable | {"items"}
                 merged = _merge_mapping(
@@ -500,6 +505,27 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                                     item[key] = en_items[idx][key]
                         items.append(item)
                     merged["items"] = items
+                if fence.lang == "chart" and isinstance(twin.get("series"), list):
+                    # Series names translate; values must match the Persian ones.
+                    en_series = data.get("series") if isinstance(data.get("series"), list) else []
+                    series = []
+                    for idx, item in enumerate(twin["series"]):
+                        item = dict(item) if isinstance(item, dict) else item
+                        en_item = en_series[idx] if idx < len(en_series) else None
+                        if isinstance(item, dict) and isinstance(en_item, dict):
+                            if "values" in en_item and en_item["values"] != item.get("values"):
+                                issues.append(
+                                    BundleIssue(
+                                        "NEUTRAL_MISMATCH",
+                                        f"chart {data.get('id')}: series values must match Persian",
+                                        line,
+                                        "en",
+                                    )
+                                )
+                            if "name" in en_item:
+                                item["name"] = en_item["name"]
+                        series.append(item)
+                    merged["series"] = series
                 if "steps" in twin:
                     fa_steps = twin["steps"] if isinstance(twin["steps"], list) else []
                     en_steps = data.get("steps") if isinstance(data.get("steps"), list) else []

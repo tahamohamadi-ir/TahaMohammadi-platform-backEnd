@@ -433,3 +433,13 @@ def test_diagram_and_derive_fences_validate():
     assert "yaml-error" in _codes(_fence("diagram", "id: d", "items: []"))
     assert _codes(_fence("derive", "id: e", "steps:", '  - tex: "a=b"')) == []
     assert "yaml-error" in _codes(_fence("derive", "id: e", "steps: [1]"))
+
+
+def test_chart_fence_validates():
+    good = _fence("chart", "id: c", "kind: bar", "x: [a, b]", "series:", "  - {values: [1, 2]}")
+    assert _codes(good) == []
+    assert "yaml-error" in _codes(_fence("chart", "id: c", "series: []"))
+    assert "yaml-error" in _codes(_fence("chart", "id: c", "series:", "  - {values: [a]}"))
+    assert "yaml-error" in _codes(
+        _fence("chart", "id: c", "kind: pie", "series:", "  - {values: [1]}")
+    )

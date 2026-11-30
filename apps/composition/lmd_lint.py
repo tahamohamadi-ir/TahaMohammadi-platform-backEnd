@@ -90,11 +90,11 @@ def lint_lesson(body: str) -> list[LintIssue]:
                 quiz_types.append(str(data.get("type")))
             elif lang == "cards" and isinstance(data, list):
                 cards += len(data)
-            elif lang == "diagram":
+            elif lang in ("diagram", "chart"):
                 stage_widget = True  # a static figure also gives the lesson a picture
                 if not (isinstance(data, dict) and (data.get("alt") or data.get("caption"))):
                     issues.append(
-                        LintIssue("LINT_NO_ALT", "diagram needs 'alt' or 'caption'", line)
+                        LintIssue("LINT_NO_ALT", f"{lang} needs 'alt' or 'caption'", line)
                     )
             elif lang == "widget":
                 if any(c["name"] == "stage" for c in stack):
