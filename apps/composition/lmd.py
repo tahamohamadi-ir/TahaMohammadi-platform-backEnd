@@ -39,7 +39,7 @@ CONTAINERS = frozenset(
 )
 LEAVES = frozenset({"figure"})
 TEXT_DIRECTIVES = frozenset({"en", "term"})
-FENCES = frozenset({"quiz", "cards", "widget", "conceptmap", "diagram", "derive"})
+FENCES = frozenset({"quiz", "cards", "widget", "conceptmap", "diagram", "derive", "chart"})
 WIDGETS = frozenset(
     {
         "plot",
@@ -209,6 +209,33 @@ def _check_diagram(data, line: int, ids: dict[str, int], issues: list[LmdIssue])
     _register_id(data.get("id"), line, ids, issues)
 
 
+CHART_KINDS = frozenset({"bar", "hbar", "line", "scatter", "histogram"})
+
+
+def _check_chart(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
+    """Learning v2 P5-01: ``kind``, ``x`` labels and up to 4 numeric ``series``."""
+    series = data.get("series") if isinstance(data, dict) else None
+    if not _is_list(series) or not series or len(series) > 4:
+        issues.append(LmdIssue(line, "yaml-error", "chart needs 1-4 'series'"))
+        return
+    for s in series:
+        values = s.get("values") if isinstance(s, dict) else None
+        if (
+            not _is_list(values)
+            or not values
+            or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values)
+        ):
+            issues.append(LmdIssue(line, "yaml-error", "each chart series needs numeric 'values'"))
+            return
+    kind = data.get("kind", "bar")
+    if kind not in CHART_KINDS:
+        issues.append(LmdIssue(line, "yaml-error", f"chart 'kind' is one of {sorted(CHART_KINDS)}"))
+    x = data.get("x")
+    if x is not None and not _is_list(x):
+        issues.append(LmdIssue(line, "yaml-error", "chart 'x' is a list of labels"))
+    _register_id(data.get("id"), line, ids, issues)
+
+
 def _check_derive(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
     steps = data.get("steps") if isinstance(data, dict) else None
     if (
@@ -319,6 +346,8 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
                         _check_diagram(data, lineno, ids, issues)
                     elif info == "derive":
                         _check_derive(data, lineno, ids, issues)
+                    elif info == "chart":
+                        _check_chart(data, lineno, ids, issues)
                     else:
                         _check_conceptmap(data, lineno, issues)
             i = j + 1

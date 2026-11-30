@@ -108,3 +108,19 @@ def test_real_chapter_bundle_is_clean():
     # Written before the predict box existed (Learning v2 P3-02): that is its only warning.
     for lesson in result.lessons:
         assert {w.code for w in lesson.warnings} <= {"LINT_NO_PREDICT"}
+
+
+def test_english_chart_takes_labels_and_keeps_persian_numbers():
+    fa = (
+        '```chart\nid: c1\nkind: bar\nx: ["الف", "ب"]\n'
+        'series:\n  - {name: "نمره", values: [1, 2]}\nalt: "نمودار"\n```\n'
+    )
+    en = '```chart\nid: c1\nx: ["A", "B"]\nseries:\n  - {name: "Score"}\nalt: "Chart"\n```\n'
+    merged, issues = merge_neutral(fa, en)
+    assert issues == []
+    data = yaml.safe_load(merged.split("```")[1].removeprefix("chart\n"))
+    assert data["x"] == ["A", "B"]
+    assert data["series"] == [{"name": "Score", "values": [1, 2]}]
+    assert data["kind"] == "bar"
+    bad = en.replace('{name: "Score"}', '{name: "Score", values: [9, 9]}')
+    assert [i.code for i in merge_neutral(fa, bad)[1]] == ["NEUTRAL_MISMATCH"]
