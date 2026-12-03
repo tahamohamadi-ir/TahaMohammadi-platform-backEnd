@@ -26,6 +26,10 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/landings/{locale}` | List published landing pages for a locale |
 | public | GET | `/api/landings/{locale}/{slug}` | Get one published landing page by slug |
 | public | GET | `/api/learning/game/{locale}` | Learning game rules, levels and enabled badges for a locale (Learning v2 B4-01) |
+| public | POST | `/api/learning/sync` | Store learning progress behind a new random code (Learning v2 P6-06) |
+| public | DELETE | `/api/learning/sync/{code}` | Delete synced learning progress (Learning v2 P6-06) |
+| public | GET | `/api/learning/sync/{code}` | Read synced learning progress (Learning v2 P6-06) |
+| public | PUT | `/api/learning/sync/{code}` | Replace synced learning progress if rev matches (Learning v2 P6-06) |
 | public | GET | `/api/profiles/{locale}` | List published profile pages for a locale |
 | public | GET | `/api/profiles/{locale}/{slug}` | Get one published profile page by slug |
 | public | GET | `/api/projects/{locale}` | List published projects shown on /projects/ (paginated) |
