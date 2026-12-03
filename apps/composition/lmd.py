@@ -13,6 +13,8 @@ from dataclasses import dataclass
 
 import yaml
 
+from apps.composition.lmd_widgets import check_prose_line, check_widget_config
+
 LMD_MAX_LENGTH = 80_000
 
 CONTAINERS = frozenset(
@@ -38,7 +40,7 @@ CONTAINERS = frozenset(
     }
 )
 LEAVES = frozenset({"figure"})
-TEXT_DIRECTIVES = frozenset({"en", "term"})
+TEXT_DIRECTIVES = frozenset({"en", "term", "num", "out"})
 FENCES = frozenset({"quiz", "cards", "widget", "conceptmap", "diagram", "derive", "chart"})
 WIDGETS = frozenset(
     {
@@ -48,6 +50,9 @@ WIDGETS = frozenset(
         "vectors",
         "lines",
         "rowops",
+        "matmul",
+        "cofactor",
+        "planes3d",
         "hotspot",
         "gridworld",
         "payoff",
@@ -262,7 +267,14 @@ def _check_cards(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -
         _register_id(card.get("id"), line, ids, issues)
 
 
-def _check_widget(name: str, data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
+def _check_widget(
+    name: str,
+    data,
+    line: int,
+    ids: dict[str, int],
+    issues: list[LmdIssue],
+    known: set[str] | None = None,
+) -> None:
     if name not in WIDGETS:
         issues.append(LmdIssue(line, "unknown-widget", f"unknown widget '{name or '(none)'}'"))
         return
@@ -273,6 +285,8 @@ def _check_widget(name: str, data, line: int, ids: dict[str, int], issues: list[
         issues.append(LmdIssue(line, "widget-missing-id", "widget needs 'id'"))
         return
     _register_id(data.get("id"), line, ids, issues)
+    for code, message in check_widget_config(name, data, known if known is not None else set()):
+        issues.append(LmdIssue(line, code, message))
 
 
 def _check_conceptmap(data, line: int, issues: list[LmdIssue]) -> None:
@@ -303,6 +317,7 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
         issues.append(LmdIssue(1, "too-long", f"at most {LMD_MAX_LENGTH} characters"))
 
     ids: dict[str, int] = {}
+    known: set[str] = set()  # page variables declared so far (:num, params)
     stack: list[tuple[int, str, int]] = []  # (colons, name, line)
     predicts: list[list[int]] = []  # open :::predict boxes: [line, quizzes, reveals]
     lines = body.splitlines()
@@ -341,7 +356,9 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
                     elif info == "cards":
                         _check_cards(data, lineno, ids, issues)
                     elif info == "widget":
-                        _check_widget(rest.split()[0] if rest else "", data, lineno, ids, issues)
+                        _check_widget(
+                            rest.split()[0] if rest else "", data, lineno, ids, issues, known
+                        )
                     elif info == "diagram":
                         _check_diagram(data, lineno, ids, issues)
                     elif info == "derive":
@@ -415,6 +432,8 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
             continue
 
         prose.append(raw)
+        for code, message in check_prose_line(_strip_math(raw), known):
+            issues.append(LmdIssue(lineno, code, message))
         for name in _TEXT_DIRECTIVE.findall(_strip_math(raw)):
             if name not in TEXT_DIRECTIVES:
                 issues.append(
