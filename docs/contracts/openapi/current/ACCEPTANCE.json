@@ -9,7 +9,7 @@
   "artifacts": {
     "admin-openapi.json": {
       "paths": 90,
-      "sha256": "059b26e937b9af80d688988b2b03ce9d0330a1a2436ffd3178000e7e397e3e0a",
+      "sha256": "9a168ab908b70ced70138eef57945e07547a7e6518f47f313321d8cac4ec0d85",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {

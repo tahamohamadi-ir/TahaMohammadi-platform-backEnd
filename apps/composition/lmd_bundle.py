@@ -96,6 +96,8 @@ class Bundle:
     meta: dict
     chapters: list[BundleChapter] = field(default_factory=list)
     lessons: list[BundleLesson] = field(default_factory=list)
+    # Course glossary terms from `@@@ glossary` blocks: {slug, fa, en, def_fa, def_en}.
+    glossary: list[dict] = field(default_factory=list)
 
     @property
     def locales(self) -> tuple[str, ...]:
@@ -190,6 +192,32 @@ def fence_ids(body: str) -> list[str]:
 
 
 # --------------------------------------------------------------------- parse
+
+
+_GLOSSARY_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def _check_glossary(bundle: Bundle, issues: list[BundleIssue]) -> None:
+    """Each term needs a slug and a name in every bundle locale; slugs are unique."""
+    seen: set[str] = set()
+    for term in bundle.glossary:
+        line = term.get("__line__", 1)
+        slug = str(term.get("slug") or "")
+        if not _GLOSSARY_SLUG.match(slug):
+            issues.append(
+                BundleIssue("MISSING_FIELD", f"glossary term needs a slug (got '{slug}')", line)
+            )
+            continue
+        if slug in seen:
+            issues.append(BundleIssue("DUP_SLUG", f"glossary term '{slug}' repeats", line))
+        seen.add(slug)
+        for loc in bundle.locales:
+            if not str(term.get(loc) or "").strip():
+                issues.append(
+                    BundleIssue(
+                        "MISSING_LOCALE", f"glossary term '{slug}' has no '{loc}'", line, loc
+                    )
+                )
 
 
 def parse_bundle(text: str) -> tuple[Bundle | None, list[BundleIssue]]:
@@ -293,6 +321,26 @@ def parse_bundle(text: str) -> tuple[Bundle | None, list[BundleIssue]]:
             )
             (bundle.chapters if kind == "chapter" else bundle.lessons).append(parent)
             continue
+        if kind == "glossary":
+            parent = None
+            if body_text.strip():
+                issues.append(
+                    BundleIssue("BAD_STRUCTURE", "text after a glossary header", body_line)
+                )
+            if "__invalid__" not in meta:
+                terms = meta.get("terms")
+                if not isinstance(terms, list):
+                    issues.append(
+                        BundleIssue("MISSING_FIELD", "glossary needs a 'terms' list", line)
+                    )
+                else:
+                    for term in terms:
+                        bundle.glossary.append(
+                            {"__line__": line, **term}
+                            if isinstance(term, dict)
+                            else {"__line__": line}
+                        )
+            continue
         if kind in LOCALES:
             if parent is None:
                 issues.append(
@@ -314,6 +362,7 @@ def parse_bundle(text: str) -> tuple[Bundle | None, list[BundleIssue]]:
             continue
         issues.append(BundleIssue("BAD_STRUCTURE", f"unknown header type '{kind}'", line))
 
+    _check_glossary(bundle, issues)
     seen: dict[str, int] = {}
     for item in [*bundle.chapters, *bundle.lessons]:
         kind = "chapter" if isinstance(item, BundleChapter) else "lesson"
@@ -590,6 +639,7 @@ class BundleCheck:
         return {
             "ok": self.ok,
             "chapters": chapters,
+            "glossary": [str(t.get("slug")) for t in (self.bundle.glossary if self.bundle else [])],
             "lessons": [
                 {
                     "slug": lesson.slug,
