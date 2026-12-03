@@ -133,7 +133,7 @@ def test_register_creates_pending_account_with_learning_membership(api, db):
     assert account.memberships.get().area == MembershipArea.LEARNING
     assert AccountToken.objects.filter(purpose=TokenPurpose.VERIFY_EMAIL).count() == 1
     assert len(mail.outbox) == 1
-    assert "example.test/fa/account/verify?token=" in mail.outbox[0].body
+    assert "example.test/fa/account/verify/?token=" in mail.outbox[0].body
 
 
 def test_register_answer_is_identical_for_an_address_that_already_exists(api, member):
@@ -145,7 +145,7 @@ def test_register_answer_is_identical_for_an_address_that_already_exists(api, me
     # The second attempt made no account and told the real owner instead.
     assert User.objects.filter(email="reader@example.com").count() == 1
     assert mail.outbox[-1].to == ["reader@example.com"]
-    assert "account/reset?token=" in mail.outbox[-1].body
+    assert "account/reset/?token=" in mail.outbox[-1].body
 
 
 def test_register_refuses_a_weak_password_without_creating_anything(api, db):
@@ -563,3 +563,21 @@ def test_member_audit_rows_carry_no_personal_data(signed_in, member):
     for row in rows:
         assert member.user.email not in row.detail
         assert "Reader" not in row.detail
+
+
+def test_a_failed_verification_mail_leaves_no_half_made_account(api, db, monkeypatch):
+    """The 503 says nothing was created, so nothing may survive it."""
+    from apps.membership import mailer
+
+    def explode(*args, **kwargs):
+        raise OSError("smtp down")
+
+    monkeypatch.setattr(mailer, "send_mail", explode)
+
+    response = register(api)
+
+    assert response.status_code == 503
+    assert response.json()["code"] == "EMAIL_UNAVAILABLE"
+    assert not Account.objects.exists()
+    assert not User.objects.filter(email="reader@example.com").exists()
+    assert not AccountToken.objects.exists()

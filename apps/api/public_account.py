@@ -229,7 +229,9 @@ def account_register(request):
                 link=services.account_link("verify", token, account.locale),
             )
         except mailer.EmailUnavailable:
-            return _error(503, "EMAIL_UNAVAILABLE", "Account mail is not configured.")
+            # The reader was told nothing was created, so nothing is.
+            services.discard_registration(account)
+            return _error(503, "EMAIL_UNAVAILABLE", "Account mail could not be sent.")
         _audit(request, "member.register", account.pk, 202)
     # Identical answer whether or not the address was already registered.
     return _json({"status": "pending"}, 202)

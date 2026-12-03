@@ -50,10 +50,15 @@ class ServiceError(Exception):
 
 
 def account_link(path: str, token: str, locale: str) -> str:
-    """Absolute link into the public site's account pages."""
+    """Absolute link into the public site's account pages.
+
+    The trailing slash is deliberate: the public site is built with Astro's
+    directory format, so ``/fa/account/verify/`` is the real page and the
+    slashless form only works where the host happens to redirect.
+    """
     base = getattr(settings, "MEMBER_ACCOUNT_BASE_URL", "").rstrip("/")
     locale = locale if locale in ("fa", "en") else "fa"
-    return f"{base}/{locale}/account/{path}?token={quote(token)}"
+    return f"{base}/{locale}/account/{path}/?token={quote(token)}"
 
 
 # ---------------------------------------------------------------------------
@@ -112,6 +117,17 @@ def register(
         MemberProgress.objects.create(account=account, data={}, rev=1)
     token = tokens.issue(account, TokenPurpose.VERIFY_EMAIL)
     return account, token
+
+
+def discard_registration(account: Account) -> None:
+    """Undo a registration whose verification mail never went out.
+
+    Without this the reader is left with a pending account they were told was
+    not created: a retry would then mail the real owner a reset link instead of
+    registering them. Deleting the user cascades to the account, its membership
+    and its tokens.
+    """
+    account.user.delete()
 
 
 def _mail_existing_account(user, locale: str) -> None:

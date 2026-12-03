@@ -16,7 +16,12 @@ logger = logging.getLogger(__name__)
 
 
 class EmailUnavailable(RuntimeError):
-    """No outbound mail host is configured."""
+    """The mail could not be handed over: no host configured, or sending failed.
+
+    One exception for both cases on purpose. From the caller's side there is no
+    useful difference — the link did not go out — and the endpoint must answer
+    503 rather than 500 either way.
+    """
 
 
 # Locale -> (subject, body) templates. ``{link}`` is the only substitution, so a
@@ -86,10 +91,15 @@ def send(kind: str, to_email: str, *, locale: str, link: str) -> None:
         raise EmailUnavailable(kind)
     bundle = TEMPLATES[kind]
     subject, body = bundle.get(locale) or bundle["en"]
-    send_mail(
-        subject,
-        body.format(link=link),
-        settings.DEFAULT_FROM_EMAIL,
-        [to_email],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject,
+            body.format(link=link),
+            settings.DEFAULT_FROM_EMAIL,
+            [to_email],
+            fail_silently=False,
+        )
+    except Exception as exc:  # smtplib, DNS, socket, backend misconfiguration
+        # Never log the address: the failure is about the host, not the person.
+        logger.warning("membership mail %s failed to send: %s", kind, type(exc).__name__)
+        raise EmailUnavailable(kind) from exc
