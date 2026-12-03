@@ -3143,11 +3143,13 @@ from apps.analytics.api import (  # noqa: E402
     analytics_validation_envelope,
 )
 from apps.api.public_contact import contact_router  # noqa: E402
+from apps.api.public_learning_sync import sync_router  # noqa: E402
 from apps.api.record_resolver import record_resolver_router  # noqa: E402
 
 api.add_router("", contact_router)
 api.add_router("", record_resolver_router)
 api.add_router("", analytics_public_router)
+api.add_router("", sync_router)
 
 
 @api.exception_handler(NinjaValidationError)

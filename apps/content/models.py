@@ -1715,6 +1715,28 @@ class LearningBadge(models.Model):
         return f"{self.locale}:{self.slug}"
 
 
+class LearningSync(models.Model):
+    """Anonymous progress backup behind a random code (Learning v2 P6-06).
+
+    Privacy boundary: stores only the code, the reader's progress JSON (the
+    same object the site keeps in localStorage), a revision counter and two
+    timestamps. No IP, account, cookie or other identifier is stored. Rows
+    unused for ``SYNC_RETENTION_DAYS`` are deleted.
+    """
+
+    code = models.CharField(max_length=12, unique=True)
+    data = models.JSONField(default=dict)
+    rev = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        db_table = "content_learning_sync"
+
+    def __str__(self) -> str:
+        return f"sync {self.code[:4]}…"
+
+
 class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMixin):
     """Course lesson catalog entity (P9-01 / §I05) — independent published lessons."""
 
