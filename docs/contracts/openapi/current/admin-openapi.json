@@ -3852,6 +3852,14 @@
             "title": "Errors",
             "type": "array"
           },
+          "glossary": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
           "lessons": {
             "items": {
               "additionalProperties": true,

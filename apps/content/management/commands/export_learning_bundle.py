@@ -84,7 +84,23 @@ def export_bundle(course: Course, chapters: list[str] | None = None) -> str:
                 )
                 body = (_lesson_body(row) or "").rstrip("\n")
                 out.append(body + "\n" if body else "")
+    if not chapters:
+        terms = _glossary(pair, locales)
+        if terms:
+            out.append(_header("glossary", {"terms": terms}))
     return "".join(out)
+
+
+def _glossary(pair: dict, locales: list[str]) -> list[dict]:
+    """The course glossary as bundle terms, merged across the locale courses by slug."""
+    terms: dict[str, dict] = {}
+    for loc in locales:
+        for row in pair[loc].glossary.order_by("slug"):
+            term = terms.setdefault(row.slug, {"slug": row.slug})
+            term[loc] = row.term
+            if row.definition:
+                term[f"def_{loc}"] = row.definition
+    return [terms[k] for k in sorted(terms)]
 
 
 class Command(BaseCommand):

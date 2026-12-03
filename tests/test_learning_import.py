@@ -254,3 +254,50 @@ def test_operator_import_updates_and_publishes(course):
     from apps.content.models import PublicationSnapshot
 
     assert PublicationSnapshot.objects.filter(entity_key="lesson").count() == 4
+
+
+GLOSSARY = """@@@ glossary
+terms:
+  - slug: vector-space
+    fa: فضای برداری
+    en: vector space
+    def_fa: "مجموعه‌ای با جمع و ضرب اسکالر"
+    def_en: "A set with addition and scalar multiplication"
+  - slug: span
+    fa: پوشش
+    en: span
+@@@
+"""
+
+
+def test_glossary_block_imports_both_locales_and_round_trips(admin_api_client, course):
+    from apps.content.management.commands.export_learning_bundle import export_bundle
+    from apps.content.models import GlossaryTerm
+
+    text = _text("valid-minimal").rstrip("\n") + "\n" + GLOSSARY
+    preview = _post(admin_api_client, course, "preview", text).json()
+    assert preview["ok"] is True
+    assert preview["glossary"] == ["vector-space", "span"]
+    r = _post(admin_api_client, course, "commit", text, acceptWarnings=True)
+    assert r.status_code == 200
+    fa = GlossaryTerm.objects.get(course__locale="fa", slug="vector-space")
+    en = GlossaryTerm.objects.get(course__locale="en", slug="vector-space")
+    assert (fa.term, fa.term_alt) == ("فضای برداری", "vector space")
+    assert en.definition == "A set with addition and scalar multiplication"
+    assert GlossaryTerm.objects.filter(slug="span").count() == 2
+    exported = export_bundle(course)
+    assert "@@@ glossary" in exported
+    assert "def_en: A set with addition and scalar multiplication" in exported
+
+
+def test_glossary_block_errors():
+    from apps.composition.lmd_bundle import check_bundle
+
+    head = "@@@ bundle\nversion: 2\ncourse: x\n@@@\n"
+    bad = head + (
+        "@@@ glossary\nterms:\n  - {slug: a, fa: الف, en: A}\n  - {slug: a, fa: ب, en: B}\n"
+        "  - {slug: b, fa: ب}\n  - {slug: 'Bad Slug', fa: ج, en: C}\n@@@\n"
+    )
+    codes = sorted(e.code for e in check_bundle(bad).errors)
+    assert codes == ["DUP_SLUG", "MISSING_FIELD", "MISSING_LOCALE"]
+    assert check_bundle(head + "@@@ glossary\nterms: 3\n@@@\n").errors[0].code == "MISSING_FIELD"

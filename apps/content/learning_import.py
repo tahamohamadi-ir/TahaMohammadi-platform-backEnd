@@ -17,7 +17,7 @@ from django.db import transaction
 from apps.composition.blocks import KIND_STORY
 from apps.composition.lmd_bundle import LOCALES, BundleCheck, LessonResult, check_bundle
 from apps.composition.models import CompositionBlock, CompositionPage, CompositionSection
-from apps.content.models import Chapter, Course, Lesson, LessonKind
+from apps.content.models import Chapter, Course, GlossaryTerm, Lesson, LessonKind
 
 _SIBLING_FIELDS = (
     "course_kind",
@@ -302,6 +302,22 @@ def commit_import(course: Course, plan: ImportPlan) -> dict[str, int]:
             _write_story(row.story, lesson.bodies[loc])
             written.append((row, lesson))
         counts["lessons"] += 1
+    # Glossary terms: one row per locale course, the other language as term_alt.
+    counts["glossary"] = 0
+    other = {"fa": "en", "en": "fa"}
+    for term in check.bundle.glossary:
+        slug = str(term["slug"])
+        for loc in check.bundle.locales:
+            GlossaryTerm.objects.update_or_create(
+                course=courses[loc],
+                slug=slug,
+                defaults={
+                    "term": str(term.get(loc) or "").strip()[:200],
+                    "term_alt": str(term.get(other[loc]) or "").strip()[:200],
+                    "definition": str(term.get(f"def_{loc}") or "").strip(),
+                },
+            )
+        counts["glossary"] += 1
     # Prerequisites last, once every lesson of the bundle exists.
     for row, lesson in written:
         wanted = _slugs(lesson.meta.get("requires"))

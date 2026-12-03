@@ -315,6 +315,7 @@ class ImportReportOut(Schema):
     chapters: list[dict]
     lessons: list[dict]
     errors: list[dict]
+    glossary: list[str] = []
     committed: dict | None = None
 
 
