@@ -45,7 +45,9 @@ QUIZ_TRANSLATABLE = frozenset(
         "lines",
     }
 )
-WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels", "presets"})
+WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels", "presets", "prompt", "explain"})
+# Widget lists where only some keys of each item translate (phase 6).
+WIDGET_ITEM_TEXT = {"fns": ("label",), "regions": ("label",), "symbols": ("text",)}
 DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
 # Chart labels translate; numbers come from the Persian half.
 CHART_TRANSLATABLE = frozenset({"caption", "alt", "x"})
@@ -466,6 +468,21 @@ def _merge_mapping(fa: dict, en: dict, translatable: frozenset, what: str, issue
     return merged
 
 
+def _merge_items(fa_items: list, en_items, subkeys: tuple[str, ...]) -> list:
+    """Persian list items with only ``subkeys`` taken from the English twin."""
+    en_items = en_items if isinstance(en_items, list) else []
+    out = []
+    for idx, item in enumerate(fa_items):
+        en_item = en_items[idx] if idx < len(en_items) else None
+        if isinstance(en_item, dict) and any(k in en_item for k in subkeys):
+            item = dict(item) if isinstance(item, dict) else {"f": item}
+            for k in subkeys:
+                if k in en_item:
+                    item[k] = en_item[k]
+        out.append(item)
+    return out
+
+
 def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, list[BundleIssue]]:
     """Fill each English data fence's neutral fields from its Persian twin."""
     issues: list[BundleIssue] = []
@@ -530,6 +547,10 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                     translatable = translatable | {"series"}
                 if fence.lang == "diagram":
                     translatable = translatable | {"items"}
+                if fence.lang == "widget":
+                    translatable = translatable | {
+                        k for k in WIDGET_ITEM_TEXT if isinstance(twin.get(k), list)
+                    }
                 merged = _merge_mapping(
                     twin,
                     data,
@@ -538,6 +559,10 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                     issues,
                     line,
                 )
+                if fence.lang == "widget":
+                    for key, subkeys in WIDGET_ITEM_TEXT.items():
+                        if isinstance(twin.get(key), list):
+                            merged[key] = _merge_items(twin[key], data.get(key), subkeys)
                 if fence.lang == "diagram" and isinstance(twin.get("items"), list):
                     # Only item labels are translatable; geometry comes from Persian.
                     en_items = data.get("items") if isinstance(data.get("items"), list) else []
