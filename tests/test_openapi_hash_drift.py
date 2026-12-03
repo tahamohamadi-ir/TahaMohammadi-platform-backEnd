@@ -35,21 +35,21 @@ ACCEPTED = {
         "version": "0.4.0",
     },
     "admin-openapi.json": {
-        "sha256": "ee4c8e7b9117a51a35462da43123630da785ae152cc05b0d1f32d85e6df6e4be",
-        "paths": 93,
+        "sha256": "b14b75120a6ee86be782f731087c20d8082d7ae31797af0092885c167c6f6468",
+        "paths": 100,
         "version": "0.1.0",
     },
     "endpoint-inventory.md": {
-        "sha256": "c3aaf91b4b8b83878f09b90a11630b315da59864a772ec2137c4012c2b809b70",
-        "operations": 190,
+        "sha256": "1be39e6ee4c9cab394b1689a0f52dd3973c2586c1fd88a35ba2f8c3a87974723",
+        "operations": 197,
     },
 }
 
 # Hashes of the same content with LF line endings (canonical repo form).
 CANONICAL_LF = {
     "public-openapi.json": "c169303beed9e8329785fdfa0abb06fdff3cd684934c738f78c9d38e066f0fed",
-    "admin-openapi.json": "3c1713416975a82d7c675cee28c8d7744498c4be317cf3df7e786cee12f5451c",
-    "endpoint-inventory.md": "f6f9c408b2c9174b7f7ad35a5158b9397ec90001b5963910b0f7d35e63f72522",
+    "admin-openapi.json": "89856a0e688056f01a8bcf7b3ad03f1e3ad12389607e58a726368fbe15bf4348",
+    "endpoint-inventory.md": "7f47e8c7e982df37eb24eb645483b799c2f2994f5bf1b4eabce6655e01c8a475",
 }
 
 

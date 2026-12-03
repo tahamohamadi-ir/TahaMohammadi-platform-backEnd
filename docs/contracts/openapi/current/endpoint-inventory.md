@@ -156,6 +156,9 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/glossary` | Create Term |
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/commit` | Import Commit |
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/preview` | Import Preview |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/link-translation` | Link Course Translation |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/sibling` | Create Course Sibling |
+| admin | GET | `/api/v1/admin/learning/courses/{course_id}/translation` | Course Translation |
 | admin | GET | `/api/v1/admin/learning/game/{locale}` | Get Game Settings |
 | admin | PUT | `/api/v1/admin/learning/game/{locale}` | Update Game Settings |
 | admin | GET | `/api/v1/admin/learning/game/{locale}/badges` | List Badges |
@@ -164,8 +167,12 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | PATCH | `/api/v1/admin/learning/glossary/{term_id}` | Update Term |
 | admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Get Lesson Learning |
 | admin | PUT | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Put Lesson Learning |
+| admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/link-translation` | Link Lesson Translation |
 | admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/publish-pair` | Publish Pair |
 | admin | PATCH | `/api/v1/admin/learning/lessons/{lesson_id}/review-checks` | Update Review Checks |
+| admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/sibling` | Create Lesson Sibling |
+| admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/translation` | Lesson Translation |
+| admin | POST | `/api/v1/admin/learning/parity` | Check Lesson Parity |
 | admin | GET | `/api/v1/admin/media` | List media. |
 | admin | POST | `/api/v1/admin/media` | Upload media (multipart). |
 | admin | GET | `/api/v1/admin/media/licenses` | Reference list of licenses ordered by name (backs the AF select box). |
