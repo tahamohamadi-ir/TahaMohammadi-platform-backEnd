@@ -1673,6 +1673,48 @@ class GlossaryTerm(models.Model):
         return f"{self.course.slug}:{self.slug}"
 
 
+class LearningGameSettings(models.Model):
+    """Per-locale XP rules, level names and celebration copy (Learning v2 B4-01)."""
+
+    locale = models.CharField(max_length=2, choices=Locale.choices, unique=True)
+    xp_rules = models.JSONField(default=dict, blank=True)
+    level_names = models.JSONField(default=list, blank=True)
+    level_step = models.PositiveIntegerField(default=100)
+    celebrations = models.JSONField(default=dict, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "content_learning_game_settings"
+
+    def __str__(self) -> str:
+        return f"game settings ({self.locale})"
+
+
+class LearningBadge(models.Model):
+    """A learning badge; ``rule`` is checked on the reader's device (B4-01, P4-05)."""
+
+    locale = models.CharField(max_length=2, choices=Locale.choices, db_index=True)
+    slug = models.SlugField(max_length=80)
+    title = models.CharField(max_length=120)
+    description = models.CharField(max_length=300, blank=True)
+    icon = models.CharField(max_length=40, default="star")
+    rule = models.JSONField(default=dict)
+    position = models.PositiveIntegerField(default=0)
+    enabled = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "content_learning_badge"
+        ordering = ["locale", "position", "slug"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["locale", "slug"], name="content_learning_badge_unique_locale_slug"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.locale}:{self.slug}"
+
+
 class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMixin):
     """Course lesson catalog entity (P9-01 / §I05) — independent published lessons."""
 

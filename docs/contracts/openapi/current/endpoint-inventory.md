@@ -25,6 +25,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/home-composition/{locale}` | Home composition for a locale (published+visible rows, ordered) |
 | public | GET | `/api/landings/{locale}` | List published landing pages for a locale |
 | public | GET | `/api/landings/{locale}/{slug}` | Get one published landing page by slug |
+| public | GET | `/api/learning/game/{locale}` | Learning game rules, levels and enabled badges for a locale (Learning v2 B4-01) |
 | public | GET | `/api/profiles/{locale}` | List published profile pages for a locale |
 | public | GET | `/api/profiles/{locale}/{slug}` | Get one published profile page by slug |
 | public | GET | `/api/projects/{locale}` | List published projects shown on /projects/ (paginated) |
@@ -139,6 +140,8 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/home-modules/{locale}` | Every home module row of a locale (draft+published), ordered. |
 | admin | PUT | `/api/v1/admin/home-modules/{locale}` | Full-array bulk save with optimistic locking via If-Match. |
 | admin | POST | `/api/v1/admin/home-modules/{locale}/validate` | Dry-run validation of a home composition payload (no writes). |
+| admin | DELETE | `/api/v1/admin/learning/badges/{badge_id}` | Delete Badge |
+| admin | PATCH | `/api/v1/admin/learning/badges/{badge_id}` | Update Badge |
 | admin | GET | `/api/v1/admin/learning/build-status` | Build Status |
 | admin | DELETE | `/api/v1/admin/learning/chapters/{chapter_id}` | Delete Chapter |
 | admin | PATCH | `/api/v1/admin/learning/chapters/{chapter_id}` | Update Chapter |
@@ -149,6 +152,10 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/glossary` | Create Term |
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/commit` | Import Commit |
 | admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/preview` | Import Preview |
+| admin | GET | `/api/v1/admin/learning/game/{locale}` | Get Game Settings |
+| admin | PUT | `/api/v1/admin/learning/game/{locale}` | Update Game Settings |
+| admin | GET | `/api/v1/admin/learning/game/{locale}/badges` | List Badges |
+| admin | POST | `/api/v1/admin/learning/game/{locale}/badges` | Create Badge |
 | admin | DELETE | `/api/v1/admin/learning/glossary/{term_id}` | Delete Term |
 | admin | PATCH | `/api/v1/admin/learning/glossary/{term_id}` | Update Term |
 | admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Get Lesson Learning |
