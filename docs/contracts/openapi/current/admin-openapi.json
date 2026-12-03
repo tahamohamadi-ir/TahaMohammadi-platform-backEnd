@@ -4267,6 +4267,19 @@
         "title": "LessonLearningOut",
         "type": "object"
       },
+      "LinkIn": {
+        "properties": {
+          "targetId": {
+            "title": "Targetid",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "targetId"
+        ],
+        "title": "LinkIn",
+        "type": "object"
+      },
       "LocaleTranslationOut": {
         "description": "Completeness of one locale row within a translation group.",
         "properties": {
@@ -5189,6 +5202,83 @@
           "reviewChecks"
         ],
         "title": "PairMemberOut",
+        "type": "object"
+      },
+      "ParityIn": {
+        "properties": {
+          "en": {
+            "default": "",
+            "title": "En",
+            "type": "string"
+          },
+          "fa": {
+            "default": "",
+            "title": "Fa",
+            "type": "string"
+          }
+        },
+        "title": "ParityIn",
+        "type": "object"
+      },
+      "ParityIssueOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ParityIssueOut",
+        "type": "object"
+      },
+      "ParityOut": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ParityIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "issues"
+        ],
+        "title": "ParityOut",
         "type": "object"
       },
       "PreviewLinkOut": {
@@ -6622,6 +6712,44 @@
         "title": "TimelineReorderIn",
         "type": "object"
       },
+      "TranslationOut": {
+        "description": "The other-language version of a course or lesson, and what it could link to.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/VersionOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "twin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "twin",
+          "candidates"
+        ],
+        "title": "TranslationOut",
+        "type": "object"
+      },
       "TranslationQueueItemOut": {
         "description": "One cross-locale (slug) group with per-locale completeness.",
         "properties": {
@@ -6694,6 +6822,39 @@
           "status"
         ],
         "title": "TwinOut",
+        "type": "object"
+      },
+      "VersionOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "status"
+        ],
+        "title": "VersionOut",
         "type": "object"
       }
     }
@@ -10044,6 +10205,114 @@
         ]
       }
     },
+    "/api/v1/admin/learning/courses/{course_id}/link-translation": {
+      "post": {
+        "description": "Mark an existing other-language course as this course's translation.",
+        "operationId": "apps_api_admin_learning_link_course_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Link Course Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/sibling": {
+      "post": {
+        "description": "Create the other-language course as an empty draft (same slug).",
+        "operationId": "apps_api_admin_learning_create_course_sibling",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Course Sibling",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/translation": {
+      "get": {
+        "operationId": "apps_api_admin_learning_course_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Course Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/admin/learning/game/{locale}": {
       "get": {
         "operationId": "apps_api_admin_learning_get_game_settings",
@@ -10330,6 +10599,49 @@
         ]
       }
     },
+    "/api/v1/admin/learning/lessons/{lesson_id}/link-translation": {
+      "post": {
+        "description": "Mark an existing lesson of the translated course as this lesson's translation.",
+        "operationId": "apps_api_admin_learning_link_lesson_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Link Lesson Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/admin/learning/lessons/{lesson_id}/publish-pair": {
       "post": {
         "description": "Publish a lesson and its other-language twin together (Learning v2 B1-05).",
@@ -10410,6 +10722,104 @@
           }
         },
         "summary": "Update Review Checks",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/sibling": {
+      "post": {
+        "description": "Create the other-language lesson as a draft that starts from this text.\n\nThe new lesson goes into the translated course (created as a draft when\nmissing) and the chapter with the same slug (created when missing), so\nthe author only has to translate the words.",
+        "operationId": "apps_api_admin_learning_create_lesson_sibling",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Lesson Sibling",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/translation": {
+      "get": {
+        "operationId": "apps_api_admin_learning_lesson_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Lesson Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/parity": {
+      "post": {
+        "description": "Compare the fa and en text of one lesson without saving anything.\n\nReports each side's LMD errors, then whether both sides have the same\nsteps, boxes and quizzes/widgets in the same order (the bundle rules).",
+        "operationId": "apps_api_admin_learning_check_lesson_parity",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParityOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Check Lesson Parity",
         "tags": [
           "learning"
         ]

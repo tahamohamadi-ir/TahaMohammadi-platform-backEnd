@@ -18,6 +18,13 @@ Endpoints (mounted at ``/api/v1/admin/learning``):
 - POST   /game/{locale}/badges                  -> create a badge
 - PATCH  /badges/{badge_id}                     -> edit a badge
 - DELETE /badges/{badge_id}                     -> delete a badge
+- POST   /parity                                -> compare fa and en lesson text (no writes)
+- GET    /courses/{course_id}/translation        -> the other-language course, or candidates
+- POST   /courses/{course_id}/link-translation   -> link an existing other-language course
+- POST   /courses/{course_id}/sibling            -> create the other-language course draft
+- GET    /lessons/{lesson_id}/translation        -> the other-language lesson, or candidates
+- POST   /lessons/{lesson_id}/link-translation   -> link an existing other-language lesson
+- POST   /lessons/{lesson_id}/sibling            -> create the other-language lesson draft
 
 Import contract: ``Docs/03-contracts/LMD-BUNDLE-V2.md``. Commit answers 422 with
 the check result when the bundle has errors or blocked (published) lessons, and
@@ -824,3 +831,270 @@ def delete_badge(request, badge_id: int):
     _check_csrf(request)
     _badge(badge_id).delete()
     return 204, None
+
+
+# --- Language versions and parity (Learning v2 phase 2, B2-02/B2-03) --------
+
+
+class ParityIn(Schema):
+    fa: str = ""
+    en: str = ""
+
+
+class ParityIssueOut(Schema):
+    code: str
+    message: str
+    locale: str | None = None
+    line: int | None = None
+
+
+class ParityOut(Schema):
+    ok: bool
+    issues: list[ParityIssueOut]
+
+
+@learning_router.post("/parity", response=ParityOut)
+def check_lesson_parity(request, body: ParityIn):
+    """Compare the fa and en text of one lesson without saving anything.
+
+    Reports each side's LMD errors, then whether both sides have the same
+    steps, boxes and quizzes/widgets in the same order (the bundle rules).
+    """
+    from apps.composition.lmd_bundle import check_parity
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    if len(body.fa) > 200_000 or len(body.en) > 200_000:
+        raise AdminError(400, "VALIDATION", "Text is too long.")
+    issues: list[ParityIssueOut] = []
+    for locale, text in (("fa", body.fa), ("en", body.en)):
+        for i in validate_lmd(text)[:20]:
+            issues.append(
+                ParityIssueOut(
+                    code=i.code, message=i.message, locale=locale, line=getattr(i, "line", None)
+                )
+            )
+    if body.fa.strip() and body.en.strip():
+        for i in check_parity(body.fa, body.en):
+            issues.append(
+                ParityIssueOut(code=i.code, message=i.message, locale=i.locale, line=i.line)
+            )
+    return ParityOut(ok=not issues, issues=issues)
+
+
+class VersionOut(Schema):
+    id: int
+    locale: str
+    slug: str
+    title: str
+    status: str
+
+
+class TranslationOut(Schema):
+    """The other-language version of a course or lesson, and what it could link to."""
+
+    id: int
+    locale: str
+    twin: VersionOut | None
+    candidates: list[VersionOut]
+
+
+class LinkIn(Schema):
+    targetId: int
+
+
+def _version(row) -> VersionOut:
+    return VersionOut(
+        id=row.pk, locale=row.locale, slug=row.slug, title=row.title, status=row.status
+    )
+
+
+def _other(locale: str) -> str:
+    return "en" if locale == "fa" else "fa"
+
+
+def _course_twin(course: Course) -> Course | None:
+    from apps.content.learning_import import course_pair
+
+    return course_pair(course).get(_other(course.locale))
+
+
+@learning_router.get("/courses/{course_id}/translation", response=TranslationOut)
+def course_translation(request, course_id: int):
+    _require_admin_otp(request)
+    course = _course(course_id)
+    twin = _course_twin(course)
+    candidates = []
+    if twin is None:
+        candidates = [
+            _version(c)
+            for c in Course.objects.filter(locale=_other(course.locale)).order_by("slug")[:200]
+            if _course_twin(c) is None
+        ]
+    return TranslationOut(
+        id=course.pk,
+        locale=course.locale,
+        twin=_version(twin) if twin else None,
+        candidates=candidates,
+    )
+
+
+@learning_router.post("/courses/{course_id}/link-translation", response=TranslationOut)
+def link_course_translation(request, course_id: int, body: LinkIn):
+    """Mark an existing other-language course as this course's translation."""
+    from uuid import uuid4
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    course = _course(course_id)
+    target = _course(body.targetId)
+    if target.locale != _other(course.locale):
+        raise AdminError(400, "VALIDATION", "Pick a course in the other language.")
+    if _course_twin(course) is not None or _course_twin(target) is not None:
+        raise AdminError(409, "DUPLICATE", "One of the courses already has a translation.")
+    key = course.translation_key or target.translation_key or uuid4()
+    for row in (course, target):
+        row.translation_key = key
+        row.save(update_fields=["translation_key"])
+    return course_translation(request, course_id)
+
+
+@learning_router.post("/courses/{course_id}/sibling", response={201: VersionOut})
+def create_course_sibling(request, course_id: int):
+    """Create the other-language course as an empty draft (same slug)."""
+    from apps.content.learning_import import _sibling
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    course = _course(course_id)
+    locale = _other(course.locale)
+    if _course_twin(course) is not None:
+        raise AdminError(409, "DUPLICATE", "This course already has a translation.")
+    if Course.objects.filter(locale=locale, slug=course.slug).exists():
+        raise AdminError(
+            409, "DUPLICATE", f"A {locale} course already uses the slug {course.slug}; link it."
+        )
+    with transaction.atomic():
+        created = _sibling(course, locale)
+    return 201, _version(created)
+
+
+@learning_router.get("/lessons/{lesson_id}/translation", response=TranslationOut)
+def lesson_translation(request, lesson_id: int):
+    _require_admin_otp(request)
+    row = _lesson_row(lesson_id)
+    twin = _twin(row)
+    candidates = []
+    other_course = _course_twin(row.course)
+    if twin is None and other_course is not None:
+        candidates = [
+            _version(c)
+            for c in other_course.lessons.filter(locale=other_course.locale).order_by(
+                "position", "slug"
+            )[:300]
+            if _twin(c) is None
+        ]
+    return TranslationOut(
+        id=row.pk,
+        locale=row.locale,
+        twin=_version(twin) if twin else None,
+        candidates=candidates,
+    )
+
+
+@learning_router.post("/lessons/{lesson_id}/link-translation", response=TranslationOut)
+def link_lesson_translation(request, lesson_id: int, body: LinkIn):
+    """Mark an existing lesson of the translated course as this lesson's translation."""
+    from uuid import uuid4
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    row = _lesson_row(lesson_id)
+    target = _lesson_row(body.targetId)
+    other_course = _course_twin(row.course)
+    if other_course is None or target.course_id != other_course.pk:
+        raise AdminError(
+            400, "VALIDATION", "Pick a lesson of this course's other-language version."
+        )
+    if target.locale == row.locale:
+        raise AdminError(400, "VALIDATION", "Pick a lesson in the other language.")
+    if _twin(row) is not None or _twin(target) is not None:
+        raise AdminError(409, "DUPLICATE", "One of the lessons already has a translation.")
+    key = row.translation_key or target.translation_key or uuid4()
+    for item in (row, target):
+        item.translation_key = key
+        item.save(update_fields=["translation_key", "updated_at"])
+    return lesson_translation(request, lesson_id)
+
+
+@learning_router.post("/lessons/{lesson_id}/sibling", response={201: VersionOut})
+def create_lesson_sibling(request, lesson_id: int):
+    """Create the other-language lesson as a draft that starts from this text.
+
+    The new lesson goes into the translated course (created as a draft when
+    missing) and the chapter with the same slug (created when missing), so
+    the author only has to translate the words.
+    """
+    from uuid import NAMESPACE_URL, uuid5
+
+    from apps.content.learning_import import _lesson_body, _sibling, _story, _write_story
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    row = _lesson_row(lesson_id)
+    if _twin(row) is not None:
+        raise AdminError(409, "DUPLICATE", "This lesson already has a translation.")
+    locale = _other(row.locale)
+    with transaction.atomic():
+        course = _course_twin(row.course)
+        if course is None:
+            if Course.objects.filter(locale=locale, slug=row.course.slug).exists():
+                raise AdminError(
+                    409,
+                    "DUPLICATE",
+                    f"A {locale} course with this slug exists; link the courses first.",
+                )
+            course = _sibling(row.course, locale)
+        if course.lessons.filter(locale=locale, slug=row.slug).exists():
+            raise AdminError(
+                409, "DUPLICATE", f"The {locale} course already has a lesson {row.slug}; link it."
+            )
+        chapter = None
+        if row.chapter_id is not None:
+            src = row.chapter
+            chapter, _ = Chapter.objects.get_or_create(
+                course=course,
+                slug=src.slug,
+                defaults={
+                    "title": src.title,
+                    "summary": src.summary,
+                    "position": src.position,
+                    "source_ref": src.source_ref,
+                },
+            )
+        if not row.translation_key:
+            row.translation_key = uuid5(
+                NAMESPACE_URL,
+                f"https://tahamohamadi.ir/education/{row.course.slug}/lessons/{row.slug}/",
+            )
+            row.save(update_fields=["translation_key", "updated_at"])
+        story = _story(course, row.slug, locale, row.title)
+        created = Lesson.objects.create(
+            course=course,
+            chapter=chapter,
+            locale=locale,
+            slug=row.slug,
+            title=row.title,
+            summary=row.summary,
+            objectives=row.objectives,
+            position=row.position,
+            lesson_kind=row.lesson_kind,
+            minutes=row.minutes,
+            source_ref=row.source_ref,
+            concepts=list(row.concepts or []),
+            story=story,
+            status="draft",
+            translation_key=row.translation_key,
+        )
+        _write_story(story, _lesson_body(row) or "")
+    return 201, _version(created)

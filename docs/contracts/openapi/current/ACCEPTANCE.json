@@ -1,5 +1,5 @@
 {
-  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair, lesson learning state and build-status (6 paths, 7 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2: admin import preview reports glossary slugs; public GET /api/learning/game/{locale} (XP rules, levels, celebrations, enabled badges); admin /learning/game/{locale}, /game/{locale}/badges and /badges/{id} (3 paths, 6 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 P6-06 (owner-approved): public /api/learning/sync and /api/learning/sync/{code} (anonymous progress sync: POST, GET, PUT, DELETE; 2 paths, 4 operations); additive only, zero removals",
+  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair, lesson learning state and build-status (6 paths, 7 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2: admin import preview reports glossary slugs; public GET /api/learning/game/{locale} (XP rules, levels, celebrations, enabled badges); admin /learning/game/{locale}, /game/{locale}/badges and /badges/{id} (3 paths, 6 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 P6-06 (owner-approved): public /api/learning/sync and /api/learning/sync/{code} (anonymous progress sync: POST, GET, PUT, DELETE; 2 paths, 4 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 phase 2 (owner-directed): admin /learning/parity, /courses/{id}/translation, /courses/{id}/link-translation, /courses/{id}/sibling, /lessons/{id}/translation, /lessons/{id}/link-translation and /lessons/{id}/sibling (7 paths, 7 operations); additive only, zero removals",
   "acceptanceRecord": "Docs/03-contracts/OPENAPI-ACCEPTANCE.md",
   "accessEvidence": {
     "admin": "Back-End/tests/test_admin_openapi.py",
@@ -8,13 +8,13 @@
   },
   "artifacts": {
     "admin-openapi.json": {
-      "paths": 93,
-      "sha256": "ee4c8e7b9117a51a35462da43123630da785ae152cc05b0d1f32d85e6df6e4be",
+      "paths": 100,
+      "sha256": "b14b75120a6ee86be782f731087c20d8082d7ae31797af0092885c167c6f6468",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
-      "operations": 190,
-      "sha256": "c3aaf91b4b8b83878f09b90a11630b315da59864a772ec2137c4012c2b809b70"
+      "operations": 197,
+      "sha256": "1be39e6ee4c9cab394b1689a0f52dd3973c2586c1fd88a35ba2f8c3a87974723"
     },
     "public-openapi.json": {
       "paths": 56,
