@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.composition",
     "apps.siteconfig",
     "apps.analytics",
+    "apps.membership",
     "django_otp",
     "django_otp.plugins.otp_totp",
 ]
@@ -103,6 +104,13 @@ FEATURE_ADMIN_BULK_ARCHIVE = False
 # Public preview share tokens (DEFER-0016). Falls back to SECRET_KEY when unset.
 PREVIEW_SHARE_SECRET = ""
 PREVIEW_SHARE_TTL_SECONDS = 900
+
+# ADR-0012 member accounts. The links mailed to members point at the public
+# site's account pages; an empty base makes them relative, which is wrong in a
+# mail, so production must set it.
+MEMBER_ACCOUNT_BASE_URL = os.environ.get("MEMBER_ACCOUNT_BASE_URL", "https://tahamohamadi.ir")
+# Close member self-registration without a deploy (staff invite only).
+MEMBER_REGISTRATION_OPEN = os.environ.get("MEMBER_REGISTRATION_OPEN", "true").lower() == "true"
 
 AUTH_PASSWORD_VALIDATORS = [
     {

@@ -3142,6 +3142,8 @@ from apps.analytics.api import (  # noqa: E402
     analytics_public_router,
     analytics_validation_envelope,
 )
+from apps.api.admin_common import AdminError, _api_error_handler  # noqa: E402
+from apps.api.public_account import account_router  # noqa: E402
 from apps.api.public_contact import contact_router  # noqa: E402
 from apps.api.public_learning_sync import sync_router  # noqa: E402
 from apps.api.record_resolver import record_resolver_router  # noqa: E402
@@ -3150,6 +3152,11 @@ api.add_router("", contact_router)
 api.add_router("", record_resolver_router)
 api.add_router("", analytics_public_router)
 api.add_router("", sync_router)
+# ADR-0012: the member account surface. Registering the shared envelope handler
+# here is what makes ``AdminError`` (auth, CSRF, oversized body) answer with
+# ``{"code", "message", "field_errors"}`` on the public API too.
+api.add_router("", account_router)
+api.exception_handler(AdminError)(_api_error_handler)
 
 
 @api.exception_handler(NinjaValidationError)
