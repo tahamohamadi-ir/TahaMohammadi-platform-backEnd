@@ -1543,6 +1543,193 @@
         "title": "AtlasVersionRowOut",
         "type": "object"
       },
+      "BadgeIn": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "icon": {
+            "default": "star",
+            "title": "Icon",
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "rule": {
+            "additionalProperties": true,
+            "title": "Rule",
+            "type": "object"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "BadgeIn",
+        "type": "object"
+      },
+      "BadgeOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "rule": {
+            "additionalProperties": true,
+            "title": "Rule",
+            "type": "object"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "description",
+          "icon",
+          "rule",
+          "position",
+          "enabled"
+        ],
+        "title": "BadgeOut",
+        "type": "object"
+      },
+      "BadgePatchIn": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "BadgePatchIn",
+        "type": "object"
+      },
       "BlockFieldSpecOut": {
         "properties": {
           "itemFields": {
@@ -3477,6 +3664,107 @@
           }
         },
         "title": "FeaturedItemUpdateIn",
+        "type": "object"
+      },
+      "GameSettingsIn": {
+        "properties": {
+          "celebrations": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Celebrations"
+          },
+          "levelNames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Levelnames"
+          },
+          "levelStep": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Levelstep"
+          },
+          "xpRules": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xprules"
+          }
+        },
+        "title": "GameSettingsIn",
+        "type": "object"
+      },
+      "GameSettingsOut": {
+        "properties": {
+          "celebrations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Celebrations",
+            "type": "object"
+          },
+          "levelNames": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levelnames",
+            "type": "array"
+          },
+          "levelStep": {
+            "title": "Levelstep",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "xpRules": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Xprules",
+            "type": "object"
+          }
+        },
+        "required": [
+          "locale",
+          "xpRules",
+          "levelNames",
+          "levelStep",
+          "celebrations"
+        ],
+        "title": "GameSettingsOut",
         "type": "object"
       },
       "GraphActivateOut": {
@@ -9301,6 +9589,71 @@
         "summary": "Dry-run validation of a home composition payload (no writes)."
       }
     },
+    "/api/v1/admin/learning/badges/{badge_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_learning_delete_badge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "badge_id",
+            "required": true,
+            "schema": {
+              "title": "Badge Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Badge",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_badge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "badge_id",
+            "required": true,
+            "schema": {
+              "title": "Badge Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgePatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Badge",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/admin/learning/build-status": {
       "get": {
         "description": "Latest public-site production builds (Learning v2 B1-07).",
@@ -9686,6 +10039,154 @@
           }
         },
         "summary": "Import Preview",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/game/{locale}": {
+      "get": {
+        "operationId": "apps_api_admin_learning_get_game_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSettingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Game Settings",
+        "tags": [
+          "learning"
+        ]
+      },
+      "put": {
+        "operationId": "apps_api_admin_learning_update_game_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSettingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Game Settings",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/game/{locale}/badges": {
+      "get": {
+        "operationId": "apps_api_admin_learning_list_badges",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BadgeOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Badges",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_learning_create_badge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Badge",
         "tags": [
           "learning"
         ]

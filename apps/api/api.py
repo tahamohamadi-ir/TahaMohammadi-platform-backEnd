@@ -2124,6 +2124,58 @@ def get_teaching_course(request, locale: str, slug: str) -> Course:
     return get_course(request, locale, slug)
 
 
+class GameBadgeOut(Schema):
+    slug: str
+    title: str
+    description: str = ""
+    icon: str = "star"
+    rule: dict = Field(default_factory=dict)
+
+
+class LearningGameOut(Schema):
+    locale: str
+    rules: dict[str, int] = Field(default_factory=dict)
+    level_step: int = 100
+    levels: list[str] = Field(default_factory=list)
+    celebrations: dict[str, str] = Field(default_factory=dict)
+    badges: list[GameBadgeOut] = Field(default_factory=list)
+
+
+@api.get(
+    "/learning/game/{locale}",
+    response=LearningGameOut,
+    summary="Learning game rules, levels and enabled badges for a locale (Learning v2 B4-01)",
+)
+def get_learning_game(request, locale: str) -> dict:
+    from apps.content import game_defaults as d
+    from apps.content.models import LearningBadge, LearningGameSettings
+
+    if locale not in ("fa", "en"):
+        raise HttpError(404, "unknown locale")
+    row = LearningGameSettings.objects.filter(locale=locale).first()
+    rules = {**d.XP_RULES, **((row.xp_rules if row else None) or {})}
+    return {
+        "locale": locale,
+        "rules": {k: int(rules.get(k, 0)) for k in d.XP_KEYS},
+        "level_step": (row.level_step if row else 0) or d.LEVEL_STEP,
+        "levels": (row.level_names if row else None) or d.LEVEL_NAMES[locale],
+        "celebrations": {
+            **d.CELEBRATIONS[locale],
+            **((row.celebrations if row else None) or {}),
+        },
+        "badges": [
+            {
+                "slug": b.slug,
+                "title": b.title,
+                "description": b.description,
+                "icon": b.icon,
+                "rule": b.rule,
+            }
+            for b in LearningBadge.objects.filter(locale=locale, enabled=True)
+        ],
+    }
+
+
 @api.get(
     "/v1/lessons/{locale}",
     response=LessonListOut,

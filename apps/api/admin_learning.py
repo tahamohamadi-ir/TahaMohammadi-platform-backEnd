@@ -12,6 +12,12 @@ Endpoints (mounted at ``/api/v1/admin/learning``):
 - DELETE /glossary/{term_id}                      -> delete a term
 - POST   /courses/{course_id}/import/preview     -> check an LMD bundle v2 (no writes)
 - POST   /courses/{course_id}/import/commit      -> write a clean bundle as drafts
+- GET    /game/{locale}                         -> XP rules, level names, celebrations
+- PUT    /game/{locale}                         -> edit them
+- GET    /game/{locale}/badges                  -> badges of a locale
+- POST   /game/{locale}/badges                  -> create a badge
+- PATCH  /badges/{badge_id}                     -> edit a badge
+- DELETE /badges/{badge_id}                     -> delete a badge
 
 Import contract: ``Docs/03-contracts/LMD-BUNDLE-V2.md``. Commit answers 422 with
 the check result when the bundle has errors or blocked (published) lessons, and
@@ -581,3 +587,240 @@ def put_lesson_learning(request, lesson_id: int, body: LessonLearningIn):
             )
         row.requires.set(found)
     return _learning_out(row)
+
+
+# --- Learning game (Learning v2 B4-01 / A4-01) ------------------------------
+
+
+class GameSettingsOut(Schema):
+    locale: str
+    xpRules: dict[str, int]
+    levelNames: list[str]
+    levelStep: int
+    celebrations: dict[str, str]
+
+
+class GameSettingsIn(Schema):
+    xpRules: dict[str, int] | None = None
+    levelNames: list[str] | None = None
+    levelStep: int | None = None
+    celebrations: dict[str, str] | None = None
+
+
+class BadgeOut(Schema):
+    id: int
+    locale: str
+    slug: str
+    title: str
+    description: str
+    icon: str
+    rule: dict
+    position: int
+    enabled: bool
+
+
+class BadgeIn(Schema):
+    slug: str
+    title: str
+    description: str = ""
+    icon: str = "star"
+    rule: dict = Field(default_factory=dict)
+    position: int | None = None
+    enabled: bool = True
+
+
+class BadgePatchIn(Schema):
+    slug: str | None = None
+    title: str | None = None
+    description: str | None = None
+    icon: str | None = None
+    rule: dict | None = None
+    position: int | None = None
+    enabled: bool | None = None
+
+
+def _game_locale(locale: str) -> str:
+    if locale not in ("fa", "en"):
+        raise AdminError(404, NOT_FOUND, f"Unknown locale '{locale}'")
+    return locale
+
+
+def _game_settings(locale: str):
+    from apps.content import game_defaults as d
+    from apps.content.models import LearningGameSettings
+
+    row, _ = LearningGameSettings.objects.get_or_create(
+        locale=locale,
+        defaults={
+            "xp_rules": dict(d.XP_RULES),
+            "level_names": list(d.LEVEL_NAMES[locale]),
+            "level_step": d.LEVEL_STEP,
+            "celebrations": dict(d.CELEBRATIONS[locale]),
+        },
+    )
+    return row
+
+
+def _settings_out(row) -> dict:
+    from apps.content import game_defaults as d
+
+    rules = {**d.XP_RULES, **(row.xp_rules or {})}
+    return {
+        "locale": row.locale,
+        "xpRules": {k: int(rules.get(k, 0)) for k in d.XP_KEYS},
+        "levelNames": list(row.level_names or []),
+        "levelStep": row.level_step,
+        "celebrations": {**d.CELEBRATIONS[row.locale], **(row.celebrations or {})},
+    }
+
+
+def _badge_out(b) -> dict:
+    return {
+        "id": b.pk,
+        "locale": b.locale,
+        "slug": b.slug,
+        "title": b.title,
+        "description": b.description,
+        "icon": b.icon,
+        "rule": b.rule,
+        "position": b.position,
+        "enabled": b.enabled,
+    }
+
+
+def _check_icon(icon: str) -> str:
+    from apps.content.game_defaults import BADGE_ICONS
+
+    if icon not in BADGE_ICONS:
+        raise AdminError(400, "VALIDATION", f"icon must be one of {list(BADGE_ICONS)}")
+    return icon
+
+
+def _check_badge_rule(rule) -> dict:
+    from apps.content.game_defaults import check_rule
+
+    error = check_rule(rule)
+    if error:
+        raise AdminError(400, "VALIDATION", error)
+    return dict(rule)
+
+
+@learning_router.get("/game/{locale}", response=GameSettingsOut)
+def get_game_settings(request, locale: str):
+    _require_admin_otp(request)
+    return _settings_out(_game_settings(_game_locale(locale)))
+
+
+@learning_router.put("/game/{locale}", response=GameSettingsOut)
+def update_game_settings(request, locale: str, body: GameSettingsIn):
+    from apps.content import game_defaults as d
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    row = _game_settings(_game_locale(locale))
+    if body.xpRules is not None:
+        unknown = sorted(set(body.xpRules) - set(d.XP_KEYS))
+        if unknown:
+            raise AdminError(400, "VALIDATION", f"unknown XP rules: {unknown}")
+        if any(v < 0 or v > 1000 for v in body.xpRules.values()):
+            raise AdminError(400, "VALIDATION", "XP values must be between 0 and 1000")
+        row.xp_rules = {**d.XP_RULES, **(row.xp_rules or {}), **body.xpRules}
+    if body.levelNames is not None:
+        names = [n.strip()[:60] for n in body.levelNames if n and n.strip()]
+        if not names or len(names) > 50:
+            raise AdminError(400, "VALIDATION", "give 1-50 level names")
+        row.level_names = names
+    if body.levelStep is not None:
+        if not 10 <= body.levelStep <= 100000:
+            raise AdminError(400, "VALIDATION", "levelStep must be between 10 and 100000")
+        row.level_step = body.levelStep
+    if body.celebrations is not None:
+        unknown = sorted(set(body.celebrations) - set(d.CELEBRATION_KEYS))
+        if unknown:
+            raise AdminError(400, "VALIDATION", f"unknown celebration keys: {unknown}")
+        row.celebrations = {
+            **(row.celebrations or {}),
+            **{k: v.strip()[:200] for k, v in body.celebrations.items()},
+        }
+    row.save()
+    return _settings_out(row)
+
+
+@learning_router.get("/game/{locale}/badges", response=list[BadgeOut])
+def list_badges(request, locale: str):
+    from apps.content.models import LearningBadge
+
+    _require_admin_otp(request)
+    return [_badge_out(b) for b in LearningBadge.objects.filter(locale=_game_locale(locale))]
+
+
+@learning_router.post("/game/{locale}/badges", response={201: BadgeOut})
+def create_badge(request, locale: str, body: BadgeIn):
+    from apps.content.models import LearningBadge
+
+    _require_admin_otp(request)
+    _check_csrf(request)
+    locale = _game_locale(locale)
+    position = body.position
+    if position is None:
+        last = LearningBadge.objects.filter(locale=locale).order_by("-position").first()
+        position = (last.position + 1) if last else 0
+    try:
+        with transaction.atomic():
+            b = LearningBadge.objects.create(
+                locale=locale,
+                slug=_check_slug(body.slug),
+                title=_check_title(body.title, "title", 120),
+                description=(body.description or "").strip()[:300],
+                icon=_check_icon(body.icon),
+                rule=_check_badge_rule(body.rule),
+                position=max(0, position),
+                enabled=body.enabled,
+            )
+    except IntegrityError:
+        raise AdminError(409, "DUPLICATE", "A badge with this slug exists.") from None
+    return 201, _badge_out(b)
+
+
+def _badge(badge_id: int):
+    from apps.content.models import LearningBadge
+
+    b = LearningBadge.objects.filter(pk=badge_id).first()
+    if b is None:
+        raise AdminError(404, NOT_FOUND, f"Badge {badge_id} not found")
+    return b
+
+
+@learning_router.patch("/badges/{badge_id}", response=BadgeOut)
+def update_badge(request, badge_id: int, body: BadgePatchIn):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    b = _badge(badge_id)
+    if body.slug is not None:
+        b.slug = _check_slug(body.slug)
+    if body.title is not None:
+        b.title = _check_title(body.title, "title", 120)
+    if body.description is not None:
+        b.description = body.description.strip()[:300]
+    if body.icon is not None:
+        b.icon = _check_icon(body.icon)
+    if body.rule is not None:
+        b.rule = _check_badge_rule(body.rule)
+    if body.position is not None:
+        b.position = max(0, body.position)
+    if body.enabled is not None:
+        b.enabled = body.enabled
+    try:
+        with transaction.atomic():
+            b.save()
+    except IntegrityError:
+        raise AdminError(409, "DUPLICATE", "A badge with this slug exists.") from None
+    return _badge_out(b)
+
+
+@learning_router.delete("/badges/{badge_id}", response={204: None})
+def delete_badge(request, badge_id: int):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    _badge(badge_id).delete()
+    return 204, None

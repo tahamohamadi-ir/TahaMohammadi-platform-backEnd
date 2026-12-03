@@ -1898,6 +1898,39 @@
         "title": "GalleryImageOut",
         "type": "object"
       },
+      "GameBadgeOut": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "icon": {
+            "default": "star",
+            "title": "Icon",
+            "type": "string"
+          },
+          "rule": {
+            "additionalProperties": true,
+            "title": "Rule",
+            "type": "object"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "GameBadgeOut",
+        "type": "object"
+      },
       "GlossaryTermOut": {
         "properties": {
           "definition": {
@@ -2273,6 +2306,52 @@
           "published_at"
         ],
         "title": "LandingOut",
+        "type": "object"
+      },
+      "LearningGameOut": {
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/GameBadgeOut"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "celebrations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Celebrations",
+            "type": "object"
+          },
+          "level_step": {
+            "default": 100,
+            "title": "Level Step",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "rules": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rules",
+            "type": "object"
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "title": "LearningGameOut",
         "type": "object"
       },
       "LessonCardOut": {
@@ -5745,6 +5824,35 @@
           }
         },
         "summary": "Get one published landing page by slug"
+      }
+    },
+    "/api/learning/game/{locale}": {
+      "get": {
+        "operationId": "apps_api_api_get_learning_game",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningGameOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Learning game rules, levels and enabled badges for a locale (Learning v2 B4-01)"
       }
     },
     "/api/profiles/{locale}": {
