@@ -5,6 +5,7 @@ from django.urls import include, path
 from apps.api.admin_api import admin_api
 from apps.api.admin_spa import serve_admin_ui
 from apps.api.api import api
+from apps.api.learning_repo_sync import learning_bundle_sync
 from apps.content.admin_api import admin_profile_create_sibling, admin_profile_detail
 from apps.content.public_api import public_profile_detail, public_profile_list
 from apps.health.views import health
@@ -53,6 +54,7 @@ urlpatterns = [
         admin_profile_create_sibling,
         name="admin_profile_create_sibling",
     ),
+    path("api/learning/bundle-sync", learning_bundle_sync, name="learning_bundle_sync"),
     path("api/", api.urls),
     path("rebuild-trigger/", rebuild_trigger, name="rebuild_trigger"),
 ]

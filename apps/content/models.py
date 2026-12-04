@@ -1539,6 +1539,12 @@ class Course(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMi
     )
     source_authors = models.CharField(max_length=300, blank=True)
     source_edition = models.CharField(max_length=60, blank=True)
+    content_repo = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        help_text="Where the lesson text is maintained (repo/path); set by the repo sync.",
+    )
     institution = models.CharField(max_length=200, blank=True)
     term = models.CharField(max_length=60, blank=True)
     description = models.TextField(blank=True, help_text="Short summary for list cards.")

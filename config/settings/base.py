@@ -91,6 +91,9 @@ SITE_BUILD_DISPATCH = {
     "workflow": "deploy-production.yml",
     "token": os.environ.get("SITE_BUILD_DISPATCH_TOKEN", ""),
 }
+# Courses repo sync: the courses repo's workflow sends each course bundle to
+# POST /api/learning/bundle-sync with this bearer token. Empty -> endpoint off.
+LEARNING_SYNC_TOKEN = os.environ.get("LEARNING_SYNC_TOKEN", "")
 REBUILD_TRIGGER_SECRET = ""
 REBUILD_SCRIPT_PATH = ""
 # A03: standalone product-runner dispatch (Infra/staging/rebuild-product.py).
