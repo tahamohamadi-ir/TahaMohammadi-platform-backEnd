@@ -1,5 +1,5 @@
 {
-  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair, lesson learning state and build-status (6 paths, 7 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2: admin import preview reports glossary slugs; public GET /api/learning/game/{locale} (XP rules, levels, celebrations, enabled badges); admin /learning/game/{locale}, /game/{locale}/badges and /badges/{id} (3 paths, 6 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 P6-06 (owner-approved): public /api/learning/sync and /api/learning/sync/{code} (anonymous progress sync: POST, GET, PUT, DELETE; 2 paths, 4 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 phase 2 (owner-directed): admin /learning/parity, /courses/{id}/translation, /courses/{id}/link-translation, /courses/{id}/sibling, /lessons/{id}/translation, /lessons/{id}/link-translation and /lessons/{id}/sibling (7 paths, 7 operations); additive only, zero removals. Addendum 2026-12-04 — ADR-0012 member accounts (owner-directed): public /api/account/* (csrf, register, verify-email, verification/resend, login, logout, me, password, password/reset, password/reset/confirm, email, email/confirm, export, close, progress, learning/enrollments, learning/enroll, learning/unenroll, learning/claim-sync; 19 paths) and admin /api/v1/admin/members/* plus /courses/{id}/enrollments (10 paths); additive only, zero removals",
+  "acceptanceAddendum": "Addendum 2026-09-19 — Atlas admin authoring additive schema (Plan B, Tasks 1-6). Addendum 2026-09-21 — AtlasRelationTypeRowOut gains hierarchyRole + allowedSourceTypes + allowedTargetTypes (Plan B Task-12 prerequisite, owner-directed; additive only, zero removals). Addendum 2026-11-13 — page sections (owner-directed UI/UX v4): public GET /api/v1/pages/{locale} and /api/v1/pages/{locale}/{slug}; admin composition list gains the optional kind filter and the page kind; additive only, zero removals. Addendum 2026-11-28 — Learning (owner-directed): CourseListOut/CourseDetailOut gain course_kind, source fields, lesson/chapter counts, chapters and glossary; LessonCardOut/LessonDetailOut gain lessonKind, minutes, chapter fields, sourceRef and objectives; admin /learning chapters and glossary routes (5 paths, 9 operations); additive only, zero removals. Addendum 2026-11-29 — ChapterRefOut gains position (lessons ordered by chapter, then lesson); additive only. Addendum 2026-11-29 — Learning v2 phase 1: LessonDetailOut gains concepts and requires; admin /learning gains bundle import preview/commit, lesson review-checks, publish-pair, lesson learning state and build-status (6 paths, 7 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2: admin import preview reports glossary slugs; public GET /api/learning/game/{locale} (XP rules, levels, celebrations, enabled badges); admin /learning/game/{locale}, /game/{locale}/badges and /badges/{id} (3 paths, 6 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 P6-06 (owner-approved): public /api/learning/sync and /api/learning/sync/{code} (anonymous progress sync: POST, GET, PUT, DELETE; 2 paths, 4 operations); additive only, zero removals. Addendum 2026-12-03 — Learning v2 phase 2 (owner-directed): admin /learning/parity, /courses/{id}/translation, /courses/{id}/link-translation, /courses/{id}/sibling, /lessons/{id}/translation, /lessons/{id}/link-translation and /lessons/{id}/sibling (7 paths, 7 operations); additive only, zero removals",
   "acceptanceRecord": "Docs/03-contracts/OPENAPI-ACCEPTANCE.md",
   "accessEvidence": {
     "admin": "Back-End/tests/test_admin_openapi.py",
@@ -8,23 +8,23 @@
   },
   "artifacts": {
     "admin-openapi.json": {
-      "paths": 110,
-      "sha256": "225ea270001704766480606f085ed81a25793e851e40d35a5054c85f065a0f79",
+      "paths": 100,
+      "sha256": "b14b75120a6ee86be782f731087c20d8082d7ae31797af0092885c167c6f6468",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
-      "operations": 229,
-      "sha256": "fb84a243e55f832242df56ebd4cc6fae8ff8802c903d0ed4527fd8cffb08f825"
+      "operations": 197,
+      "sha256": "1be39e6ee4c9cab394b1689a0f52dd3973c2586c1fd88a35ba2f8c3a87974723"
     },
     "public-openapi.json": {
-      "paths": 75,
-      "sha256": "5fca98bf684bf35285462e9286bfd75b5f13a744f8b3048551620611e024f9ee",
+      "paths": 56,
+      "sha256": "a7bcb735d9f49db3c2d4bdb4c88a7c12f2b201a0e509f6df81813c56503b7dd1",
       "version": "0.4.0"
     }
   },
   "djangoSettingsModule": "config.settings.development",
   "note": "Stable hash-based acceptance record. Never rewritten by scripts/export_openapi.py; generation evidence lives in PROVENANCE.json, which always states source-generated-unaccepted. Recorded and verified in Docs/05-delivery/concept-alignment-v2/reviews/ACCEPTANCE-VERIFICATION-2026-09-06.md. 2026-09-08 re-pin (additive localized-settings featured/brand delta only, zero removed schema lines) verified by Backend CI provenance gate plus drift/access tests; evidence recorded in Back-End/docs/quality/product-v2/PU-03-settings-HANDOFF.md.",
-  "sourceCommit": "f0c0e5c03b2e65dfa53b607a95898887f8778d11",
+  "sourceCommit": "9d582d1c88330c5944de6b0431ce29aa7fe4daaf",
   "status": "scaffold-accepted",
   "supersedes": "The former PROVENANCE.json-embedded acceptance pointer (status scaffold-accepted plus acceptanceRecord), retired because every export regenerates PROVENANCE.json with a fresh timestamp, which made identical-snapshot acceptance ambiguous and broke the drift gate."
 }

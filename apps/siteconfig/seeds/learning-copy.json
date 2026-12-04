@@ -71,9 +71,12 @@
     "learning.learningLead": "Interactive course notes, chapter by chapter and in order: intuition, definition, worked example, exercise and review.",
     "learning.continue": "Continue where you left off",
     "learning.source": "Source",
+<<<<<<< HEAD
     "learning.citeLesson": "Cite this lesson",
     "learning.prerequisites": "Prerequisite lessons",
     "learning.edition": "Edition {edition}",
+=======
+>>>>>>> origin/main
     "learning.studyCourses": "Courses I study",
     "learning.teachingCourses": "Teaching",
     "learning.otherLessons": "Other lessons",
@@ -305,9 +308,12 @@
     "learning.learningLead": "یادداشت‌های درسی تعاملی، فصل به فصل و به ترتیب: شهود، تعریف، مثال حل‌شده، تمرین و مرور.",
     "learning.continue": "ادامه از جایی که ماندی",
     "learning.source": "منبع",
+<<<<<<< HEAD
     "learning.citeLesson": "ارجاع به این درس",
     "learning.prerequisites": "درس‌های پیش‌نیاز",
     "learning.edition": "ویرایش {edition}",
+=======
+>>>>>>> origin/main
     "learning.studyCourses": "درس‌هایی که می‌خوانم",
     "learning.teachingCourses": "تدریس",
     "learning.otherLessons": "درس‌های دیگر",
