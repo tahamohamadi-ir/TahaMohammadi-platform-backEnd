@@ -443,6 +443,188 @@
       "snippet": ":::stage\n```widget hotspot\nid: hs-new\nprompt: \"Tap the tip of u\"\ndiagram: { view: [0, 4, 0, 4], items: [{ vector: [3, 1], label: u }] }\nregions: [{ id: tip, rect: [65, 55, 20, 20], label: \"tip\" }]\nanswer: tip\n```\n:::\n"
     },
     {
+      "name": "brainmap",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "نقشهٔ مغز", "en": "Brain map" },
+      "element": "lx-brainmap",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "view": {
+            "enum": ["lateral", "medial", "eeg1020"],
+            "description": "side view, midline cut, or 10–20 electrode sites"
+          },
+          "mode": { "enum": ["explore", "quiz"] },
+          "prompt": {
+            "type": "string",
+            "x-label": { "fa": "پرسش", "en": "Prompt" }
+          },
+          "regions": {
+            "description": "list of atlas ids or { id, label, note }; label needed except for eeg1020",
+            "x-ui": "yaml"
+          },
+          "arrows": {
+            "description": "list of { from, to, label } between region ids",
+            "x-ui": "yaml"
+          },
+          "questions": {
+            "description": "quiz mode: list of { prompt, answer: region id(s) }",
+            "x-ui": "yaml"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": [
+        "caption",
+        "alt",
+        "prompt",
+        "regions",
+        "arrows",
+        "questions"
+      ],
+      "snippet": ":::stage\n```widget brainmap\nid: bm-new\nview: lateral\nmode: quiz\nregions:\n  - { id: frontal, label: \"Frontal lobe\" }\n  - { id: occipital, label: \"Occipital lobe\" }\nquestions:\n  - { prompt: \"Where is vision processed first?\", answer: occipital }\n```\n:::\n"
+    },
+    {
+      "name": "signal",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "سیگنال", "en": "Signal" },
+      "element": "lx-signal",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "components": {
+            "description": "1–6 sines: { f (Hz), a, phase, label }",
+            "x-ui": "yaml"
+          },
+          "noise": { "type": "number" },
+          "duration": { "type": "number", "description": "seconds, 0.5–4" },
+          "view": { "enum": ["time", "spectrum", "both"] },
+          "bands": { "type": "boolean" },
+          "filter": {
+            "enum": [
+              "none",
+              "delta",
+              "theta",
+              "alpha",
+              "beta",
+              "gamma",
+              "notch",
+              "lowpass",
+              "highpass"
+            ]
+          },
+          "cutoff": {
+            "type": "number",
+            "description": "Hz, for lowpass and highpass"
+          },
+          "line": {
+            "type": "number",
+            "description": "mains frequency, 50 or 60 Hz"
+          },
+          "artifacts": {
+            "type": "array",
+            "items": { "enum": ["blink", "line", "muscle"] },
+            "x-ui": "list"
+          },
+          "sampling": {
+            "type": "number",
+            "description": "sampling rate in Hz"
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "amps",
+                "freqs",
+                "noise",
+                "filter",
+                "artifacts",
+                "sampling"
+              ]
+            },
+            "x-ui": "list"
+          },
+          "fmax": { "type": "number" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id", "components"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "components"],
+      "snippet": ":::stage\n```widget signal\nid: sig-new\ncomponents:\n  - { f: 10, a: 2, label: \"alpha\" }\n  - { f: 20, a: 1 }\nnoise: 0.3\nbands: true\n```\n:::\n"
+    },
+    {
+      "name": "lif",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "نورون LIF", "en": "LIF neuron" },
+      "element": "lx-lif",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "current": { "type": "number", "description": "input current (nA)" },
+          "range": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "tau": {
+            "type": "number",
+            "description": "membrane time constant (ms)"
+          },
+          "r": { "type": "number", "description": "resistance (MΩ)" },
+          "vrest": { "type": "number" },
+          "vth": { "type": "number" },
+          "vreset": { "type": "number" },
+          "refractory": { "type": "number", "description": "ms" },
+          "duration": { "type": "number", "description": "ms" },
+          "input": { "enum": ["constant", "step"] },
+          "noise": { "type": "number" },
+          "fi": { "type": "boolean" },
+          "controls": {
+            "type": "array",
+            "items": { "enum": ["current", "tau", "threshold", "noise"] },
+            "x-ui": "list"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget lif\nid: lif-new\ncurrent: 2\nrange: [0, 4]\nfi: true\n```\n:::\n"
+    },
+    {
       "name": "gridworld",
       "status": "planned",
       "phase": 7,
@@ -477,51 +659,6 @@
       "status": "planned",
       "phase": 7,
       "label": { "fa": "اجماع", "en": "Consensus" },
-      "element": null,
-      "schema": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "description": "unique in the lesson" }
-        }
-      },
-      "translatable": ["caption", "alt"],
-      "snippet": ""
-    },
-    {
-      "name": "lif",
-      "status": "planned",
-      "phase": 7,
-      "label": { "fa": "نورون LIF", "en": "LIF neuron" },
-      "element": null,
-      "schema": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "description": "unique in the lesson" }
-        }
-      },
-      "translatable": ["caption", "alt"],
-      "snippet": ""
-    },
-    {
-      "name": "brainmap",
-      "status": "planned",
-      "phase": 7,
-      "label": { "fa": "نقشهٔ مغز", "en": "Brain map" },
-      "element": null,
-      "schema": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string", "description": "unique in the lesson" }
-        }
-      },
-      "translatable": ["caption", "alt"],
-      "snippet": ""
-    },
-    {
-      "name": "signal",
-      "status": "planned",
-      "phase": 7,
-      "label": { "fa": "سیگنال", "en": "Signal" },
       "element": null,
       "schema": {
         "type": "object",

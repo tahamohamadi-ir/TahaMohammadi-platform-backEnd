@@ -47,7 +47,15 @@ QUIZ_TRANSLATABLE = frozenset(
 )
 WIDGET_TRANSLATABLE = frozenset({"caption", "alt", "labels", "presets", "prompt", "explain"})
 # Widget lists where only some keys of each item translate (phase 6).
-WIDGET_ITEM_TEXT = {"fns": ("label",), "regions": ("label",), "symbols": ("text",)}
+WIDGET_ITEM_TEXT = {
+    "fns": ("label",),
+    "regions": ("label", "note"),
+    "symbols": ("text",),
+    # phase 7: brainmap arrows and questions, signal components
+    "arrows": ("label",),
+    "questions": ("prompt",),
+    "components": ("label",),
+}
 DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
 # Chart labels translate; numbers come from the Persian half.
 CHART_TRANSLATABLE = frozenset({"caption", "alt", "x"})
@@ -468,14 +476,15 @@ def _merge_mapping(fa: dict, en: dict, translatable: frozenset, what: str, issue
     return merged
 
 
-def _merge_items(fa_items: list, en_items, subkeys: tuple[str, ...]) -> list:
+def _merge_items(fa_items: list, en_items, subkeys: tuple[str, ...], key: str = "f") -> list:
     """Persian list items with only ``subkeys`` taken from the English twin."""
     en_items = en_items if isinstance(en_items, list) else []
     out = []
     for idx, item in enumerate(fa_items):
         en_item = en_items[idx] if idx < len(en_items) else None
         if isinstance(en_item, dict) and any(k in en_item for k in subkeys):
-            item = dict(item) if isinstance(item, dict) else {"f": item}
+            # A bare list item is a plot function or a brainmap region id.
+            item = dict(item) if isinstance(item, dict) else {key: item}
             for k in subkeys:
                 if k in en_item:
                     item[k] = en_item[k]
@@ -562,7 +571,9 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                 if fence.lang == "widget":
                     for key, subkeys in WIDGET_ITEM_TEXT.items():
                         if isinstance(twin.get(key), list):
-                            merged[key] = _merge_items(twin[key], data.get(key), subkeys)
+                            merged[key] = _merge_items(
+                                twin[key], data.get(key), subkeys, "id" if key == "regions" else "f"
+                            )
                 if fence.lang == "diagram" and isinstance(twin.get("items"), list):
                     # Only item labels are translatable; geometry comes from Persian.
                     en_items = data.get("items") if isinstance(data.get("items"), list) else []
