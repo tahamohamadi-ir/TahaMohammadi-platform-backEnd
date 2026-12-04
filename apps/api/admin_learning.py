@@ -536,6 +536,8 @@ class LessonLearningOut(Schema):
     requires: list[str]
     twin: TwinOut | None = None
     courseLessons: list[CourseLessonOut]
+    # Where the lesson text is maintained (courses repo sync); empty = here.
+    contentRepo: str = ""
 
 
 class LessonLearningIn(Schema):
@@ -553,6 +555,7 @@ def _learning_out(row: Lesson) -> LessonLearningOut:
         concepts=[str(c) for c in (row.concepts or [])],
         requires=sorted(row.requires.values_list("slug", flat=True)),
         twin=TwinOut(id=twin.pk, locale=twin.locale, status=twin.status) if twin else None,
+        contentRepo=row.course.content_repo if row.course_id else "",
         courseLessons=[
             CourseLessonOut(slug=r.slug, title=r.title)
             for r in Lesson.objects.filter(course_id=row.course_id, locale=row.locale)

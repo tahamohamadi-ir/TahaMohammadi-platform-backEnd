@@ -4213,6 +4213,11 @@
             "title": "Concepts",
             "type": "array"
           },
+          "contentRepo": {
+            "default": "",
+            "title": "Contentrepo",
+            "type": "string"
+          },
           "courseLessons": {
             "items": {
               "$ref": "#/components/schemas/CourseLessonOut"
