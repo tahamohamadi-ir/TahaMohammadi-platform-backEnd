@@ -42,6 +42,11 @@ class MFAEnforcementMiddleware:
             return self.get_response(request)
 
         path = request.path
+        # ADR-0012: a member session never reaches staff HTML, even for a staff
+        # user, because the member login does no OTP. Send it to the staff
+        # login so the privilege is re-established deliberately.
+        if request.session.get("member_session") and path not in (LOGIN_PATH, LOGOUT_PATH):
+            return HttpResponseRedirect(LOGIN_PATH + "?next=" + path)
         if path in (LOGIN_PATH, LOGOUT_PATH):
             return self.get_response(request)
 

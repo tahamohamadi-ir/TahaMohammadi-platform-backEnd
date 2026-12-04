@@ -4,6 +4,27 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 
 | Surface | Method | Path | Summary |
 |---|---|---|---|
+| public | POST | `/api/account/close` | Close and anonymize the member's own account |
+| public | GET | `/api/account/csrf` | Set the CSRF cookie for member requests |
+| public | POST | `/api/account/email` | Ask to move the account to a new address |
+| public | POST | `/api/account/email/confirm` | Confirm a new email address |
+| public | GET | `/api/account/export` | Everything the platform holds about the member |
+| public | POST | `/api/account/learning/claim-sync` | Claim an anonymous progress code |
+| public | POST | `/api/account/learning/enroll` | Enroll in a published course |
+| public | GET | `/api/account/learning/enrollments` | The member's course enrollments |
+| public | POST | `/api/account/learning/unenroll` | Archive a course enrollment |
+| public | POST | `/api/account/login` | Sign a member in |
+| public | POST | `/api/account/logout` | Sign a member out |
+| public | GET | `/api/account/me` | The signed-in member's account |
+| public | PATCH | `/api/account/me` | Update the member's own profile |
+| public | POST | `/api/account/password` | Change the member's own password |
+| public | POST | `/api/account/password/reset` | Ask for a password-reset link |
+| public | POST | `/api/account/password/reset/confirm` | Set a new password from a link |
+| public | GET | `/api/account/progress` | Read the member's learning document |
+| public | PUT | `/api/account/progress` | Replace the member's learning document |
+| public | POST | `/api/account/register` | Register a member account |
+| public | POST | `/api/account/verification/resend` | Re-send the verification mail |
+| public | POST | `/api/account/verify-email` | Confirm a member email address |
 | public | GET | `/api/article-redirects/{locale}` | List article slug redirects for a locale |
 | public | GET | `/api/articles/{locale}` | List published articles for a locale (paginated) |
 | public | GET | `/api/articles/{locale}/{slug}` | Get one published article by slug |
@@ -130,6 +151,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/content/{entity}/{id}/revisions/{revision_id}` | Get an immutable content revision with full snapshot. |
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/revisions/{revision_id}/restore` | Restore a revision as draft (never overwrites live published). |
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/transition` | Transition content lifecycle state. |
+| admin | GET | `/api/v1/admin/courses/{course_id}/enrollments` | Who is enrolled in one course |
 | admin | GET | `/api/v1/admin/dashboard/summary` | Action-oriented content counts. |
 | admin | GET | `/api/v1/admin/featured` | List featured items. |
 | admin | POST | `/api/v1/admin/featured` | Create a featured item. |
@@ -182,6 +204,16 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | PUT | `/api/v1/admin/media/{media_id}` | Update media (optimistic locking). |
 | admin | PATCH | `/api/v1/admin/media/{media_id}/presentation` | Update media presentation metadata (optimistic locking via If-Match). |
 | admin | POST | `/api/v1/admin/media/{media_id}/replace` | Replace the media file (MIME-family compatible). |
+| admin | GET | `/api/v1/admin/members` | List member accounts |
+| admin | GET | `/api/v1/admin/members/stats` | Member counts for the admin dashboard |
+| admin | GET | `/api/v1/admin/members/{member_id}` | One member account in full |
+| admin | PATCH | `/api/v1/admin/members/{member_id}` | Update a member's state or staff notes |
+| admin | POST | `/api/v1/admin/members/{member_id}/anonymize` | Close and anonymize a member |
+| admin | POST | `/api/v1/admin/members/{member_id}/enrollments` | Enroll a member in a course by hand |
+| admin | POST | `/api/v1/admin/members/{member_id}/memberships` | Grant or change an area role |
+| admin | DELETE | `/api/v1/admin/members/{member_id}/memberships/{area}` | Revoke an area role |
+| admin | GET | `/api/v1/admin/members/{member_id}/progress` | The member's stored learning document |
+| admin | POST | `/api/v1/admin/members/{member_id}/verification/resend` | Re-send the verification mail |
 | admin | GET | `/api/v1/admin/overview/content-health` | Content health counts. |
 | admin | GET | `/api/v1/admin/overview/translation-queue` | Per-slug translation queue. |
 | admin | GET | `/api/v1/admin/publication-jobs` | List publication jobs (paged, filterable by state and locale) |

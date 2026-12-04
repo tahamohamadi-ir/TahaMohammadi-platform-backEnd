@@ -318,3 +318,10 @@ admin_api.add_router("/analytics", analytics_admin_router)
 from apps.atlas.api_admin import atlas_router  # noqa: E402
 
 admin_api.add_router("/atlas", atlas_router)
+
+# ADR-0012: member accounts, area membership and learning enrollment. Same
+# guards as every other admin router (staff session, verified OTP, CSRF on
+# mutations) and an audit row per mutation.
+from apps.api.admin_members import members_router  # noqa: E402
+
+admin_api.add_router("", members_router)

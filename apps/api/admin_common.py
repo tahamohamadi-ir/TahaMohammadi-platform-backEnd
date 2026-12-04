@@ -152,9 +152,18 @@ def _check_csrf(request) -> None:
 
 
 def _require_staff_session(request) -> None:
-    """Authenticated + staff guard (used by ``auth/me`` and login-less reads)."""
+    """Authenticated + staff guard (used by ``auth/me`` and login-less reads).
+
+    ADR-0012 privilege boundary: a session created by the member login
+    (``/api/account/login``) carries ``member_session`` and is refused here
+    whatever the user's ``is_staff`` flag says. Staff privilege is reachable
+    only through the OTP-gated admin login, so the member path can never be
+    used to escalate.
+    """
     if not request.user.is_authenticated:
         raise AdminError(401, AUTH_REQUIRED, "Authentication is required.")
+    if getattr(request, "session", None) is not None and request.session.get("member_session"):
+        raise AdminError(403, FORBIDDEN, "Staff access is required.")
     if not request.user.is_staff:
         raise AdminError(403, FORBIDDEN, "Staff access is required.")
 

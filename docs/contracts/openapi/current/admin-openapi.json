@@ -9292,6 +9292,31 @@
         "summary": "Transition content lifecycle state."
       }
     },
+    "/api/v1/admin/courses/{course_id}/enrollments": {
+      "get": {
+        "operationId": "apps_api_admin_members_course_enrollments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Who is enrolled in one course",
+        "tags": [
+          "members"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard/summary": {
       "get": {
         "operationId": "apps_api_admin_api_dashboard_summary",
@@ -11278,6 +11303,270 @@
           }
         },
         "summary": "Replace the media file (MIME-family compatible)."
+      }
+    },
+    "/api/v1/admin/members": {
+      "get": {
+        "operationId": "apps_api_admin_members_list_members",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List member accounts",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/stats": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member counts for the admin dashboard",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "One member account in full",
+        "tags": [
+          "members"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_members_member_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a member's state or staff notes",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/anonymize": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_anonymize",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Close and anonymize a member",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/enrollments": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_enroll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Enroll a member in a course by hand",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/memberships": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_grant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Grant or change an area role",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/memberships/{area}": {
+      "delete": {
+        "operationId": "apps_api_admin_members_member_revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "area",
+            "required": true,
+            "schema": {
+              "title": "Area",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Revoke an area role",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/progress": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_progress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "The member's stored learning document",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/verification/resend": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_resend_verification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Re-send the verification mail",
+        "tags": [
+          "members"
+        ]
       }
     },
     "/api/v1/admin/overview/content-health": {
