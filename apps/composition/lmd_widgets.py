@@ -8,7 +8,8 @@ build time is rejected at import instead:
 * ``plot`` and ``formula`` ``params`` declare variables; their expressions and
   ``\\var{name}`` may only use variables declared earlier in the lesson.
 * ``planes3d`` coefficients, ``matmul`` shapes, ``cofactor`` squareness and
-  ``hotspot`` regions are checked the same way the site checks them.
+  ``hotspot`` regions are checked the same way the site checks them;
+  ``brainmap``, ``signal`` and ``lif`` (phase 7) live in ``lmd_neuro``.
 
 Expressions use numbers, names, ``+ - * / ^``, parentheses and a fixed set of
 functions. Parsing is a small recursive descent; nothing is evaluated.
@@ -18,6 +19,8 @@ from __future__ import annotations
 
 import re
 from fractions import Fraction
+
+from apps.composition.lmd_neuro import check_brainmap, check_lif, check_signal
 
 FUNCS = {
     "abs": (1, 1),
@@ -356,4 +359,10 @@ def check_widget_config(name: str, data: dict, known: set[str]) -> list[tuple[st
             problems.append(
                 ("widget-config", "hotspot needs regions and an answer that names one of them")
             )
+    elif name == "brainmap":
+        check_brainmap(data, problems)
+    elif name == "signal":
+        check_signal(data, problems)
+    elif name == "lif":
+        check_lif(data, problems)
     return problems
