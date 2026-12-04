@@ -4964,6 +4964,254 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/account/close": {
+      "post": {
+        "operationId": "apps_api_public_account_account_close",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Close and anonymize the member's own account"
+      }
+    },
+    "/api/account/csrf": {
+      "get": {
+        "operationId": "apps_api_public_account_account_csrf",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Set the CSRF cookie for member requests"
+      }
+    },
+    "/api/account/email": {
+      "post": {
+        "operationId": "apps_api_public_account_account_email_change",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Ask to move the account to a new address"
+      }
+    },
+    "/api/account/email/confirm": {
+      "post": {
+        "operationId": "apps_api_public_account_account_email_confirm",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Confirm a new email address"
+      }
+    },
+    "/api/account/export": {
+      "get": {
+        "operationId": "apps_api_public_account_account_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Everything the platform holds about the member"
+      }
+    },
+    "/api/account/learning/claim-sync": {
+      "post": {
+        "operationId": "apps_api_public_account_account_claim_sync",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Claim an anonymous progress code"
+      }
+    },
+    "/api/account/learning/enroll": {
+      "post": {
+        "operationId": "apps_api_public_account_account_enroll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Enroll in a published course"
+      }
+    },
+    "/api/account/learning/enrollments": {
+      "get": {
+        "operationId": "apps_api_public_account_account_enrollments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "The member's course enrollments"
+      }
+    },
+    "/api/account/learning/unenroll": {
+      "post": {
+        "operationId": "apps_api_public_account_account_unenroll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Archive a course enrollment"
+      }
+    },
+    "/api/account/login": {
+      "post": {
+        "operationId": "apps_api_public_account_account_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Sign a member in"
+      }
+    },
+    "/api/account/logout": {
+      "post": {
+        "operationId": "apps_api_public_account_account_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Sign a member out"
+      }
+    },
+    "/api/account/me": {
+      "get": {
+        "operationId": "apps_api_public_account_account_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "The signed-in member's account"
+      },
+      "patch": {
+        "operationId": "apps_api_public_account_account_update_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update the member's own profile"
+      }
+    },
+    "/api/account/password": {
+      "post": {
+        "operationId": "apps_api_public_account_account_change_password",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Change the member's own password"
+      }
+    },
+    "/api/account/password/reset": {
+      "post": {
+        "operationId": "apps_api_public_account_account_reset_request",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Ask for a password-reset link"
+      }
+    },
+    "/api/account/password/reset/confirm": {
+      "post": {
+        "operationId": "apps_api_public_account_account_reset_confirm",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Set a new password from a link"
+      }
+    },
+    "/api/account/progress": {
+      "get": {
+        "operationId": "apps_api_public_account_account_progress_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Read the member's learning document"
+      },
+      "put": {
+        "operationId": "apps_api_public_account_account_progress_write",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Replace the member's learning document"
+      }
+    },
+    "/api/account/register": {
+      "post": {
+        "operationId": "apps_api_public_account_account_register",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Register a member account"
+      }
+    },
+    "/api/account/verification/resend": {
+      "post": {
+        "operationId": "apps_api_public_account_account_resend_verification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Re-send the verification mail"
+      }
+    },
+    "/api/account/verify-email": {
+      "post": {
+        "operationId": "apps_api_public_account_account_verify_email",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Confirm a member email address"
+      }
+    },
     "/api/article-redirects/{locale}": {
       "get": {
         "description": "Only expose redirects whose target slug is currently public.",
