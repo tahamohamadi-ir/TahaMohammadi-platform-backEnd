@@ -1543,6 +1543,193 @@
         "title": "AtlasVersionRowOut",
         "type": "object"
       },
+      "BadgeIn": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "icon": {
+            "default": "star",
+            "title": "Icon",
+            "type": "string"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "rule": {
+            "additionalProperties": true,
+            "title": "Rule",
+            "type": "object"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "BadgeIn",
+        "type": "object"
+      },
+      "BadgeOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "rule": {
+            "additionalProperties": true,
+            "title": "Rule",
+            "type": "object"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "description",
+          "icon",
+          "rule",
+          "position",
+          "enabled"
+        ],
+        "title": "BadgeOut",
+        "type": "object"
+      },
+      "BadgePatchIn": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "BadgePatchIn",
+        "type": "object"
+      },
       "BlockFieldSpecOut": {
         "properties": {
           "itemFields": {
@@ -1647,6 +1834,92 @@
           "labelFa"
         ],
         "title": "BlockTypeOut",
+        "type": "object"
+      },
+      "BuildRunOut": {
+        "properties": {
+          "conclusion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conclusion"
+          },
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "htmlUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Htmlurl"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "BuildRunOut",
+        "type": "object"
+      },
+      "BuildStatusOut": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "error": {
+            "default": false,
+            "title": "Error",
+            "type": "boolean"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/BuildRunOut"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "configured"
+        ],
+        "title": "BuildStatusOut",
         "type": "object"
       },
       "CaseStudyCollaboratorIn": {
@@ -1963,6 +2236,143 @@
           "funder"
         ],
         "title": "CaseStudyFundingOut",
+        "type": "object"
+      },
+      "ChapterAdminOut": {
+        "properties": {
+          "courseId": {
+            "title": "Courseid",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lessonCount": {
+            "title": "Lessoncount",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "title": "Sourceref",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "slug",
+          "title",
+          "summary",
+          "sourceRef",
+          "position",
+          "lessonCount"
+        ],
+        "title": "ChapterAdminOut",
+        "type": "object"
+      },
+      "ChapterIn": {
+        "properties": {
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "default": "",
+            "title": "Sourceref",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterIn",
+        "type": "object"
+      },
+      "ChapterPatchIn": {
+        "properties": {
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "sourceRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceref"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ChapterPatchIn",
         "type": "object"
       },
       "CompositionBlockOut": {
@@ -2923,6 +3333,24 @@
         "title": "ContentUpdateIn",
         "type": "object"
       },
+      "CourseLessonOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "CourseLessonOut",
+        "type": "object"
+      },
       "CurrentDocumentOut": {
         "description": "Admin projection of one current CV/resume media slot.",
         "properties": {
@@ -3236,6 +3664,107 @@
           }
         },
         "title": "FeaturedItemUpdateIn",
+        "type": "object"
+      },
+      "GameSettingsIn": {
+        "properties": {
+          "celebrations": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Celebrations"
+          },
+          "levelNames": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Levelnames"
+          },
+          "levelStep": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Levelstep"
+          },
+          "xpRules": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xprules"
+          }
+        },
+        "title": "GameSettingsIn",
+        "type": "object"
+      },
+      "GameSettingsOut": {
+        "properties": {
+          "celebrations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Celebrations",
+            "type": "object"
+          },
+          "levelNames": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levelnames",
+            "type": "array"
+          },
+          "levelStep": {
+            "title": "Levelstep",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "xpRules": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Xprules",
+            "type": "object"
+          }
+        },
+        "required": [
+          "locale",
+          "xpRules",
+          "levelNames",
+          "levelStep",
+          "celebrations"
+        ],
+        "title": "GameSettingsOut",
         "type": "object"
       },
       "GraphActivateOut": {
@@ -3561,6 +4090,199 @@
           "revision"
         ],
         "title": "HomeModulesRevisionOut",
+        "type": "object"
+      },
+      "ImportIn": {
+        "properties": {
+          "acceptWarnings": {
+            "default": false,
+            "title": "Acceptwarnings",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ImportIn",
+        "type": "object"
+      },
+      "ImportReportOut": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "committed": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committed"
+          },
+          "errors": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "glossary": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "lessons": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "chapters",
+          "lessons",
+          "errors"
+        ],
+        "title": "ImportReportOut",
+        "type": "object"
+      },
+      "LessonLearningIn": {
+        "properties": {
+          "concepts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concepts"
+          },
+          "requires": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requires"
+          }
+        },
+        "title": "LessonLearningIn",
+        "type": "object"
+      },
+      "LessonLearningOut": {
+        "properties": {
+          "concepts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
+          "contentRepo": {
+            "default": "",
+            "title": "Contentrepo",
+            "type": "string"
+          },
+          "courseLessons": {
+            "items": {
+              "$ref": "#/components/schemas/CourseLessonOut"
+            },
+            "title": "Courselessons",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          },
+          "reviewChecks": {
+            "additionalProperties": true,
+            "title": "Reviewchecks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "twin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TwinOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status",
+          "reviewChecks",
+          "concepts",
+          "requires",
+          "courseLessons"
+        ],
+        "title": "LessonLearningOut",
+        "type": "object"
+      },
+      "LinkIn": {
+        "properties": {
+          "targetId": {
+            "title": "Targetid",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "targetId"
+        ],
+        "title": "LinkIn",
         "type": "object"
       },
       "LocaleTranslationOut": {
@@ -4446,6 +5168,124 @@
         "title": "OkOut",
         "type": "object"
       },
+      "PairMemberOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "reviewChecks": {
+            "additionalProperties": true,
+            "title": "Reviewchecks",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status",
+          "publishedAt",
+          "reviewChecks"
+        ],
+        "title": "PairMemberOut",
+        "type": "object"
+      },
+      "ParityIn": {
+        "properties": {
+          "en": {
+            "default": "",
+            "title": "En",
+            "type": "string"
+          },
+          "fa": {
+            "default": "",
+            "title": "Fa",
+            "type": "string"
+          }
+        },
+        "title": "ParityIn",
+        "type": "object"
+      },
+      "ParityIssueOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ParityIssueOut",
+        "type": "object"
+      },
+      "ParityOut": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ParityIssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "issues"
+        ],
+        "title": "ParityOut",
+        "type": "object"
+      },
       "PreviewLinkOut": {
         "description": "Short-lived public preview share URL.",
         "properties": {
@@ -4875,6 +5715,33 @@
         "title": "PublicationJobOut",
         "type": "object"
       },
+      "PublishPairIn": {
+        "properties": {
+          "confirmSingle": {
+            "default": false,
+            "title": "Confirmsingle",
+            "type": "boolean"
+          }
+        },
+        "title": "PublishPairIn",
+        "type": "object"
+      },
+      "PublishPairOut": {
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/PairMemberOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lessons"
+        ],
+        "title": "PublishPairOut",
+        "type": "object"
+      },
       "RecoveryCodesOut": {
         "properties": {
           "codes": {
@@ -4891,10 +5758,62 @@
         "title": "RecoveryCodesOut",
         "type": "object"
       },
+      "ReorderIn": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "title": "ReorderIn",
+        "type": "object"
+      },
       "RetryJobIn": {
         "description": "Empty payload for job retry.",
         "properties": {},
         "title": "RetryJobIn",
+        "type": "object"
+      },
+      "ReviewChecksIn": {
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
+          },
+          "solutions": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solutions"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          }
+        },
+        "title": "ReviewChecksIn",
         "type": "object"
       },
       "SectionLayoutOut": {
@@ -5423,6 +6342,122 @@
         "title": "TagUpdateIn",
         "type": "object"
       },
+      "TermIn": {
+        "properties": {
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "termAlt": {
+            "default": "",
+            "title": "Termalt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "term"
+        ],
+        "title": "TermIn",
+        "type": "object"
+      },
+      "TermOut": {
+        "properties": {
+          "courseId": {
+            "title": "Courseid",
+            "type": "integer"
+          },
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "termAlt": {
+            "title": "Termalt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "slug",
+          "term",
+          "termAlt",
+          "definition"
+        ],
+        "title": "TermOut",
+        "type": "object"
+      },
+      "TermPatchIn": {
+        "properties": {
+          "definition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          },
+          "term": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term"
+          },
+          "termAlt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termalt"
+          }
+        },
+        "title": "TermPatchIn",
+        "type": "object"
+      },
       "TimelineAdminOut": {
         "description": "Admin projection of one TimelineRecord row.",
         "properties": {
@@ -5682,6 +6717,44 @@
         "title": "TimelineReorderIn",
         "type": "object"
       },
+      "TranslationOut": {
+        "description": "The other-language version of a course or lesson, and what it could link to.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/VersionOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "twin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "twin",
+          "candidates"
+        ],
+        "title": "TranslationOut",
+        "type": "object"
+      },
       "TranslationQueueItemOut": {
         "description": "One cross-locale (slug) group with per-locale completeness.",
         "properties": {
@@ -5731,6 +6804,62 @@
           }
         },
         "title": "TranslationQueueOut",
+        "type": "object"
+      },
+      "TwinOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "status"
+        ],
+        "title": "TwinOut",
+        "type": "object"
+      },
+      "VersionOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "slug",
+          "title",
+          "status"
+        ],
+        "title": "VersionOut",
         "type": "object"
       }
     }
@@ -7238,6 +8367,22 @@
               "title": "Pagesize",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
           }
         ],
         "responses": {
@@ -8152,6 +9297,31 @@
         "summary": "Transition content lifecycle state."
       }
     },
+    "/api/v1/admin/courses/{course_id}/enrollments": {
+      "get": {
+        "operationId": "apps_api_admin_members_course_enrollments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Who is enrolled in one course",
+        "tags": [
+          "members"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard/summary": {
       "get": {
         "operationId": "apps_api_admin_api_dashboard_summary",
@@ -8639,6 +9809,1081 @@
         "summary": "Dry-run validation of a home composition payload (no writes)."
       }
     },
+    "/api/v1/admin/learning/badges/{badge_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_learning_delete_badge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "badge_id",
+            "required": true,
+            "schema": {
+              "title": "Badge Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Badge",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_badge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "badge_id",
+            "required": true,
+            "schema": {
+              "title": "Badge Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgePatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Badge",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/build-status": {
+      "get": {
+        "description": "Latest public-site production builds (Learning v2 B1-07).",
+        "operationId": "apps_api_admin_learning_build_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildStatusOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Build Status",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/chapters/{chapter_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_learning_delete_chapter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Chapter",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_chapter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chapter_id",
+            "required": true,
+            "schema": {
+              "title": "Chapter Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Chapter",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/chapters": {
+      "get": {
+        "operationId": "apps_api_admin_learning_list_chapters",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterAdminOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Chapters",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_learning_create_chapter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterAdminOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Chapter",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/chapters/reorder": {
+      "post": {
+        "operationId": "apps_api_admin_learning_reorder_chapters",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChapterAdminOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Reorder Chapters",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/glossary": {
+      "get": {
+        "operationId": "apps_api_admin_learning_list_terms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TermOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Terms",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_learning_create_term",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Term",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/import/commit": {
+      "post": {
+        "operationId": "apps_api_admin_learning_import_commit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Import Commit",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/import/preview": {
+      "post": {
+        "operationId": "apps_api_admin_learning_import_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReportOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Import Preview",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/link-translation": {
+      "post": {
+        "description": "Mark an existing other-language course as this course's translation.",
+        "operationId": "apps_api_admin_learning_link_course_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Link Course Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/sibling": {
+      "post": {
+        "description": "Create the other-language course as an empty draft (same slug).",
+        "operationId": "apps_api_admin_learning_create_course_sibling",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Course Sibling",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/courses/{course_id}/translation": {
+      "get": {
+        "operationId": "apps_api_admin_learning_course_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "course_id",
+            "required": true,
+            "schema": {
+              "title": "Course Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Course Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/game/{locale}": {
+      "get": {
+        "operationId": "apps_api_admin_learning_get_game_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSettingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Game Settings",
+        "tags": [
+          "learning"
+        ]
+      },
+      "put": {
+        "operationId": "apps_api_admin_learning_update_game_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameSettingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Game Settings",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/game/{locale}/badges": {
+      "get": {
+        "operationId": "apps_api_admin_learning_list_badges",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BadgeOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Badges",
+        "tags": [
+          "learning"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_learning_create_badge",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BadgeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadgeOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Badge",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/glossary/{term_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_learning_delete_term",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete Term",
+        "tags": [
+          "learning"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_term",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermPatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Term",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/learning": {
+      "get": {
+        "operationId": "apps_api_admin_learning_get_lesson_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonLearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Lesson Learning",
+        "tags": [
+          "learning"
+        ]
+      },
+      "put": {
+        "description": "Set a lesson's concepts and prerequisites (same course and locale).",
+        "operationId": "apps_api_admin_learning_put_lesson_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonLearningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonLearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Put Lesson Learning",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/link-translation": {
+      "post": {
+        "description": "Mark an existing lesson of the translated course as this lesson's translation.",
+        "operationId": "apps_api_admin_learning_link_lesson_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Link Lesson Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/publish-pair": {
+      "post": {
+        "description": "Publish a lesson and its other-language twin together (Learning v2 B1-05).",
+        "operationId": "apps_api_admin_learning_publish_pair",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPairIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishPairOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Publish Pair",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/review-checks": {
+      "patch": {
+        "operationId": "apps_api_admin_learning_update_review_checks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewChecksIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairMemberOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Update Review Checks",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/sibling": {
+      "post": {
+        "description": "Create the other-language lesson as a draft that starts from this text.\n\nThe new lesson goes into the translated course (created as a draft when\nmissing) and the chapter with the same slug (created when missing), so\nthe author only has to translate the words.",
+        "operationId": "apps_api_admin_learning_create_lesson_sibling",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create Lesson Sibling",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/lessons/{lesson_id}/translation": {
+      "get": {
+        "operationId": "apps_api_admin_learning_lesson_translation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslationOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Lesson Translation",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/parity": {
+      "post": {
+        "description": "Compare the fa and en text of one lesson without saving anything.\n\nReports each side's LMD errors, then whether both sides have the same\nsteps, boxes and quizzes/widgets in the same order (the bundle rules).",
+        "operationId": "apps_api_admin_learning_check_lesson_parity",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParityOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Check Lesson Parity",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
     "/api/v1/admin/media": {
       "get": {
         "operationId": "apps_api_admin_media_media_list",
@@ -9092,6 +11337,270 @@
           }
         },
         "summary": "Replace the media file (MIME-family compatible)."
+      }
+    },
+    "/api/v1/admin/members": {
+      "get": {
+        "operationId": "apps_api_admin_members_list_members",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List member accounts",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/stats": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member counts for the admin dashboard",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "One member account in full",
+        "tags": [
+          "members"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_members_member_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a member's state or staff notes",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/anonymize": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_anonymize",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Close and anonymize a member",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/enrollments": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_enroll",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Enroll a member in a course by hand",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/memberships": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_grant",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Grant or change an area role",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/memberships/{area}": {
+      "delete": {
+        "operationId": "apps_api_admin_members_member_revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "area",
+            "required": true,
+            "schema": {
+              "title": "Area",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Revoke an area role",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/progress": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_progress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "The member's stored learning document",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/verification/resend": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_resend_verification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Accepted"
+          }
+        },
+        "summary": "Re-send the verification mail",
+        "tags": [
+          "members"
+        ]
       }
     },
     "/api/v1/admin/overview/content-health": {

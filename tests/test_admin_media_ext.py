@@ -368,18 +368,24 @@ def test_non_staff_user_is_403_forbidden(staff_api_client):
     assert data["code"] == "FORBIDDEN"
 
 
-def test_staff_without_verified_otp_is_403_otp_required(csrf_client, admin_user, media_root):
+def test_staff_without_otp_session_is_allowed(csrf_client, admin_user, media_root):
+    """Second factor removed 2026-12-05.
+
+    CSRF and the If-Match precondition still guard the write, so the call now
+    reaches the 428 precondition check instead of being refused as OTP_REQUIRED.
+    """
     csrf_client.force_login(admin_user)
+    token = csrf_client.get("/api/v1/admin/auth/csrf").json()["csrfToken"]
+    csrf_client.defaults["HTTP_X_CSRFTOKEN"] = token
     media = make_media()
-    data = assert_json(
+    assert_json(
         csrf_client.patch(
             f"{BASE}/{media.id}/presentation",
             data=json.dumps({"caption_en": "x"}),
             content_type="application/json",
         ),
-        403,
+        428,
     )
-    assert data["code"] == "OTP_REQUIRED"
 
 
 def test_patch_without_csrf_token_is_403_csrf_failed(

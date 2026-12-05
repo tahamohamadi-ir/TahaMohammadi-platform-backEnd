@@ -1,8 +1,9 @@
 """Shared security primitives for the custom admin API (ADR-0026, ADM-1).
 
-Same-origin session auth + CSRF + TOTP (django-otp) building blocks shared by
-the auth API and the content admin API. Kept in one module so every admin
-router enforces the identical security baseline.
+Same-origin session auth + CSRF building blocks shared by the auth API and the
+content admin API. Kept in one module so every admin router enforces the
+identical security baseline. The second factor is disabled (owner decision,
+2026-12-05): see ``_require_admin_otp`` below.
 
 Since AB-07 this module is also the SINGLE registry for the admin API's
 stable error-code strings, the shared If-Match (optimistic-locking) helpers,
@@ -152,18 +153,32 @@ def _check_csrf(request) -> None:
 
 
 def _require_staff_session(request) -> None:
-    """Authenticated + staff guard (used by ``auth/me`` and login-less reads)."""
+    """Authenticated + staff guard (used by ``auth/me`` and login-less reads).
+
+    ADR-0012 privilege boundary: a session created by the member login
+    (``/api/account/login``) carries ``member_session`` and is refused here
+    whatever the user's ``is_staff`` flag says. Staff privilege is reachable
+    only through the admin login, so the member path can never be used to
+    escalate. That boundary is unchanged by the removal of the second factor.
+    """
     if not request.user.is_authenticated:
         raise AdminError(401, AUTH_REQUIRED, "Authentication is required.")
+    if getattr(request, "session", None) is not None and request.session.get("member_session"):
+        raise AdminError(403, FORBIDDEN, "Staff access is required.")
     if not request.user.is_staff:
         raise AdminError(403, FORBIDDEN, "Staff access is required.")
 
 
 def _require_admin_otp(request) -> None:
-    """Authenticated + staff + verified OTP session guard for protected endpoints."""
+    """Authenticated + staff guard for protected endpoints.
+
+    The verified-TOTP-session condition this guard used to add was removed by
+    owner decision on 2026-12-05; the second factor is no longer enforced
+    anywhere. The name and the call sites are kept unchanged so restoring the
+    requirement is a one-function edit, and ``OTP_REQUIRED`` stays in the error
+    registry above because the string is wire contract.
+    """
     _require_staff_session(request)
-    if getattr(request.user, "otp_device", None) is None:
-        raise AdminError(403, OTP_REQUIRED, "A verified TOTP session is required.")
 
 
 def _parse_positive_int(

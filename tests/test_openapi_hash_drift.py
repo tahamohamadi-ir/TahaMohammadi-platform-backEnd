@@ -3,7 +3,9 @@
 The accepted artifact hashes, path counts, and versions below are locked by
 ``Docs/03-contracts/OPENAPI-ACCEPTANCE.md`` — scaffold foundation plus the
 2026-09-02 (G-E/G-G), 2026-09-04 (BACKEND-210), 2026-09-04b (BACKEND-211) and
-2026-09-06 (product-v2 packets + A01/A09 additive reconciliation) addenda —
+2026-09-06 (product-v2 packets + A01/A09 additive reconciliation) and
+2026-12-04 (ADR-0012 member accounts) and 2026-12-05 (graph version
+duplicate) addenda —
 provenance ``scaffold-accepted``. Any content change to the exported snapshots
 without regenerating ``PROVENANCE.json`` and creating a new acceptance record
 fails these tests and reopens PS-05.
@@ -30,26 +32,26 @@ CONTRACTS_DIR = Path(__file__).resolve().parents[1] / "docs/contracts/openapi/cu
 # (computed over CRLF-encoded bytes at acceptance time).
 ACCEPTED = {
     "public-openapi.json": {
-        "sha256": "bead273e13a6296030e3255b4a527e956cac8c09ccfff6b2c056df61bbf42139",
-        "paths": 51,
+        "sha256": "5fca98bf684bf35285462e9286bfd75b5f13a744f8b3048551620611e024f9ee",
+        "paths": 75,
         "version": "0.4.0",
     },
     "admin-openapi.json": {
-        "sha256": "e1c580ce7f36113ae04d263e464c427f6bee1dde639dfa31e3cff6a04b6663bd",
-        "paths": 80,
+        "sha256": "4357af7a11ebdcfb5108a075348d5cea19208cf46faf8702045f44c66fef5de5",
+        "paths": 111,
         "version": "0.1.0",
     },
     "endpoint-inventory.md": {
-        "sha256": "faf3ea5ce492539eaf00bb5e7ce919464a4cfbe22b58cddc27c797ae1787b913",
-        "operations": 162,
+        "sha256": "e5eed86157f69ad581fc5033b318057e14bad7543e69e4f9bd00358013597bb0",
+        "operations": 230,
     },
 }
 
 # Hashes of the same content with LF line endings (canonical repo form).
 CANONICAL_LF = {
-    "public-openapi.json": "250c9a89d71381a9b29e39fc1a458a965ec3df4c2efd1535a0b8b7aa901536d2",
-    "admin-openapi.json": "0b9825aa90ab1851c237ec668b7ef24e22d5169c1a7061e1addd813eba3abcbc",
-    "endpoint-inventory.md": "f58386049b2599c9fe4cc45ce75a4112dfe03ac0baa3d74fd9bc92f904ba7ebb",
+    "public-openapi.json": "99437b754a642694b4635b34c4e159dace220ca772606e1bce68da31d4b3c6c0",
+    "admin-openapi.json": "b6f32e3ae2227393a01be733dd17ece8f481bb3951ea9f192b7847a9210bbab4",
+    "endpoint-inventory.md": "59ea37534af5287d083459efe20d045403c6d16363dc354ecb6c93eb5651e950",
 }
 
 

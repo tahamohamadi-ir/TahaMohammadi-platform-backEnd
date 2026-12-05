@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "apps.composition",
     "apps.siteconfig",
     "apps.analytics",
+    "apps.membership",
     "django_otp",
     "django_otp.plugins.otp_totp",
 ]
@@ -44,6 +45,10 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
+    # Keeps member sessions out of staff HTML (ADR-0012). Its second-factor
+    # enforcement was removed on 2026-12-05 (owner decision); ``django_otp``
+    # and its middleware stay installed so the device tables and the
+    # enrollment endpoints keep working and the requirement can be restored.
     "apps.security.mfa.MFAEnforcementMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -79,6 +84,20 @@ LOGIN_URL = "/staff/login/"
 LOGIN_REDIRECT_URL = "/admin/"
 
 REBUILD_TRIGGER_ENABLED = False
+
+# Learning v2 B1-07: ask GitHub to rebuild the public site after a course or
+# lesson is published or unpublished. No token -> no dispatch (local, tests).
+SITE_BUILD_DISPATCH = {
+    "owner": os.environ.get("SITE_BUILD_DISPATCH_OWNER", "tahamohamadi-ir"),
+    "repo": os.environ.get(
+        "SITE_BUILD_DISPATCH_REPO", "TahaMohammadi-platform-FrontEnd-publicSite"
+    ),
+    "workflow": "deploy-production.yml",
+    "token": os.environ.get("SITE_BUILD_DISPATCH_TOKEN", ""),
+}
+# Courses repo sync: the courses repo's workflow sends each course bundle to
+# POST /api/learning/bundle-sync with this bearer token. Empty -> endpoint off.
+LEARNING_SYNC_TOKEN = os.environ.get("LEARNING_SYNC_TOKEN", "")
 REBUILD_TRIGGER_SECRET = ""
 REBUILD_SCRIPT_PATH = ""
 # A03: standalone product-runner dispatch (Infra/staging/rebuild-product.py).
@@ -92,6 +111,13 @@ FEATURE_ADMIN_BULK_ARCHIVE = False
 # Public preview share tokens (DEFER-0016). Falls back to SECRET_KEY when unset.
 PREVIEW_SHARE_SECRET = ""
 PREVIEW_SHARE_TTL_SECONDS = 900
+
+# ADR-0012 member accounts. The links mailed to members point at the public
+# site's account pages; an empty base makes them relative, which is wrong in a
+# mail, so production must set it.
+MEMBER_ACCOUNT_BASE_URL = os.environ.get("MEMBER_ACCOUNT_BASE_URL", "https://tahamohamadi.ir")
+# Close member self-registration without a deploy (staff invite only).
+MEMBER_REGISTRATION_OPEN = os.environ.get("MEMBER_REGISTRATION_OPEN", "true").lower() == "true"
 
 AUTH_PASSWORD_VALIDATORS = [
     {

@@ -9,6 +9,7 @@ Parent groups and retired CA IDs are not assignments. Dependencies and exact fil
 
 | Packet | State | Specification |
 |---|---|---|
+| PU-28-agent-cms-bridge | IMPLEMENTED_UNREVIEWED | `../Docs/05-delivery/concept-alignment-v2/product-packets/PU-28-agent-cms-bridge.md` |
 | PU-03-resolver | ACCEPTED_LOCAL | `../Docs/05-delivery/concept-alignment-v2/product-packets/PU-03-resolver.md` |
 | PU-03-settings | REVISE | `../Docs/05-delivery/concept-alignment-v2/product-packets/PU-03-settings.md` |
 | PU-26-seed-safety | IMPLEMENTED_UNREVIEWED | `../Docs/05-delivery/concept-alignment-v2/product-packets/PU-26-seed-safety.md` |

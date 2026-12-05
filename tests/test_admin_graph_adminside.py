@@ -600,10 +600,10 @@ def test_non_staff_user_is_403_forbidden(staff_api_client):
     assert data["code"] == "FORBIDDEN"
 
 
-def test_staff_without_verified_otp_is_403_otp_required(csrf_client, admin_user):
+def test_staff_without_otp_session_is_allowed(csrf_client, admin_user):
     csrf_client.force_login(admin_user)
-    data = assert_json(csrf_client.get(f"{BASE}/versions"), 403)
-    assert data["code"] == "OTP_REQUIRED"
+    # Second factor removed 2026-12-05: a staff session is the whole bar.
+    assert_json(csrf_client.get(f"{BASE}/versions"), 200)
 
 
 def test_put_without_csrf_token_is_403_csrf_failed(csrf_client, admin_user, totp_device):

@@ -566,6 +566,70 @@
         "title": "CaseStudyOut",
         "type": "object"
       },
+      "ChapterOut": {
+        "description": "Course chapter with its published lessons (Learning plan B-L03).",
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/LessonCardOut"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source_ref": {
+            "default": "",
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterOut",
+        "type": "object"
+      },
+      "ChapterRefOut": {
+        "properties": {
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "ChapterRefOut",
+        "type": "object"
+      },
       "CollaboratorOut": {
         "description": "Approved collaborator credit only.",
         "properties": {
@@ -823,8 +887,25 @@
             "title": "Body",
             "type": "string"
           },
+          "chapter_count": {
+            "default": 0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterOut"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
           "course_format": {
             "title": "Course Format",
+            "type": "string"
+          },
+          "course_kind": {
+            "default": "teaching",
+            "title": "Course Kind",
             "type": "string"
           },
           "course_language": {
@@ -847,6 +928,18 @@
             "title": "Description",
             "type": "string"
           },
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermOut"
+            },
+            "title": "Glossary",
+            "type": "array"
+          },
+          "institution": {
+            "default": "",
+            "title": "Institution",
+            "type": "string"
+          },
           "last_updated": {
             "anyOf": [
               {
@@ -858,6 +951,11 @@
               }
             ],
             "title": "Last Updated"
+          },
+          "lesson_count": {
+            "default": 0,
+            "title": "Lesson Count",
+            "type": "integer"
           },
           "level": {
             "title": "Level",
@@ -912,6 +1010,21 @@
             "title": "Slug",
             "type": "string"
           },
+          "source_authors": {
+            "default": "",
+            "title": "Source Authors",
+            "type": "string"
+          },
+          "source_edition": {
+            "default": "",
+            "title": "Source Edition",
+            "type": "string"
+          },
+          "source_title": {
+            "default": "",
+            "title": "Source Title",
+            "type": "string"
+          },
           "story": {
             "anyOf": [
               {
@@ -921,6 +1034,11 @@
                 "type": "null"
               }
             ]
+          },
+          "term": {
+            "default": "",
+            "title": "Term",
+            "type": "string"
           },
           "title": {
             "title": "Title",
@@ -966,8 +1084,18 @@
             "title": "Availability",
             "type": "string"
           },
+          "chapter_count": {
+            "default": 0,
+            "title": "Chapter Count",
+            "type": "integer"
+          },
           "course_format": {
             "title": "Course Format",
+            "type": "string"
+          },
+          "course_kind": {
+            "default": "teaching",
+            "title": "Course Kind",
             "type": "string"
           },
           "course_language": {
@@ -976,6 +1104,11 @@
           },
           "description": {
             "title": "Description",
+            "type": "string"
+          },
+          "institution": {
+            "default": "",
+            "title": "Institution",
             "type": "string"
           },
           "last_updated": {
@@ -989,6 +1122,11 @@
               }
             ],
             "title": "Last Updated"
+          },
+          "lesson_count": {
+            "default": 0,
+            "title": "Lesson Count",
+            "type": "integer"
           },
           "level": {
             "title": "Level",
@@ -1016,6 +1154,26 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "source_authors": {
+            "default": "",
+            "title": "Source Authors",
+            "type": "string"
+          },
+          "source_edition": {
+            "default": "",
+            "title": "Source Edition",
+            "type": "string"
+          },
+          "source_title": {
+            "default": "",
+            "title": "Source Title",
+            "type": "string"
+          },
+          "term": {
+            "default": "",
+            "title": "Term",
             "type": "string"
           },
           "title": {
@@ -1740,6 +1898,67 @@
         "title": "GalleryImageOut",
         "type": "object"
       },
+      "GameBadgeOut": {
+        "properties": {
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "icon": {
+            "default": "star",
+            "title": "Icon",
+            "type": "string"
+          },
+          "rule": {
+            "additionalProperties": true,
+            "title": "Rule",
+            "type": "object"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "title": "GameBadgeOut",
+        "type": "object"
+      },
+      "GlossaryTermOut": {
+        "properties": {
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "term": {
+            "title": "Term",
+            "type": "string"
+          },
+          "term_alt": {
+            "default": "",
+            "title": "Term Alt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "term"
+        ],
+        "title": "GlossaryTermOut",
+        "type": "object"
+      },
       "GraphEdgePublicOut": {
         "description": "Public edge - camelCase mapping of GraphEdge (blank explanation omitted).",
         "properties": {
@@ -2089,16 +2308,83 @@
         "title": "LandingOut",
         "type": "object"
       },
+      "LearningGameOut": {
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/GameBadgeOut"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "celebrations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Celebrations",
+            "type": "object"
+          },
+          "level_step": {
+            "default": 100,
+            "title": "Level Step",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "rules": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Rules",
+            "type": "object"
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "title": "LearningGameOut",
+        "type": "object"
+      },
       "LessonCardOut": {
         "description": "Public lesson card projection for course lesson list (§I05).",
         "properties": {
+          "chapterSlug": {
+            "default": "",
+            "title": "Chapterslug",
+            "type": "string"
+          },
           "courseSlug": {
             "title": "Courseslug",
+            "type": "string"
+          },
+          "lessonKind": {
+            "default": "lesson",
+            "title": "Lessonkind",
             "type": "string"
           },
           "locale": {
             "title": "Locale",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "position": {
             "title": "Position",
@@ -2138,13 +2424,46 @@
             "title": "Alternates",
             "type": "array"
           },
+          "chapter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChapterRefOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "concepts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concepts",
+            "type": "array"
+          },
           "courseSlug": {
             "title": "Courseslug",
+            "type": "string"
+          },
+          "lessonKind": {
+            "default": "lesson",
+            "title": "Lessonkind",
             "type": "string"
           },
           "locale": {
             "title": "Locale",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "next": {
             "anyOf": [
@@ -2155,6 +2474,13 @@
                 "type": "null"
               }
             ]
+          },
+          "objectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Objectives",
+            "type": "array"
           },
           "position": {
             "title": "Position",
@@ -2169,6 +2495,13 @@
                 "type": "null"
               }
             ]
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
           },
           "resources": {
             "items": {
@@ -2189,6 +2522,11 @@
           },
           "slug": {
             "title": "Slug",
+            "type": "string"
+          },
+          "sourceRef": {
+            "default": "",
+            "title": "Sourceref",
             "type": "string"
           },
           "story": {
@@ -2433,6 +2771,118 @@
           "updatedAt"
         ],
         "title": "LocalizedSiteSettingsPublicOut",
+        "type": "object"
+      },
+      "PageDocumentOut": {
+        "description": "Published page document.",
+        "properties": {
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaOut"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PageSectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "locale",
+          "title",
+          "updatedAt",
+          "meta"
+        ],
+        "title": "PageDocumentOut",
+        "type": "object"
+      },
+      "PageListItemOut": {
+        "description": "One published page of a locale.",
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "updatedAt"
+        ],
+        "title": "PageListItemOut",
+        "type": "object"
+      },
+      "PageMetaOut": {
+        "description": "Head metadata lifted from the page's ``page_meta`` block.",
+        "properties": {
+          "seoDescription": {
+            "default": "",
+            "title": "Seodescription",
+            "type": "string"
+          },
+          "seoTitle": {
+            "default": "",
+            "title": "Seotitle",
+            "type": "string"
+          },
+          "socialImage": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Socialimage"
+          }
+        },
+        "title": "PageMetaOut",
+        "type": "object"
+      },
+      "PageSectionOut": {
+        "description": "One visual section: its type and the public projection of its settings.",
+        "properties": {
+          "settings": {
+            "additionalProperties": true,
+            "title": "Settings",
+            "type": "object"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "PageSectionOut",
         "type": "object"
       },
       "PagedArticleListOut": {
@@ -4084,6 +4534,79 @@
         "title": "StorySectionOut",
         "type": "object"
       },
+      "SyncError": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "SyncError",
+        "type": "object"
+      },
+      "SyncIn": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "rev": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rev"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "SyncIn",
+        "type": "object"
+      },
+      "SyncOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "rev": {
+            "title": "Rev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "rev"
+        ],
+        "title": "SyncOut",
+        "type": "object"
+      },
       "TalkDetailOut": {
         "properties": {
           "abstract": {
@@ -4441,6 +4964,254 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/account/close": {
+      "post": {
+        "operationId": "apps_api_public_account_account_close",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Close and anonymize the member's own account"
+      }
+    },
+    "/api/account/csrf": {
+      "get": {
+        "operationId": "apps_api_public_account_account_csrf",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Set the CSRF cookie for member requests"
+      }
+    },
+    "/api/account/email": {
+      "post": {
+        "operationId": "apps_api_public_account_account_email_change",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Ask to move the account to a new address"
+      }
+    },
+    "/api/account/email/confirm": {
+      "post": {
+        "operationId": "apps_api_public_account_account_email_confirm",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Confirm a new email address"
+      }
+    },
+    "/api/account/export": {
+      "get": {
+        "operationId": "apps_api_public_account_account_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Everything the platform holds about the member"
+      }
+    },
+    "/api/account/learning/claim-sync": {
+      "post": {
+        "operationId": "apps_api_public_account_account_claim_sync",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Claim an anonymous progress code"
+      }
+    },
+    "/api/account/learning/enroll": {
+      "post": {
+        "operationId": "apps_api_public_account_account_enroll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Enroll in a published course"
+      }
+    },
+    "/api/account/learning/enrollments": {
+      "get": {
+        "operationId": "apps_api_public_account_account_enrollments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "The member's course enrollments"
+      }
+    },
+    "/api/account/learning/unenroll": {
+      "post": {
+        "operationId": "apps_api_public_account_account_unenroll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Archive a course enrollment"
+      }
+    },
+    "/api/account/login": {
+      "post": {
+        "operationId": "apps_api_public_account_account_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Sign a member in"
+      }
+    },
+    "/api/account/logout": {
+      "post": {
+        "operationId": "apps_api_public_account_account_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Sign a member out"
+      }
+    },
+    "/api/account/me": {
+      "get": {
+        "operationId": "apps_api_public_account_account_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "The signed-in member's account"
+      },
+      "patch": {
+        "operationId": "apps_api_public_account_account_update_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update the member's own profile"
+      }
+    },
+    "/api/account/password": {
+      "post": {
+        "operationId": "apps_api_public_account_account_change_password",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Change the member's own password"
+      }
+    },
+    "/api/account/password/reset": {
+      "post": {
+        "operationId": "apps_api_public_account_account_reset_request",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Ask for a password-reset link"
+      }
+    },
+    "/api/account/password/reset/confirm": {
+      "post": {
+        "operationId": "apps_api_public_account_account_reset_confirm",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Set a new password from a link"
+      }
+    },
+    "/api/account/progress": {
+      "get": {
+        "operationId": "apps_api_public_account_account_progress_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Read the member's learning document"
+      },
+      "put": {
+        "operationId": "apps_api_public_account_account_progress_write",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Replace the member's learning document"
+      }
+    },
+    "/api/account/register": {
+      "post": {
+        "operationId": "apps_api_public_account_account_register",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Register a member account"
+      }
+    },
+    "/api/account/verification/resend": {
+      "post": {
+        "operationId": "apps_api_public_account_account_resend_verification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Re-send the verification mail"
+      }
+    },
+    "/api/account/verify-email": {
+      "post": {
+        "operationId": "apps_api_public_account_account_verify_email",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Confirm a member email address"
+      }
+    },
     "/api/article-redirects/{locale}": {
       "get": {
         "description": "Only expose redirects whose target slug is currently public.",
@@ -5374,6 +6145,360 @@
           }
         },
         "summary": "Get one published landing page by slug"
+      }
+    },
+    "/api/learning/game/{locale}": {
+      "get": {
+        "operationId": "apps_api_api_get_learning_game",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningGameOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Learning game rules, levels and enabled badges for a locale (Learning v2 B4-01)"
+      }
+    },
+    "/api/learning/sync": {
+      "post": {
+        "operationId": "apps_api_public_learning_sync_create_sync",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Store learning progress behind a new random code (Learning v2 P6-06)"
+      }
+    },
+    "/api/learning/sync/{code}": {
+      "delete": {
+        "operationId": "apps_api_public_learning_sync_delete_sync",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Delete synced learning progress (Learning v2 P6-06)"
+      },
+      "get": {
+        "operationId": "apps_api_public_learning_sync_read_sync",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Read synced learning progress (Learning v2 P6-06)"
+      },
+      "put": {
+        "operationId": "apps_api_public_learning_sync_write_sync",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Replace synced learning progress if rev matches (Learning v2 P6-06)"
       }
     },
     "/api/profiles/{locale}": {
@@ -6549,6 +7674,79 @@
           }
         },
         "summary": "Get one published course lesson with ordered neighbors"
+      }
+    },
+    "/api/v1/pages/{locale}": {
+      "get": {
+        "description": "Fail-closed: 404 for an unknown locale; drafts never appear.",
+        "operationId": "apps_api_api_list_pages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PageListItemOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Published pages of a locale"
+      }
+    },
+    "/api/v1/pages/{locale}/{slug}": {
+      "get": {
+        "description": "Fail-closed: 404 unless the page exists, matches the locale and is published.",
+        "operationId": "apps_api_api_get_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDocumentOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "One published page as ordered sections"
       }
     },
     "/api/v1/records/{locale}/resolve": {

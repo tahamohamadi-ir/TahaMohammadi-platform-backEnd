@@ -14,7 +14,8 @@ from apps.media.sniff import mime_family
 
 KIND_LANDING = "landing"
 KIND_STORY = "story"
-VALID_KINDS = (KIND_LANDING, KIND_STORY)
+KIND_PAGE = "page"
+VALID_KINDS = (KIND_LANDING, KIND_STORY, KIND_PAGE)
 
 LANDING_BLOCK_TYPES: list[str] = [
     "hero",
@@ -47,6 +48,7 @@ STORY_BLOCK_TYPES: list[str] = [
     "before_after",
     "slider",
     "divider",
+    "lesson_text",
 ]
 # Backward-compatible alias: landing catalog (existing admin tests).
 BLOCK_TYPES: list[str] = list(LANDING_BLOCK_TYPES)
@@ -63,6 +65,7 @@ BLOCK_TYPE_LABELS_FA: dict[str, str] = {
     "video": "ویدیو",
     "audio": "صوت",
     "math": "فرمول",
+    "lesson_text": "متن درس",
     "code": "کد",
     "table": "جدول",
     "file": "فایل",
@@ -212,6 +215,13 @@ STORY_BLOCK_FIELD_SPECS: list[dict] = [
             {"key": "caption", "label": "شرح", "type": "text"},
         ],
         "mediaFamily": "audio",
+    },
+    {
+        "type": "lesson_text",
+        "required": ["lmd"],
+        "fields": [
+            {"key": "lmd", "label": "متن درس (درس‌نویس: Markdown + LaTeX)", "type": "textarea"},
+        ],
     },
     {
         "type": "math",
@@ -391,6 +401,296 @@ STORY_BLOCK_FIELD_SPECS: list[dict] = [
 
 BLOCK_FIELD_SPECS: list[dict] = LANDING_BLOCK_FIELD_SPECS
 
+# --- Page sections (kind="page") --------------------------------------------
+# One visual section per CompositionSection, one block per section. The block
+# type is the section type. Every visible string of a public page lives in
+# these settings so the owner can edit it from the admin page builder.
+
+
+def _t(key: str, label: str) -> dict:
+    return {"key": key, "label": label, "type": "text"}
+
+
+def _ta(key: str, label: str) -> dict:
+    return {"key": key, "label": label, "type": "textarea"}
+
+
+_MORE_FIELDS = [_t("moreLabel", "برچسب پیوند بیشتر"), _t("moreUrl", "پیوند بیشتر")]
+_CTA_FIELDS = [
+    _t("primaryLabel", "برچسب دکمهٔ اصلی"),
+    _t("primaryUrl", "پیوند دکمهٔ اصلی"),
+    _t("secondaryLabel", "برچسب دکمهٔ دوم"),
+    _t("secondaryUrl", "پیوند دکمهٔ دوم"),
+]
+
+PAGE_BLOCK_TYPES: list[str] = [
+    "page_meta",
+    "page_hero",
+    "featured_work",
+    "domains",
+    "focus_areas",
+    "journey",
+    "journey_path",
+    "publications_list",
+    "writing_list",
+    "rich_text",
+    "pull_quote",
+    "media_split",
+    "cta_band",
+    "contact_links",
+]
+# At most one of each per page (enforced by the admin API).
+PAGE_SINGLETON_BLOCK_TYPES: tuple[str, ...] = ("page_meta", "page_hero")
+PAGE_VIEW_KINDS: tuple[str, ...] = ("bars", "band", "gaps", "eeg", "arm")
+
+PAGE_BLOCK_TYPE_LABELS_FA: dict[str, str] = {
+    "page_meta": "متادیتای صفحه",
+    "page_hero": "هیرو",
+    "featured_work": "کارهای منتخب",
+    "domains": "علاقه‌های پژوهشی",
+    "focus_areas": "محورهای تمرکز",
+    "journey": "مسیر حرفه‌ای",
+    "journey_path": "مسیر من (داستان تعاملی)",
+    "publications_list": "انتشارات",
+    "writing_list": "نوشته‌ها",
+    "rich_text": "متن",
+    "pull_quote": "نقل‌قول",
+    "media_split": "تصویر و متن",
+    "cta_band": "دعوت به اقدام",
+    "contact_links": "راه‌های تماس",
+}
+
+PAGE_BLOCK_FIELD_SPECS: list[dict] = [
+    {
+        "type": "page_meta",
+        "required": [],
+        "fields": [
+            _t("seoTitle", "عنوان برای موتور جست‌وجو"),
+            _ta("seoDescription", "توضیح برای موتور جست‌وجو"),
+            {"key": "socialImageId", "label": "تصویر اشتراک‌گذاری", "type": "media"},
+        ],
+        "mediaFamily": "image",
+    },
+    {
+        "type": "page_hero",
+        "required": ["title"],
+        "fields": [
+            _t("title", "تیتر اصلی"),
+            _t("titleAccent", "عبارت برجسته (بخشی از تیتر)"),
+            _ta("lead", "متن معرفی"),
+            _t("statusLine", "خط وضعیت"),
+            *_CTA_FIELDS,
+            {"key": "mediaId", "label": "تصویر (پرتره)", "type": "media"},
+            {
+                "key": "variant",
+                "label": "چیدمان",
+                "type": "select",
+                "options": ["statement", "portrait", "compact"],
+            },
+            _t("panelChecked", "برچسب اعتبارسنجی پنل"),
+            _t("panelNote", "یادداشت پنل (مثلاً «دادهٔ نمایشی»)"),
+            _t("labelReachable", "برچسب «قابل دسترس»"),
+            _t("labelBlocked", "برچسب «مسدود»"),
+            _t("labelOutOfReach", "برچسب «دور از دسترس»"),
+            _t("labelLive", "برچسب «زنده»"),
+            _t("labelNoData", "برچسب «بدون داده»"),
+            _t("labelFlagged", "برچسب «علامت‌خورده»"),
+            {
+                "key": "views",
+                "label": "نماهای پنل پرسش",
+                "type": "itemList",
+                "minItems": 1,
+                "maxItems": 6,
+                "itemFields": [
+                    {"key": "tab", "label": "عنوان تب", "type": "text", "required": True},
+                    {"key": "question", "label": "پرسش", "type": "text", "required": True},
+                    {"key": "sql", "label": "پرس‌وجو", "type": "textarea", "required": True},
+                    {
+                        "key": "kind",
+                        "label": "نوع نما (bars/band/gaps/eeg/arm)",
+                        "type": "text",
+                        "required": True,
+                    },
+                ],
+            },
+        ],
+        "mediaFamily": "image",
+    },
+    {
+        "type": "featured_work",
+        "required": ["records"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("lead", "توضیح کوتاه"),
+            {"key": "records", "label": "رکوردها", "type": "relatedList"},
+            {
+                "key": "layout",
+                "label": "چیدمان",
+                "type": "select",
+                "options": ["feature", "grid", "list"],
+            },
+            *_MORE_FIELDS,
+            _t("filterAllLabel", "برچسب «همه» در فیلتر"),
+            _t("filterCountTemplate", "متن شمارش (با {n} و {total})"),
+            {
+                "key": "filterAreas",
+                "label": "حوزه‌های فیلتر",
+                "type": "itemList",
+                "minItems": 1,
+                "maxItems": 8,
+                "itemFields": [
+                    {"key": "label", "label": "نام حوزه", "type": "text", "required": True},
+                    {
+                        "key": "slugs",
+                        "label": "slug رکوردها (هر خط یکی)",
+                        "type": "textarea",
+                        "required": True,
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        "type": "domains",
+        "required": ["items"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            {
+                "key": "items",
+                "label": "حوزه‌ها",
+                "type": "itemList",
+                "minItems": 2,
+                "maxItems": 6,
+                "itemFields": [
+                    {"key": "title", "label": "عنوان", "type": "text", "required": True},
+                    {"key": "body", "label": "موارد (هر خط یکی)", "type": "textarea"},
+                    {"key": "url", "label": "پیوند", "type": "text"},
+                ],
+            },
+        ],
+    },
+    {
+        "type": "focus_areas",
+        "required": ["items"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            {
+                "key": "items",
+                "label": "محورها",
+                "type": "itemList",
+                "minItems": 2,
+                "maxItems": 8,
+                "itemFields": [
+                    {"key": "title", "label": "عنوان", "type": "text", "required": True},
+                    {"key": "url", "label": "پیوند", "type": "text"},
+                ],
+            },
+        ],
+    },
+    {
+        "type": "journey",
+        "required": [],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("lead", "توضیح کوتاه"),
+            {"key": "limit", "label": "حداکثر تعداد", "type": "number"},
+            *_MORE_FIELDS,
+        ],
+    },
+    {
+        "type": "journey_path",
+        "required": ["stages"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("lead", "توضیح کوتاه"),
+            {
+                "key": "stages",
+                "label": "مرحله‌ها (از قدیم به جدید)",
+                "type": "itemList",
+                "minItems": 2,
+                "maxItems": 8,
+                "itemFields": [
+                    {
+                        "key": "label",
+                        "label": "یک واژه برای مرحله (مثلاً فضا)",
+                        "type": "text",
+                        "required": True,
+                    },
+                    {"key": "period", "label": "بازهٔ زمانی", "type": "text", "required": True},
+                    {"key": "title", "label": "عنوان", "type": "text", "required": True},
+                    {"key": "org", "label": "سازمان یا دانشگاه", "type": "text"},
+                    {"key": "body", "label": "آنچه انجام دادم", "type": "textarea"},
+                    {"key": "carries", "label": "آنچه به مرحلهٔ بعد بردم", "type": "textarea"},
+                ],
+            },
+            _ta("closing", "جملهٔ پایانی"),
+        ],
+    },
+    {
+        "type": "publications_list",
+        "required": ["records"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("lead", "توضیح کوتاه"),
+            {"key": "records", "label": "رکوردها", "type": "relatedList"},
+            *_MORE_FIELDS,
+        ],
+    },
+    {
+        "type": "writing_list",
+        "required": [],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("lead", "توضیح کوتاه"),
+            {"key": "limit", "label": "حداکثر تعداد", "type": "number"},
+            *_MORE_FIELDS,
+        ],
+    },
+    {
+        "type": "rich_text",
+        "required": ["body"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("body", "متن (Markdown)"),
+            {"key": "width", "label": "عرض", "type": "select", "options": ["prose", "wide"]},
+        ],
+    },
+    {
+        "type": "pull_quote",
+        "required": ["body"],
+        "fields": [_ta("body", "متن"), _t("source", "منبع")],
+    },
+    {
+        "type": "media_split",
+        "required": ["mediaId"],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("body", "متن"),
+            {"key": "mediaId", "label": "تصویر", "type": "media"},
+            _t("caption", "شرح تصویر"),
+            {
+                "key": "mediaSide",
+                "label": "سمت تصویر",
+                "type": "select",
+                "options": ["start", "end"],
+            },
+        ],
+        "mediaFamily": "image",
+    },
+    {
+        "type": "cta_band",
+        "required": ["title"],
+        "fields": [_t("title", "تیتر"), _ta("body", "متن"), *_CTA_FIELDS],
+    },
+    {
+        "type": "contact_links",
+        "required": [],
+        "fields": [_t("heading", "عنوان بخش"), _ta("lead", "توضیح کوتاه")],
+    },
+]
+BLOCK_TYPE_LABELS_FA.update(PAGE_BLOCK_TYPE_LABELS_FA)
+
+
 SECTION_LAYOUT_RATIOS: dict[str, list[str]] = {
     "1col": [""],
     "2col": ["1:1", "1:2", "2:1"],
@@ -475,15 +775,35 @@ def allowed_block_types(kind: str) -> list[str]:
     """Block types accepted for a composition kind."""
     if kind == KIND_STORY:
         return list(STORY_BLOCK_TYPES)
+    if kind == KIND_PAGE:
+        return list(PAGE_BLOCK_TYPES)
     return list(LANDING_BLOCK_TYPES)
 
 
+def _specs_for(kind: str) -> list[dict]:
+    """Field specs of one composition kind (landing is the fallback)."""
+    if kind == KIND_STORY:
+        return STORY_BLOCK_FIELD_SPECS
+    if kind == KIND_PAGE:
+        return PAGE_BLOCK_FIELD_SPECS
+    return LANDING_BLOCK_FIELD_SPECS
+
+
+def _is_safe_link(value: str) -> bool:
+    """Blank, site-relative (one leading slash) or absolute http(s) only."""
+    url = value.strip()
+    if not url:
+        return True
+    if url.startswith("/") and not url.startswith("//"):
+        return True
+    return url.lower().startswith(("http://", "https://"))
+
+
 def _catalog(kind: str) -> tuple[dict[str, dict], dict[str, dict[str, dict]]]:
-    specs = STORY_BLOCK_FIELD_SPECS if kind == KIND_STORY else LANDING_BLOCK_FIELD_SPECS
+    specs = _specs_for(kind)
     spec_by_type = {spec["type"]: spec for spec in specs}
     field_by_type = {
-        spec["type"]: {field["key"]: field for field in spec["fields"]}
-        for spec in specs
+        spec["type"]: {field["key"]: field for field in spec["fields"]} for spec in specs
     }
     return spec_by_type, field_by_type
 
@@ -503,13 +823,9 @@ def _check_media_pk(key: str, value, family: str | None = None) -> None:
         ) from None
     media = Media.objects.filter(pk=pk).only("pk", "mime").first()
     if media is None:
-        raise BlockValidationError(
-            f"Setting '{key}' must reference an existing media id."
-        )
+        raise BlockValidationError(f"Setting '{key}' must reference an existing media id.")
     if family is not None and mime_family(media.mime) != family:
-        raise BlockValidationError(
-            f"Setting '{key}' must reference {family} media."
-        )
+        raise BlockValidationError(f"Setting '{key}' must reference {family} media.")
 
 
 def _check_download_pk(key: str, value) -> None:
@@ -522,9 +838,7 @@ def _check_download_pk(key: str, value) -> None:
             f"Setting '{key}' must reference an existing download id."
         ) from None
     if not Download.objects.filter(pk=pk).exists():
-        raise BlockValidationError(
-            f"Setting '{key}' must reference an existing download id."
-        )
+        raise BlockValidationError(f"Setting '{key}' must reference an existing download id.")
 
 
 def _validate_table_settings(settings: dict) -> None:
@@ -549,17 +863,11 @@ def _validate_table_settings(settings: dict) -> None:
             raise BlockValidationError(f"Setting 'columns[{idx}]' must be an object.")
         extra = sorted(k for k in col if k not in ("key", "label"))
         if extra:
-            raise BlockValidationError(
-                f"Unknown key(s) in 'columns[{idx}]': {', '.join(extra)}."
-            )
+            raise BlockValidationError(f"Unknown key(s) in 'columns[{idx}]': {', '.join(extra)}.")
         if "key" not in col:
-            raise BlockValidationError(
-                f"Missing required field 'key' in 'columns[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'key' in 'columns[{idx}]'.")
         if "label" not in col:
-            raise BlockValidationError(
-                f"Missing required field 'label' in 'columns[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'label' in 'columns[{idx}]'.")
         k = col["key"]
         lbl = col["label"]
         if not isinstance(k, str) or not k.strip():
@@ -578,9 +886,7 @@ def _validate_table_settings(settings: dict) -> None:
     if not isinstance(rows, list):
         raise BlockValidationError("Setting 'rows' must be a list.")
     if len(rows) > TABLE_MAX_ROWS:
-        raise BlockValidationError(
-            f"Setting 'rows' must contain at most {TABLE_MAX_ROWS} rows."
-        )
+        raise BlockValidationError(f"Setting 'rows' must contain at most {TABLE_MAX_ROWS} rows.")
     for idx, row in enumerate(rows):
         if not isinstance(row, dict):
             raise BlockValidationError(f"Setting 'rows[{idx}]' must be an object.")
@@ -605,18 +911,12 @@ def _validate_references_list(key: str, value) -> None:
                 f"Unknown item key(s) in '{key}[{idx}]': {', '.join(extra)}."
             )
         if "label" not in item:
-            raise BlockValidationError(
-                f"Missing required field 'label' in '{key}[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'label' in '{key}[{idx}]'.")
         label = item["label"]
         if not isinstance(label, str) or not label.strip():
-            raise BlockValidationError(
-                f"Item '{key}[{idx}].label' must be a non-empty string."
-            )
+            raise BlockValidationError(f"Item '{key}[{idx}].label' must be a non-empty string.")
         if len(label) > 500:
-            raise BlockValidationError(
-                f"Item '{key}[{idx}].label' must be at most 500 characters."
-            )
+            raise BlockValidationError(f"Item '{key}[{idx}].label' must be at most 500 characters.")
         url = item.get("url")
         if url is not None:
             if not isinstance(url, str):
@@ -629,23 +929,17 @@ def _validate_references_list(key: str, value) -> None:
                     or lower.startswith("data:")
                     or lower.startswith("vbscript:")
                 ):
-                    raise BlockValidationError(
-                        "Reference url has invalid scheme or protocol."
-                    )
+                    raise BlockValidationError("Reference url has invalid scheme or protocol.")
                 if ":" in lower and not (
                     lower.startswith("http://") or lower.startswith("https://")
                 ):
-                    raise BlockValidationError(
-                        "Reference url has invalid scheme or protocol."
-                    )
+                    raise BlockValidationError("Reference url has invalid scheme or protocol.")
                 if not (
                     lower.startswith("http://")
                     or lower.startswith("https://")
                     or url_trimmed.startswith("/")
                 ):
-                    raise BlockValidationError(
-                        "Reference url has invalid scheme or protocol."
-                    )
+                    raise BlockValidationError("Reference url has invalid scheme or protocol.")
 
 
 def _validate_related_list(key: str, value) -> None:
@@ -664,13 +958,9 @@ def _validate_related_list(key: str, value) -> None:
                 f"Unknown item key(s) in '{key}[{idx}]': {', '.join(extra)}."
             )
         if "family" not in item:
-            raise BlockValidationError(
-                f"Missing required field 'family' in '{key}[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'family' in '{key}[{idx}]'.")
         if "id" not in item:
-            raise BlockValidationError(
-                f"Missing required field 'id' in '{key}[{idx}]'."
-            )
+            raise BlockValidationError(f"Missing required field 'id' in '{key}[{idx}]'.")
         family = item["family"]
         if family not in ALLOWED_RELATED_FAMILIES:
             raise BlockValidationError(f"Unknown family '{family}'.")
@@ -718,15 +1008,11 @@ def _validate_item_list(key: str, value, field: dict) -> None:
         )
     allowed_item_keys = {item_field["key"] for item_field in item_fields}
     required_item_keys = [
-        item_field["key"]
-        for item_field in item_fields
-        if item_field.get("required")
+        item_field["key"] for item_field in item_fields if item_field.get("required")
     ]
     for index, item in enumerate(value):
         if not isinstance(item, dict):
-            raise BlockValidationError(
-                f"Setting '{key}[{index}]' must be an object."
-            )
+            raise BlockValidationError(f"Setting '{key}[{index}]' must be an object.")
         extra = sorted(item_key for item_key in item if item_key not in allowed_item_keys)
         if extra:
             raise BlockValidationError(
@@ -759,6 +1045,37 @@ def _validate_item_list(key: str, value, field: dict) -> None:
                     )
 
 
+def _validate_page_items(block_type: str, key: str, items: list) -> None:
+    """Page-only item rules: safe links and a known hero view kind."""
+    for index, item in enumerate(items):
+        url = item.get("url")
+        if isinstance(url, str) and not _is_safe_link(url):
+            raise BlockValidationError(
+                f"Item '{key}[{index}].url' must be a site-relative or http(s) URL."
+            )
+        if block_type == "page_hero" and key == "views" and item.get("kind") not in PAGE_VIEW_KINDS:
+            raise BlockValidationError(
+                f"Item '{key}[{index}].kind' must be one of: {', '.join(PAGE_VIEW_KINDS)}."
+            )
+
+
+def _validate_lesson_text(settings: dict) -> None:
+    from apps.composition.lmd import validate_lmd
+
+    value = settings.get("lmd")
+    if not isinstance(value, str):
+        raise BlockValidationError("Setting 'lmd' must be a string.")
+
+    def media_exists(pk: int) -> bool:
+        return Media.objects.filter(pk=pk).exists()
+
+    issues = validate_lmd(value, media_exists=media_exists)
+    if issues:
+        shown = "; ".join(str(issue) for issue in issues[:5])
+        more = f" (+{len(issues) - 5} more)" if len(issues) > 5 else ""
+        raise BlockValidationError(f"Lesson text is invalid: {shown}{more}")
+
+
 def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING) -> None:
     """Fail-closed validation of a block's ``settings`` dict (raises on error)."""
     if kind not in VALID_KINDS:
@@ -782,6 +1099,9 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
     if block_type == "table":
         _validate_table_settings(settings)
 
+    if block_type == "lesson_text":
+        _validate_lesson_text(settings)
+
     media_fam = spec.get("mediaFamily")
     for key, value in settings.items():
         field = field_by_type[block_type][key]
@@ -790,9 +1110,7 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
             if not isinstance(value, str):
                 raise BlockValidationError(f"Setting '{key}' must be a string.")
             if key in spec["required"] and not value.strip():
-                raise BlockValidationError(
-                    f"Setting '{key}' must not be empty."
-                )
+                raise BlockValidationError(f"Setting '{key}' must not be empty.")
             if block_type == "math" and key == "html" and len(value) > MATH_HTML_MAX_LENGTH:
                 raise BlockValidationError(
                     f"Setting '{key}' must be at most {MATH_HTML_MAX_LENGTH} characters."
@@ -802,16 +1120,14 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
                     f"Setting '{key}' must be at most {CODE_MAX_LENGTH} characters."
                 )
             if block_type == "code" and key == "language" and len(value) > 50:
-                raise BlockValidationError(
-                    f"Setting '{key}' must be at most 50 characters."
-                )
+                raise BlockValidationError(f"Setting '{key}' must be at most 50 characters.")
             if key == "caption" and len(value) > 500:
-                raise BlockValidationError(
-                    f"Setting '{key}' must be at most 500 characters."
-                )
+                raise BlockValidationError(f"Setting '{key}' must be at most 500 characters.")
             if key == "label" and len(value) > 200:
+                raise BlockValidationError(f"Setting '{key}' must be at most 200 characters.")
+            if kind == KIND_PAGE and key.endswith("Url") and not _is_safe_link(value):
                 raise BlockValidationError(
-                    f"Setting '{key}' must be at most 200 characters."
+                    f"Setting '{key}' must be a site-relative or http(s) URL."
                 )
         elif ftype == "number":
             if isinstance(value, bool) or not isinstance(value, int):
@@ -836,6 +1152,8 @@ def validate_block_settings(block_type: str, settings, kind: str = KIND_LANDING)
                 _check_media_pk(key, pk, family=media_fam)
         elif ftype == "itemList":
             _validate_item_list(key, value, field)
+            if kind == KIND_PAGE:
+                _validate_page_items(block_type, key, value)
         elif ftype == "referenceList":
             _validate_references_list(key, value)
         elif ftype == "relatedList":
@@ -851,7 +1169,7 @@ def composition_schema(kind: str = KIND_LANDING) -> dict:
     """Schema metadata sent to the admin SPA (Persian labels)."""
     if kind not in VALID_KINDS:
         kind = KIND_LANDING
-    specs = STORY_BLOCK_FIELD_SPECS if kind == KIND_STORY else LANDING_BLOCK_FIELD_SPECS
+    specs = _specs_for(kind)
     return {
         "kind": kind,
         "blockTypes": [

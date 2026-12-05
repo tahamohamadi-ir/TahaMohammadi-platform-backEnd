@@ -1,0 +1,133 @@
+## What is an inverse?
+
+:::intuition[Intuition]
+To solve $3x=6$, multiply both sides by $\tfrac13$. In $A\mathbf{x}=\mathbf{b}$, we look for a matrix that undoes the effect of $A$. That matrix is the **inverse**.
+:::
+
+:::definition[Definition · Invertible matrix]
+A square matrix $A$ of size $n\times n$ is **invertible** if there is a matrix $B$ such that
+
+$$AB=BA=I_n.$$
+
+This matrix $B$ is unique. It is the **inverse** of $A$, written $A^{-1}$. A square matrix with no inverse is **singular**.
+:::
+
+:::pitfall[Common pitfall]
+An ordinary two-sided matrix inverse requires a square matrix, but being square is insufficient. The matrix $\begin{bmatrix}1&2\\2&4\end{bmatrix}$ is square and singular.
+:::
+
+## The inverse of a 2 × 2 matrix
+
+:::theorem[Rule]
+The matrix $A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$ is invertible if and only if $ad-bc\neq0$, in which case
+
+$$A^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}.$$
+:::
+
+::::example[Worked example]
+Find the inverse of $A=\begin{bmatrix}2&1\\5&3\end{bmatrix}$.
+
+:::solution
+1. Compute $ad-bc=2\cdot3-1\cdot5=1\neq0$, so the matrix is invertible.
+2. Swap $a$ and $d$ and negate $b$ and $c$ to get $A^{-1}=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}$.
+3. Verify by multiplication: $AA^{-1}=\begin{bmatrix}2\cdot3+1\cdot(-5)&2\cdot(-1)+1\cdot2\\5\cdot3+3\cdot(-5)&5\cdot(-1)+3\cdot2\end{bmatrix}=\begin{bmatrix}1&0\\0&1\end{bmatrix}$.
+:::
+::::
+
+## Finding the inverse by Gauss–Jordan elimination
+
+For any square matrix, construct $[\,A\mid I\,]$ and use row operations to reduce the left block to $I$. The right block becomes $A^{-1}$. If an all-zero row appears in the left block, $A$ is singular.
+
+::::example[Worked example]
+Use Gauss–Jordan elimination to find the inverse of $A=\begin{bmatrix}1&2\\1&3\end{bmatrix}$.
+
+:::solution
+1. $\left[\begin{array}{rr|rr}1&2&1&0\\1&3&0&1\end{array}\right]$.
+2. $R_2-R_1$: $\left[\begin{array}{rr|rr}1&2&1&0\\0&1&-1&1\end{array}\right]$.
+3. $R_1-2R_2$: $\left[\begin{array}{rr|rr}1&0&3&-2\\0&1&-1&1\end{array}\right]$.
+4. Therefore $A^{-1}=\begin{bmatrix}3&-2\\-1&1\end{bmatrix}$. To check the product, the first row gives $1\cdot3+2\cdot(-1)=1$ and $1\cdot(-2)+2\cdot1=0$, and the second row gives $[\,0\;\;1\,]$.
+:::
+::::
+
+## Solving a system with the inverse
+
+:::theorem[Rule]
+If $A$ is invertible, the system $A\mathbf{x}=\mathbf{b}$ has the unique solution $\mathbf{x}=A^{-1}\mathbf{b}$.
+:::
+
+For $A=\begin{bmatrix}2&1\\5&3\end{bmatrix}$ and $\mathbf{b}=\begin{bmatrix}4\\11\end{bmatrix}$:
+
+$$\mathbf{x}=\begin{bmatrix}3&-1\\-5&2\end{bmatrix}\begin{bmatrix}4\\11\end{bmatrix}=\begin{bmatrix}12-11\\-20+22\end{bmatrix}=\begin{bmatrix}1\\2\end{bmatrix}.$$
+
+:::theorem[Rules · Properties of inverses]
+$(A^{-1})^{-1}=A$, $(cA)^{-1}=\tfrac1cA^{-1}$ for $c\neq0$, and $(A^T)^{-1}=(A^{-1})^T$. Inverting a product reverses its factor order: $(AB)^{-1}=B^{-1}A^{-1}$.
+:::
+
+## Check your understanding
+
+```quiz
+id: ch2-l03-q1
+type: matrix
+prompt: 'Find the inverse of $\begin{bmatrix}3&2\\4&3\end{bmatrix}$.'
+labels: ['b₁₁', 'b₁₂', 'b₂₁', 'b₂₂']
+answer: [[3, -2], [-4, 3]]
+explain: 'Since $ad-bc=9-8=1$, the inverse is $A^{-1}=\begin{bmatrix}3&-2\\-4&3\end{bmatrix}$.'
+hint: 'Compute $ad-bc$ first.'
+points: 2
+tags: [inverse-2x2]
+```
+
+```quiz
+id: ch2-l03-q2
+type: mcq
+prompt: 'Is $\begin{bmatrix}2&4\\1&2\end{bmatrix}$ invertible?'
+choices: ['Yes', 'No']
+answer: 1
+explain: '$ad-bc=4-4=0$. The first row is twice the second.'
+points: 1
+tags: [singular]
+```
+
+## Practice
+
+::::exercise[Practice problem]
+```quiz
+id: ch2-l03-q3
+type: vector
+prompt: 'Solve $3x+2y=7$ and $4x+3y=10$ using the inverse from the previous check.'
+labels: ['x', 'y']
+answer: [1, 2]
+explain: 'Check: $3+4=7$ and $4+6=10$.'
+points: 2
+tags: [solve-with-inverse]
+```
+
+:::hint
+Use $\mathbf{x}=A^{-1}\mathbf{b}$ with $A^{-1}=\begin{bmatrix}3&-2\\-4&3\end{bmatrix}$ and $\mathbf{b}=\begin{bmatrix}7\\10\end{bmatrix}$.
+:::
+
+:::solution
+The product gives $x=3\cdot7-2\cdot10=1$ and $y=-4\cdot7+3\cdot10=2$.
+:::
+::::
+
+:::summary[Summary]
+- The inverse $A^{-1}$ satisfies $AA^{-1}=A^{-1}A=I$. It exists only for invertible square matrices.
+- For a 2 × 2 matrix, $A^{-1}=\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$ when $ad-bc\neq0$.
+- In general, use Gauss–Jordan elimination to get $[\,A\mid I\,]\to[\,I\mid A^{-1}\,]$.
+- If $A$ is invertible, $A\mathbf{x}=\mathbf{b}$ has the unique solution $A^{-1}\mathbf{b}$.
+:::
+
+```cards
+- id: ch2-l03-c1
+  kind: why
+  q: 'Why does $(AB)^{-1}=B^{-1}A^{-1}$ hold in place of $A^{-1}B^{-1}$?'
+  a: 'Multiplying gives $(AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I$. The last operation applied is the first one undone.'
+- id: ch2-l03-c2
+  kind: cloze
+  q: 'A square matrix with no inverse is {{singular}}.'
+- id: ch2-l03-c3
+  kind: apply
+  q: 'What is the inverse of $\begin{bmatrix}1&1\\0&1\end{bmatrix}$?'
+  a: '$\begin{bmatrix}1&-1\\0&1\end{bmatrix}$'
+```

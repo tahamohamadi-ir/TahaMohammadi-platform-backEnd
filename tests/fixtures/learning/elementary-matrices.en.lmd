@@ -1,0 +1,120 @@
+## A row operation as matrix multiplication
+
+:::intuition[Intuition]
+Every elementary row operation from Chapter 1 can be performed by multiplying from the left. To find the matrix that performs it, apply the same row operation to $I$.
+:::
+
+:::definition[Definition · Elementary matrix]
+An $n\times n$ matrix obtained from $I_n$ by **one** elementary row operation is an **elementary matrix**.
+:::
+
+::::example[Worked example]
+Use matrix multiplication to apply $R_2-3R_1$ to $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$, replacing its second row.
+
+:::solution
+1. Apply the same operation to $I_2$ to get $E=\begin{bmatrix}1&0\\-3&1\end{bmatrix}$.
+2. $EA=\begin{bmatrix}1&2\\3-3&4-6\end{bmatrix}=\begin{bmatrix}1&2\\0&-2\end{bmatrix}$.
+3. This produces the same result as applying $R_2-3R_1$ directly to $A$.
+:::
+::::
+
+:::theorem[Rule]
+Every elementary matrix is invertible. Its inverse performs the **reverse operation**. For example, $E=\begin{bmatrix}1&0\\-3&1\end{bmatrix}$ subtracts $3R_1$ from the second row, and its inverse $\begin{bmatrix}1&0\\3&1\end{bmatrix}$ adds $3R_1$ back.
+:::
+
+## Invertibility and elementary matrices
+
+:::theorem[Rule]
+A square matrix $A$ is invertible exactly when it is a product of elementary matrices. Equivalently, row operations can reduce it to $I$.
+:::
+
+This explains why $[\,A\mid I\,]\to[\,I\mid A^{-1}\,]$ works. If $E_k\cdots E_2E_1A=I$, then $A^{-1}=E_k\cdots E_2E_1=E_k\cdots E_2E_1I$: applying the same row operations to $I$ produces the inverse.
+
+## LU factorization
+
+:::definition[Definition · LU factorization]
+Suppose $A$ can be reduced to an upper triangular matrix $U$ using only additions of multiples of a row to a row below it. Then $A=LU$. The matrix $L$ is lower triangular with ones on the diagonal and elimination multipliers with reversed signs below it.
+:::
+
+::::example[Worked example]
+Find the LU factorization of $A=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ and use it to solve $A\mathbf{x}=\begin{bmatrix}4\\10\end{bmatrix}$.
+
+:::solution
+1. The operation $R_2-3R_1$ gives $U=\begin{bmatrix}1&2\\0&-2\end{bmatrix}$. Store $3$ below the diagonal of $L$ to obtain $L=\begin{bmatrix}1&0\\3&1\end{bmatrix}$.
+2. Verify the factorization: $LU=\begin{bmatrix}1&2\\3&6-2\end{bmatrix}=A$.
+3. First solve $L\mathbf{y}=\mathbf{b}$ by forward substitution: $y_1=4$ and $3\cdot4+y_2=10$, so $y_2=-2$.
+4. Then solve $U\mathbf{x}=\mathbf{y}$ by back substitution: $-2x_2=-2$ gives $x_2=1$, and $x_1+2=4$ gives $x_1=2$.
+5. Check in the original system: $2+2=4$ and $6+4=10$.
+:::
+::::
+
+:::note
+LU is useful when the same coefficient matrix $A$ is paired with several right-hand sides $\mathbf{b}$. Factor the matrix once, then use two triangular solves for each $\mathbf{b}$.
+:::
+
+## Check your understanding
+
+```quiz
+id: ch2-l04-q1
+type: matrix
+prompt: 'Which $2\times2$ elementary matrix swaps two rows ($R_1\leftrightarrow R_2$)?'
+labels: ['e₁₁', 'e₁₂', 'e₂₁', 'e₂₂']
+answer: [[0, 1], [1, 0]]
+explain: 'Apply the same row swap to $I_2$.'
+points: 1
+tags: [elementary]
+```
+
+```quiz
+id: ch2-l04-q2
+type: matrix
+prompt: 'Find the inverse of $E=\begin{bmatrix}1&0\\5&1\end{bmatrix}$.'
+labels: ['f₁₁', 'f₁₂', 'f₂₁', 'f₂₂']
+answer: [[1, 0], [-5, 1]]
+explain: '$E$ adds $5R_1$ to $R_2$. Subtract $5R_1$ to reverse the operation.'
+points: 1
+tags: [elementary-inverse]
+```
+
+## Practice
+
+::::exercise[Practice problem]
+```quiz
+id: ch2-l04-q3
+type: matrix
+prompt: 'For $A=\begin{bmatrix}2&1\\6&5\end{bmatrix}$, find the upper triangular matrix $U$ in the factorization $A=LU$.'
+labels: ['u₁₁', 'u₁₂', 'u₂₁', 'u₂₂']
+answer: [[2, 1], [0, 2]]
+explain: 'The operation $R_2-3R_1$ gives $[\,0\;\;2\,]$, and $L=\begin{bmatrix}1&0\\3&1\end{bmatrix}$.'
+points: 2
+tags: [lu]
+```
+
+:::hint
+Which multiple of the first row should you subtract from the second to make the entry $6$ zero?
+:::
+
+:::solution
+The operation $R_2-3R_1$ gives $[\,6-6\;\;5-3\,]=[\,0\;\;2\,]$, so $U=\begin{bmatrix}2&1\\0&2\end{bmatrix}$ and $L=\begin{bmatrix}1&0\\3&1\end{bmatrix}$. Verify: $LU=\begin{bmatrix}2&1\\6&3+2\end{bmatrix}=A$.
+:::
+::::
+
+:::summary[Summary]
+- An elementary row operation is equivalent to multiplication from the left by its elementary matrix.
+- Elementary matrices are invertible. A square matrix $A$ is invertible exactly when it is a product of elementary matrices.
+- With $A=LU$, eliminate once and then use forward substitution and back substitution for each $\mathbf{b}$.
+:::
+
+```cards
+- id: ch2-l04-c1
+  kind: why
+  q: 'Why does the inverse of an elementary matrix perform the reverse row operation?'
+  a: 'An operation followed by its reverse leaves the matrix unchanged. The product of the two elementary matrices is $I$.'
+- id: ch2-l04-c2
+  kind: cloze
+  q: 'In $A=LU$, the matrix $L$ is {{lower triangular}} and $U$ is upper triangular.'
+- id: ch2-l04-c3
+  kind: apply
+  q: 'What is the $2\times2$ elementary matrix that multiplies the second row by $4$?'
+  a: '$\begin{bmatrix}1&0\\0&4\end{bmatrix}$'
+```

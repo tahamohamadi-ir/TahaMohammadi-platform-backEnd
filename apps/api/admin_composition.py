@@ -26,6 +26,8 @@ from apps.api.admin_common import (
 )
 from apps.composition.blocks import (
     KIND_LANDING,
+    KIND_PAGE,
+    PAGE_SINGLETON_BLOCK_TYPES,
     SECTION_LAYOUT_RATIOS,
     VALID_KINDS,
     BlockValidationError,
@@ -34,12 +36,16 @@ from apps.composition.blocks import (
     validate_block_settings,
 )
 from apps.composition.models import CompositionBlock, CompositionPage, CompositionSection
+from apps.composition.projection import page_slug
+from apps.rebuild.services import enqueue_publication_job
 
 composition_router = Router()
 
 VALID_LOCALES = ("fa", "en")
 VALID_STATUSES = ("draft", "review", "published", "archived")
 KEY_RE = re.compile(r"^[a-z0-9-]+$")
+# kind="page" keys are ``page-<slug>-<locale>`` so the public API can find them.
+PAGE_KEY_RE = re.compile(r"^page-[a-z0-9]+(?:-[a-z0-9]+)*-(fa|en)$")
 MAX_SECTIONS = 50
 MAX_BLOCKS_PER_SECTION = 100
 
@@ -257,6 +263,40 @@ def _serialize_page(page) -> CompositionDetailOut:
     )
 
 
+def _validate_page_structure(sections: list[CompositionSectionUpdateIn]) -> None:
+    """kind="page": one block per one-column section; singleton blocks appear once."""
+    seen: dict[str, int] = {}
+    for i, section in enumerate(sections):
+        if section.layout != "1col" or (section.ratio or "") != "":
+            raise AdminError(
+                400,
+                "VALIDATION",
+                f"sections[{i}] of a page must use the 1col layout.",
+                fields={f"sections[{i}].layout": ["A page section must be 1col."]},
+            )
+        if len(section.blocks) != 1:
+            raise AdminError(
+                400,
+                "VALIDATION",
+                f"sections[{i}] of a page must contain exactly one block.",
+                fields={f"sections[{i}]": ["A page section holds exactly one block."]},
+            )
+        block_type = section.blocks[0].blockType
+        if block_type in PAGE_SINGLETON_BLOCK_TYPES:
+            if block_type in seen:
+                raise AdminError(
+                    400,
+                    "VALIDATION",
+                    f"A page can contain only one '{block_type}' section.",
+                    fields={
+                        f"sections[{i}].blocks[0].blockType": [
+                            f"'{block_type}' already appears in sections[{seen[block_type]}]."
+                        ]
+                    },
+                )
+            seen[block_type] = i
+
+
 def _validate_sections(
     sections: list[CompositionSectionUpdateIn], kind: str = KIND_LANDING
 ) -> None:
@@ -267,6 +307,8 @@ def _validate_sections(
             "VALIDATION",
             f"sections must contain at most {MAX_SECTIONS} entries.",
         )
+    if kind == KIND_PAGE:
+        _validate_page_structure(sections)
     for i, section in enumerate(sections):
         layout = section.layout
         if layout not in SECTION_LAYOUT_RATIOS:
@@ -345,8 +387,15 @@ def composition_list(
     status: str | None = None,
     page: str = "1",
     pageSize: str = "20",
+    kind: str | None = None,
 ):
     _require_admin_otp(request)
+    if kind is not None and kind not in VALID_KINDS:
+        raise AdminError(
+            400,
+            "VALIDATION",
+            f"Invalid kind. Expected one of: {', '.join(VALID_KINDS)}.",
+        )
     if locale is not None and locale not in VALID_LOCALES:
         raise AdminError(
             400,
@@ -367,6 +416,8 @@ def composition_list(
         qs = qs.filter(locale=locale)
     if status is not None:
         qs = qs.filter(status=status)
+    if kind is not None:
+        qs = qs.filter(kind=kind)
     if q is not None:
         qs = qs.filter(Q(key__icontains=q) | Q(title__icontains=q))
 
@@ -424,6 +475,15 @@ def composition_create(request, payload: CompositionCreateIn):
         raise AdminError(400, "VALIDATION", "key must match ^[a-z0-9-]+$.")
     if not title:
         raise AdminError(400, "VALIDATION", "title must not be empty.")
+    if payload.kind == KIND_PAGE:
+        match = PAGE_KEY_RE.fullmatch(key)
+        if match is None or match.group(1) != payload.locale:
+            raise AdminError(
+                400,
+                "VALIDATION",
+                "A page key must be 'page-<slug>-<locale>' and end with the page locale.",
+                fields={"key": ["Expected page-<slug>-<locale>."]},
+            )
     if CompositionPage.objects.filter(key=key).exists():
         raise AdminError(409, "DUPLICATE", "A page with this key already exists.")
     try:
@@ -488,6 +548,11 @@ def composition_update(request, page_id: int, payload: CompositionUpdateIn):
                 page.status = payload.status
             if payload.sections is not None:
                 _validate_sections(payload.sections, kind=page.kind)
+                # Editor copy: edits to a published story save as draft until
+                # the next explicit publish. A section replace that does not
+                # send status=published must not rewrite the live snapshot.
+                if page.status == "published" and payload.status != "published":
+                    page.status = "draft"
                 page.sections.all().delete()
                 for position, section in enumerate(payload.sections):
                     new_section = CompositionSection.objects.create(
@@ -553,6 +618,18 @@ def composition_update(request, page_id: int, payload: CompositionUpdateIn):
                     if getattr(request.user, "is_authenticated", False)
                     else None,
                 )
+                if page.kind == KIND_PAGE:
+                    # Publishing a page changes the static site: queue a rebuild
+                    # for its public path (dispatched after this transaction).
+                    slug = page_slug(page)
+                    enqueue_publication_job(
+                        locale=page.locale,
+                        requested_revision=_serialize_updated_at(page.updated_at),
+                        affected_paths=[
+                            f"/{page.locale}/" if slug == "home" else f"/{page.locale}/{slug}/"
+                        ],
+                        removal_state="not_requested",
+                    )
     except CompositionPage.DoesNotExist:
         raise AdminError(404, "NOT_FOUND", "Composition page not found.") from None
     page = CompositionPage.objects.prefetch_related("sections__blocks").get(pk=page.pk)

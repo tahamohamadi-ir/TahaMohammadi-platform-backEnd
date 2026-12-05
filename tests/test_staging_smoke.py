@@ -199,7 +199,7 @@ def test_admin_session_mfa_content_preview_media_smoke(
     assert expired.status_code == 401
     assert expired.json()["code"] == "AUTH_REQUIRED"
 
-    # 8. Re-sign-in with the valid TOTP second factor.
+    # 8. Re-sign-in; the TOTP field is still accepted but no longer checked.
     client = _csrf_client()
     device = TOTPDevice.objects.get(user=admin_user, confirmed=True)
     # The confirm step consumed this step's code (last_t replay guard); the
@@ -207,7 +207,9 @@ def test_admin_session_mfa_content_preview_media_smoke(
     second = _login(client, otp_token=_device_totp(device, offset_steps=1))
     assert second.status_code == 200
     assert second.json()["mfaEnrolled"] is True
-    assert second.json()["otpVerified"] is True
+    # Second factor removed 2026-12-05: the code is accepted and ignored, and
+    # the session is never marked OTP-verified.
+    assert second.json()["otpVerified"] is False
     _refresh_csrf(client)  # login() rotated the CSRF secret
 
     # 9. CMS content mutation through the guarded API.
@@ -272,11 +274,12 @@ def test_admin_session_mfa_content_preview_media_smoke(
     assert after.status_code == 401
     assert AuditLog.objects.filter(action="admin.logout").exists()
 
-    # 13. With MFA enrolled, sign-in without the second factor is refused
-    # (checked last: a failed device verify starts a throttle cooldown).
-    denied = _login(_csrf_client())
-    assert denied.status_code == 401
-    assert denied.json()["code"] == "AUTH_FAILED"
+    # 13. With MFA enrolled, sign-in without a second factor now succeeds:
+    # the requirement was removed on 2026-12-05 (owner decision).
+    allowed = _login(_csrf_client())
+    assert allowed.status_code == 200
+    assert allowed.json()["mfaEnrolled"] is True
+    assert allowed.json()["otpVerified"] is False
 
 
 @pytest.mark.django_db

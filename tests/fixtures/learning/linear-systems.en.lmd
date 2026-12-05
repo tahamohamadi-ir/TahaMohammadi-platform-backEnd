@@ -1,0 +1,156 @@
+## What is a linear equation?
+
+:::intuition[Intuition]
+A linear equation adds constant multiples of its variables. Each variable appears only to the first power. Variables are never multiplied together or placed inside a root, a trigonometric function, or an exponent.
+
+$3x+2y=7$ is linear. $xy=2$ and $x^2+y=1$ are nonlinear.
+:::
+
+:::definition[Definition · Linear equation]
+A **linear equation** in $n$ variables $x_1,\dots,x_n$ has the form
+
+$$a_1x_1+a_2x_2+\cdots+a_nx_n=b$$
+
+The numbers $a_1,\dots,a_n$ are the **coefficients**, and $b$ is the **constant term**. All of these numbers are real.
+:::
+
+```quiz
+id: ch1-l01-q1
+type: multi
+prompt: 'Which equations are linear? Select all that apply.'
+choices:
+  - '$2x-3y=5$'
+  - '$xy+z=1$'
+  - '$\sqrt{2}\,x_1+x_2=\pi$'
+  - '$x^2=4$'
+answer: [0, 2]
+explain: '$\sqrt{2}$ and $\pi$ are constants, so the third equation is linear too. The terms $xy$ and $x^2$ are nonlinear.'
+points: 1
+tags: [linear-equation]
+```
+
+## Solutions and solution sets
+
+:::definition[Definition · Solution]
+An ordered list of numbers $s_1,\dots,s_n$ is a **solution** if substituting $x_1=s_1,\dots,x_n=s_n$ makes the equation true. The **solution set** contains all such lists.
+:::
+
+The equation $2x+y=4$ has infinitely many solutions. To describe them all, let one variable vary freely. If $y=t$, then $x=2-\tfrac{t}{2}$. This gives a **parametric description** of the solution set:
+
+$$x=2-\tfrac{t}{2},\qquad y=t,\qquad t\in\mathbb{R}.$$
+
+:::example[Check the result]
+For $t=0$, the solution is $(2,0)$ and $2\cdot2+0=4$. For $t=2$, the solution is $(1,2)$ and $2\cdot1+2=4$.
+:::
+
+:::note
+The same solution set can have different parameterizations. If you let $x=s$ vary freely, you get $y=4-2s$. Both descriptions trace the same line.
+:::
+
+## Three possible outcomes for a system
+
+A **linear system** is a set of linear equations in shared variables. In two dimensions, each nondegenerate equation represents a line. A solution lies on every line at once.
+
+:::stage
+```widget lines
+id: ch1-l01-s3
+eqs:
+  - [1, 1, 3]
+  - [1, -1, 1]
+```
+:::
+
+Set the $a_2$ slider to $-1$. The lines become parallel and have no point in common. Then set $c_2$ to $-3$. The two lines coincide.
+
+:::theorem[Rule]
+A linear system has exactly one of these outcomes: **one solution**, **infinitely many solutions**, or **no solution**. A system with at least one solution is **consistent**. A system with no solution is **inconsistent**.
+:::
+
+## Example: solving by substitution
+
+::::example[Worked example]
+Solve the system $x+y=3$ and $x-y=1$.
+
+:::solution
+1. Rearrange the second equation to get $x=1+y$.
+2. Substitute into the first equation: $(1+y)+y=3$, so $2y=2$ and $y=1$.
+3. Substitute back into $x=1+y$ to get $x=2$.
+4. Check: $2+1=3$ and $2-1=1$. The unique solution is $(2,1)$, the intersection shown in the interactive diagram.
+:::
+::::
+
+:::pitfall[Common pitfall]
+If elimination gives a contradiction such as $0=5$, the system is inconsistent. An identity such as $0=0$ tells you that a row adds no constraint. Check the remaining equations to decide whether a variable is free.
+:::
+
+## Check your understanding
+
+```quiz
+id: ch1-l01-q2
+type: vector
+prompt: 'Solve the system $2x+y=5$ and $x-y=1$.'
+labels: ['x', 'y']
+answer: [2, 1]
+explain: 'Add the equations to get $3x=6$, so $x=2$ and $y=1$.'
+hint: 'Add the equations to eliminate $y$.'
+points: 2
+tags: [substitution]
+```
+
+```quiz
+id: ch1-l01-q3
+type: mcq
+prompt: 'How many solutions does the system $x+2y=4$ and $2x+4y=8$ have?'
+choices: ['One solution', 'No solution', 'Infinitely many solutions']
+answer: 2
+explain: 'The second equation doubles the first. Both describe the same line.'
+points: 1
+tags: [cases]
+```
+
+## Practice
+
+::::exercise[Practice problem]
+```quiz
+id: ch1-l01-q4
+type: mcq
+prompt: 'What can you conclude about the system $x-2y=3$ and $-2x+4y=1$?'
+choices: ['Consistent with one solution', 'Consistent with infinitely many solutions', 'Inconsistent']
+answer: 2
+explain: 'The lines are parallel and distinct.'
+points: 2
+tags: [cases, consistency]
+```
+
+:::hint
+Compare the coefficients of $x$ and $y$ in the two equations.
+:::
+
+:::hint
+Multiply the first equation by $-2$ and compare it with the second.
+:::
+
+:::solution
+Multiplying the first equation by $-2$ gives $-2x+4y=-6$. The left-hand sides match, but the right-hand sides are $-6$ and $1$. This would require $-6=1$. The system is inconsistent, and the lines are parallel.
+:::
+::::
+
+:::summary[Summary]
+- A linear equation adds constant multiples of first-power variables.
+- A parameter can describe the solution set when there are infinitely many solutions.
+- A linear system has one solution, no solution, or infinitely many solutions. For two lines, these outcomes correspond to intersection, distinct parallel lines, and coincident lines.
+:::
+
+```cards
+- id: ch1-l01-c1
+  kind: why
+  q: 'Why can a linear system never have exactly two solutions?'
+  a: 'If it has two solutions, every point on the segment between them is also a solution, so there are infinitely many.'
+- id: ch1-l01-c2
+  kind: cloze
+  q: 'A system with no solution is {{inconsistent}}.'
+- id: ch1-l01-c3
+  kind: apply
+  q: 'Give a parametric description of the solutions to $x-y=2$.'
+  a: '$y=t$ and $x=2+t$ for every real $t$.'
+```

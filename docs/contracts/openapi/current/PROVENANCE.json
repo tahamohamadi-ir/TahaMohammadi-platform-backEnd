@@ -5,23 +5,23 @@
   },
   "artifacts": {
     "admin-openapi.json": {
-      "paths": 80,
-      "sha256": "e1c580ce7f36113ae04d263e464c427f6bee1dde639dfa31e3cff6a04b6663bd",
+      "paths": 111,
+      "sha256": "4357af7a11ebdcfb5108a075348d5cea19208cf46faf8702045f44c66fef5de5",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
-      "operations": 162,
-      "sha256": "faf3ea5ce492539eaf00bb5e7ce919464a4cfbe22b58cddc27c797ae1787b913"
+      "operations": 230,
+      "sha256": "e5eed86157f69ad581fc5033b318057e14bad7543e69e4f9bd00358013597bb0"
     },
     "public-openapi.json": {
-      "paths": 51,
-      "sha256": "bead273e13a6296030e3255b4a527e956cac8c09ccfff6b2c056df61bbf42139",
+      "paths": 75,
+      "sha256": "5fca98bf684bf35285462e9286bfd75b5f13a744f8b3048551620611e024f9ee",
       "version": "0.4.0"
     }
   },
   "command": "python scripts/export_openapi.py",
   "djangoSettingsModule": "config.settings.development",
-  "generatedAtUtc": "2026-11-01T17:25:58.216162+00:00",
-  "sourceCommit": "f8d7f6cf0e2bf2e110643fbded4f1268a179e65a",
+  "generatedAtUtc": "2026-12-05T18:36:37.834852+00:00",
+  "sourceCommit": "8236bf2f6a7310dd6b1f39093e6827daa9859c4b",
   "status": "source-generated-unaccepted"
 }

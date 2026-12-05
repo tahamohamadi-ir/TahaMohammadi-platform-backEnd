@@ -68,6 +68,10 @@ def apply_lifecycle_side_effects(
         item.published_at = timezone.now()
 
 
+# Learning v2 B1-07: publishing these asks GitHub to rebuild the public site.
+SITE_BUILD_ENTITIES = frozenset({"course", "lesson"})
+
+
 def transition_item(
     item,
     *,
@@ -100,6 +104,15 @@ def transition_item(
             "DUPLICATE",
             "A record with this locale and slug already exists.",
         ) from exc
+
+    if entity in SITE_BUILD_ENTITIES and (old_status == "published") != (
+        to_status == "published"
+    ):
+        from apps.rebuild.github_dispatch import request_site_build_on_commit
+
+        request_site_build_on_commit(
+            f"{entity} {getattr(item, 'slug', item.pk)}: {old_status}->{to_status}"
+        )
 
     clipped = (reason or "").strip()[:TRANSITION_REASON_MAX]
     detail = f"reason={clipped}"

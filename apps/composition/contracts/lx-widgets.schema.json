@@ -1,0 +1,1051 @@
+{
+  "version": 1,
+  "widgets": [
+    {
+      "name": "vectors",
+      "status": "ready",
+      "phase": 1,
+      "label": {
+        "fa": "بردارها و ترکیب خطی",
+        "en": "Vectors and combinations"
+      },
+      "element": "lx-vectors",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "u": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "v": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "c": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "target": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "lattice": { "type": "boolean" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget vectors\nid: vec-new\nu: [2, 1]\nv: [-1, 2]\nc: [1, 1]\n```\n:::\n"
+    },
+    {
+      "name": "lines",
+      "status": "ready",
+      "phase": 1,
+      "label": { "fa": "دو خط و جواب دستگاه", "en": "Two lines and a system" },
+      "element": "lx-lines",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "eqs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] },
+              "minItems": 3,
+              "maxItems": 3,
+              "x-ui": "vector"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "x-ui": "matrix",
+            "description": "rows [a, b, c] for ax + by = c"
+          },
+          "edit": { "type": "boolean" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget lines\nid: lines-new\neqs:\n  - [1, 1, 3]\n  - [1, -1, 1]\n```\n:::\n"
+    },
+    {
+      "name": "rowops",
+      "status": "ready",
+      "phase": 3,
+      "label": { "fa": "عملیات سطری", "en": "Row operations" },
+      "element": "lx-rowops",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "matrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] }
+            },
+            "minItems": 1,
+            "x-ui": "matrix"
+          },
+          "augment": { "type": "boolean" },
+          "goal": { "enum": ["ref", "rref", "det", "none"] },
+          "script": {
+            "type": "array",
+            "items": { "type": "string" },
+            "x-ui": "list",
+            "description": "swap i j · scale i k · add i j k"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget rowops\nid: rowops-new\nmatrix: [[1, 2, 3], [2, 5, 8]]\naugment: true\ngoal: rref\n```\n:::\n"
+    },
+    {
+      "name": "matrix2d",
+      "status": "ready",
+      "phase": 3,
+      "label": {
+        "fa": "ماتریس به‌عنوان تبدیل صفحه",
+        "en": "Matrix as a map of the plane"
+      },
+      "element": "lx-matrix2d",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "matrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] }
+            },
+            "minItems": 2,
+            "x-ui": "matrix",
+            "maxItems": 2
+          },
+          "editable": { "type": "boolean" },
+          "show": {
+            "type": "array",
+            "items": {
+              "enum": ["grid", "unit-square", "basis", "det", "eigen"]
+            },
+            "x-ui": "list"
+          },
+          "presets": {
+            "description": "list of { label, matrix }",
+            "x-ui": "yaml"
+          },
+          "goal": { "description": "{ matrix, tol }", "x-ui": "yaml" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "presets"],
+      "snippet": ":::stage\n```widget matrix2d\nid: m2-new\nmatrix: [[2, 1], [0, 1]]\neditable: true\nshow: [grid, unit-square, basis, det]\n```\n:::\n"
+    },
+    {
+      "name": "matmul",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "ضرب ماتریس‌ها", "en": "Matrix product" },
+      "element": "lx-matmul",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "a": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] }
+            },
+            "minItems": 1,
+            "x-ui": "matrix"
+          },
+          "b": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] }
+            },
+            "minItems": 1,
+            "x-ui": "matrix"
+          },
+          "names": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "fill": { "type": "boolean" },
+          "compose": { "type": "boolean" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget matmul\nid: mm-new\na: [[1, 2], [3, 4]]\nb: [[0, 1], [1, 0]]\n```\n:::\n"
+    },
+    {
+      "name": "cofactor",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "بسط کوفاکتوری", "en": "Cofactor expansion" },
+      "element": "lx-cofactor",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "matrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] }
+            },
+            "minItems": 1,
+            "x-ui": "matrix"
+          },
+          "along": {
+            "enum": ["best", "r1", "r2", "r3", "r4", "c1", "c2", "c3", "c4"]
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget cofactor\nid: cof-new\nmatrix: [[1, 2, 0], [3, -1, 2], [0, 1, 4]]\n```\n:::\n"
+    },
+    {
+      "name": "planes3d",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "سه صفحه در فضا", "en": "Three planes in space" },
+      "element": "lx-planes3d",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "planes": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": ["number", "string"] },
+              "minItems": 4,
+              "maxItems": 4,
+              "x-ui": "vector"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "x-ui": "matrix",
+            "description": "rows [a, b, c, d] for ax + by + cz = d"
+          },
+          "box": { "type": "number" },
+          "yaw": { "type": "number" },
+          "pitch": { "type": "number" },
+          "labels": {
+            "type": "array",
+            "items": { "type": "string" },
+            "x-ui": "list"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "labels"],
+      "snippet": ":::stage\n```widget planes3d\nid: p3-new\nplanes: [[1, 1, 1, 3], [1, -1, 0, 0], [0, 1, -1, 1]]\n```\n:::\n"
+    },
+    {
+      "name": "plot",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "نمودار تابع", "en": "Function plot" },
+      "element": "lx-plot",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "fns": {
+            "description": "1–4 functions of x: \"a*x^2\" or { f, label }",
+            "x-ui": "yaml"
+          },
+          "params": {
+            "description": "name: [min, max, step, default]",
+            "x-ui": "yaml"
+          },
+          "x": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "y": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "points": {
+            "description": "[x, y, label] rows; expressions allowed",
+            "x-ui": "yaml"
+          },
+          "shade": { "description": "{ fn, from, to }", "x-ui": "yaml" },
+          "trace": { "description": "{ fn, var }", "x-ui": "yaml" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "fns"],
+      "snippet": ":::stage\n```widget plot\nid: plot-new\nfns: [\"a*x^2 + b\"]\nparams: { a: [-2, 2, 0.5, 1], b: [-3, 3, 1, 0] }\nx: [-3, 3]\n```\n:::\n"
+    },
+    {
+      "name": "formula",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "فرمول زنده", "en": "Live formula" },
+      "element": "lx-formula",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "tex": {
+            "type": "string",
+            "x-ui": "expr",
+            "description": "\\var{a} shows a live value"
+          },
+          "symbols": { "description": "list of { tex, text }", "x-ui": "yaml" }
+        },
+        "required": ["id", "tex"],
+        "additionalProperties": false
+      },
+      "translatable": ["symbols"],
+      "snippet": ":num[2]{#a min=0 max=5}\n\n```widget formula\nid: f-new\ntex: 'y = \\var{a}x'\n```\n"
+    },
+    {
+      "name": "hotspot",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "کلیک روی تصویر", "en": "Tap the picture" },
+      "element": "lx-hotspot",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "prompt": {
+            "type": "string",
+            "x-label": { "fa": "پرسش", "en": "Prompt" }
+          },
+          "media": { "type": ["number", "string"] },
+          "diagram": {
+            "description": "a diagram spec: { view, items }",
+            "x-ui": "yaml"
+          },
+          "regions": {
+            "description": "list of { id, rect: [x, y, w, h] | poly, label } in %",
+            "x-ui": "yaml"
+          },
+          "answer": { "type": ["string", "array"] },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id", "regions", "answer"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "prompt", "regions"],
+      "snippet": ":::stage\n```widget hotspot\nid: hs-new\nprompt: \"Tap the tip of u\"\ndiagram: { view: [0, 4, 0, 4], items: [{ vector: [3, 1], label: u }] }\nregions: [{ id: tip, rect: [65, 55, 20, 20], label: \"tip\" }]\nanswer: tip\n```\n:::\n"
+    },
+    {
+      "name": "brainmap",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "نقشهٔ مغز", "en": "Brain map" },
+      "element": "lx-brainmap",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "view": {
+            "enum": [
+              "lateral",
+              "medial",
+              "eeg1020",
+              "eye",
+              "ear",
+              "pathway",
+              "deep"
+            ],
+            "description": "side view, midline cut, 10–20 electrode sites, eye section, ear section, visual pathway from below, or deep (lobes lifted off the inner structures)"
+          },
+          "mode": { "enum": ["explore", "quiz"] },
+          "prompt": {
+            "type": "string",
+            "x-label": { "fa": "پرسش", "en": "Prompt" }
+          },
+          "regions": {
+            "description": "list of atlas ids or { id, label, note }; label needed except for eeg1020",
+            "x-ui": "yaml"
+          },
+          "arrows": {
+            "description": "list of { from, to, label } between region ids",
+            "x-ui": "yaml"
+          },
+          "questions": {
+            "description": "quiz mode: list of { prompt, answer: region id(s) }",
+            "x-ui": "yaml"
+          },
+          "explode": {
+            "type": "boolean",
+            "description": "a button pulls the parts apart (lateral, medial, eye, ear, deep)"
+          },
+          "flow": {
+            "type": "boolean",
+            "description": "signals travel along the arrows and the pathway fibres"
+          },
+          "measure": {
+            "type": "boolean",
+            "description": "eeg1020: the 10% / 20% measuring lines, animated"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": [
+        "caption",
+        "alt",
+        "prompt",
+        "regions",
+        "arrows",
+        "questions"
+      ],
+      "snippet": ":::stage\n```widget brainmap\nid: bm-new\nview: lateral\nmode: quiz\nregions:\n  - { id: frontal, label: \"Frontal lobe\" }\n  - { id: occipital, label: \"Occipital lobe\" }\nquestions:\n  - { prompt: \"Where is vision processed first?\", answer: occipital }\n```\n:::\n"
+    },
+    {
+      "name": "signal",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "سیگنال", "en": "Signal" },
+      "element": "lx-signal",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "components": {
+            "description": "1–6 sines: { f (Hz), a, phase, label }",
+            "x-ui": "yaml"
+          },
+          "noise": { "type": "number" },
+          "duration": { "type": "number", "description": "seconds, 0.5–4" },
+          "view": { "enum": ["time", "spectrum", "both"] },
+          "bands": { "type": "boolean" },
+          "sweep": {
+            "type": "boolean",
+            "description": "a cursor sweeps the trace like an EEG monitor"
+          },
+          "stack": {
+            "type": "boolean",
+            "description": "each sine on its own row above their sum, built up in turn"
+          },
+          "filter": {
+            "enum": [
+              "none",
+              "delta",
+              "theta",
+              "alpha",
+              "beta",
+              "gamma",
+              "notch",
+              "lowpass",
+              "highpass"
+            ]
+          },
+          "cutoff": {
+            "type": "number",
+            "description": "Hz, for lowpass and highpass"
+          },
+          "line": {
+            "type": "number",
+            "description": "mains frequency, 50 or 60 Hz"
+          },
+          "artifacts": {
+            "type": "array",
+            "items": { "enum": ["blink", "line", "muscle"] },
+            "x-ui": "list"
+          },
+          "sampling": {
+            "type": "number",
+            "description": "sampling rate in Hz"
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "amps",
+                "freqs",
+                "noise",
+                "filter",
+                "artifacts",
+                "sampling"
+              ]
+            },
+            "x-ui": "list"
+          },
+          "fmax": { "type": "number" },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id", "components"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "components"],
+      "snippet": ":::stage\n```widget signal\nid: sig-new\ncomponents:\n  - { f: 10, a: 2, label: \"alpha\" }\n  - { f: 20, a: 1 }\nnoise: 0.3\nbands: true\n```\n:::\n"
+    },
+    {
+      "name": "lif",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "نورون LIF", "en": "LIF neuron" },
+      "element": "lx-lif",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "current": { "type": "number", "description": "input current (nA)" },
+          "range": {
+            "type": "array",
+            "items": { "type": ["number", "string"] },
+            "minItems": 2,
+            "maxItems": 2,
+            "x-ui": "vector"
+          },
+          "tau": {
+            "type": "number",
+            "description": "membrane time constant (ms)"
+          },
+          "r": { "type": "number", "description": "resistance (MΩ)" },
+          "vrest": { "type": "number" },
+          "vth": { "type": "number" },
+          "vreset": { "type": "number" },
+          "refractory": { "type": "number", "description": "ms" },
+          "duration": { "type": "number", "description": "ms" },
+          "input": { "enum": ["constant", "step"] },
+          "noise": { "type": "number" },
+          "fi": { "type": "boolean" },
+          "controls": {
+            "type": "array",
+            "items": { "enum": ["current", "tau", "threshold", "noise"] },
+            "x-ui": "list"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget lif\nid: lif-new\ncurrent: 2\nrange: [0, 4]\nfi: true\n```\n:::\n"
+    },
+    {
+      "name": "erp",
+      "status": "ready",
+      "phase": 7,
+      "label": { "fa": "میانگین‌گیری ERP", "en": "ERP averaging" },
+      "element": "lx-erp",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "trials": {
+            "type": "number",
+            "description": "how many trials (2–400)"
+          },
+          "noise": { "type": "number", "description": "ongoing EEG size (µV)" },
+          "start": {
+            "type": "number",
+            "description": "trials averaged in the static figure (default all)"
+          },
+          "peaks": {
+            "description": "list of { t (ms), a (µV), w (ms), label }; default P1, N1, P3",
+            "x-ui": "yaml"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ":::stage\n```widget erp\nid: erp-new\ntrials: 64\nnoise: 10\n```\n:::\n"
+    },
+    {
+      "name": "gridworld",
+      "status": "planned",
+      "phase": 7,
+      "label": { "fa": "دنیای شبکه‌ای", "en": "Grid world" },
+      "element": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" }
+        }
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ""
+    },
+    {
+      "name": "payoff",
+      "status": "planned",
+      "phase": 7,
+      "label": { "fa": "ماتریس بازده", "en": "Payoff matrix" },
+      "element": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" }
+        }
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ""
+    },
+    {
+      "name": "consensus",
+      "status": "planned",
+      "phase": 7,
+      "label": { "fa": "اجماع", "en": "Consensus" },
+      "element": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" }
+        }
+      },
+      "translatable": ["caption", "alt"],
+      "snippet": ""
+    }
+  ],
+  "fences": [
+    {
+      "name": "widget",
+      "label": { "fa": "ویجت", "en": "Widget" },
+      "element": null,
+      "translatable": [],
+      "snippet": ""
+    },
+    {
+      "name": "quiz",
+      "label": { "fa": "پرسش", "en": "Quiz" },
+      "element": "lx-quiz",
+      "translatable": [
+        "prompt",
+        "choices",
+        "hint",
+        "explain",
+        "feedback",
+        "labels",
+        "items",
+        "left",
+        "right",
+        "lines",
+        "model"
+      ],
+      "snippet": "```quiz\nid: q-new\ntype: mcq\nprompt: \"?\"\nchoices: [\"A\", \"B\", \"C\"]\nanswer: 0\n```\n"
+    },
+    {
+      "name": "cards",
+      "label": { "fa": "کارت‌های مرور", "en": "Review cards" },
+      "element": "lx-cards",
+      "translatable": ["q", "a"],
+      "snippet": "```cards\n- id: c-new\n  kind: why\n  q: \"?\"\n  a: \"…\"\n```\n"
+    },
+    {
+      "name": "conceptmap",
+      "label": { "fa": "نقشهٔ مفهومی", "en": "Concept map" },
+      "element": "lx-conceptmap",
+      "translatable": ["nodes", "edges"],
+      "snippet": "```conceptmap\nnodes:\n  - { id: a, label: \"A\" }\n  - { id: b, label: \"B\" }\nedges:\n  - [a, b]\n```\n"
+    },
+    {
+      "name": "diagram",
+      "label": { "fa": "شکل ایستا", "en": "Static figure" },
+      "element": null,
+      "translatable": ["caption", "alt", "items"],
+      "snippet": "```diagram\nid: g-new\nview: [-1, 4, -1, 4]\nitems:\n  - { grid: 1 }\n  - { axis: true }\n  - { vector: [3, 1], label: \"u\" }\nalt: \"…\"\n```\n"
+    },
+    {
+      "name": "derive",
+      "label": { "fa": "اشتقاق گام‌به‌گام", "en": "Step-by-step derivation" },
+      "element": "lx-derive",
+      "translatable": ["steps"],
+      "snippet": "```derive\nid: d-new\nsteps:\n  - tex: \"a = b\"\n    note: \"…\"\n  - tex: \"= c\"\n    note: \"…\"\n```\n"
+    },
+    {
+      "name": "chart",
+      "label": { "fa": "نمودار داده", "en": "Data chart" },
+      "element": null,
+      "translatable": ["caption", "alt", "x", "series"],
+      "snippet": "```chart\nid: ch-new\nkind: bar\nx: [\"A\", \"B\", \"C\"]\nseries:\n  - { name: \"data\", values: [1, 3, 2] }\nalt: \"…\"\n```\n"
+    }
+  ],
+  "quizTypes": [
+    {
+      "name": "mcq",
+      "label": { "fa": "چندگزینه‌ای", "en": "Multiple choice" },
+      "needsAnswer": true,
+      "needsChoices": true,
+      "snippet": "```quiz\nid: q-mcq\ntype: mcq\nprompt: \"?\"\nchoices: [\"A\", \"B\"]\nanswer: 0\n```\n"
+    },
+    {
+      "name": "multi",
+      "label": { "fa": "چند جواب درست", "en": "Select all" },
+      "needsAnswer": true,
+      "needsChoices": true,
+      "snippet": "```quiz\nid: q-multi\ntype: multi\nprompt: \"?\"\nchoices: [\"A\", \"B\", \"C\"]\nanswer: [0, 2]\n```\n"
+    },
+    {
+      "name": "tf",
+      "label": { "fa": "درست / نادرست", "en": "True or false" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-tf\ntype: tf\nprompt: \"?\"\nanswer: true\n```\n"
+    },
+    {
+      "name": "numeric",
+      "label": { "fa": "عددی", "en": "Number" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-num\ntype: numeric\nprompt: \"?\"\nanswer: 4\ntol: 0.01\n```\n"
+    },
+    {
+      "name": "vector",
+      "label": { "fa": "بردار", "en": "Vector" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-vec\ntype: vector\nprompt: \"?\"\nlabels: [\"x\", \"y\"]\nanswer: [1, 2]\n```\n"
+    },
+    {
+      "name": "matrix",
+      "label": { "fa": "ماتریس", "en": "Matrix" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-mat\ntype: matrix\nprompt: \"?\"\nanswer: [[1, 0], [0, 1]]\n```\n"
+    },
+    {
+      "name": "order",
+      "label": { "fa": "مرتب‌سازی", "en": "Put in order" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-order\ntype: order\nprompt: \"?\"\nitems: [\"first\", \"second\", \"third\"]\nanswer: [0, 1, 2]\n```\n"
+    },
+    {
+      "name": "match",
+      "label": { "fa": "جورکردن", "en": "Match pairs" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-match\ntype: match\nprompt: \"?\"\nleft: [\"a\", \"b\"]\nright: [\"1\", \"2\"]\nanswer: [0, 1]\n```\n"
+    },
+    {
+      "name": "sort",
+      "label": { "fa": "دسته‌بندی", "en": "Sort into groups" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-sort\ntype: sort\nprompt: \"?\"\nitems: [\"x\", \"y\", \"z\"]\nbins: [\"A\", \"B\"]\nanswer: [0, 1, 0]\n```\n"
+    },
+    {
+      "name": "spot",
+      "label": { "fa": "پیدا کردن خطا", "en": "Spot the error" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-spot\ntype: spot\nprompt: \"Which line is wrong?\"\nlines: [\"$a=b$\", \"$b=c$\", \"$a=d$\"]\nanswer: 2\n```\n"
+    },
+    {
+      "name": "fill",
+      "label": { "fa": "جای خالی", "en": "Fill the blank" },
+      "needsAnswer": true,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-fill\ntype: fill\nprompt: \"?\"\ntex: \"x + \\\\square = 3\"\nanswer: [2]\n```\n"
+    },
+    {
+      "name": "text",
+      "label": { "fa": "پاسخ نوشتنی", "en": "Written answer" },
+      "needsAnswer": false,
+      "needsChoices": false,
+      "snippet": "```quiz\nid: q-text\ntype: text\nprompt: \"?\"\nmodel: \"…\"\n```\n"
+    }
+  ],
+  "directives": [
+    {
+      "name": "intuition",
+      "kind": "container",
+      "label": { "fa": "شهود", "en": "Intuition" },
+      "element": null,
+      "snippet": ":::intuition\n…\n:::\n"
+    },
+    {
+      "name": "definition",
+      "kind": "container",
+      "label": { "fa": "تعریف", "en": "Definition" },
+      "element": null,
+      "snippet": ":::definition[Definition]\n…\n:::\n"
+    },
+    {
+      "name": "theorem",
+      "kind": "container",
+      "label": { "fa": "قضیه", "en": "Theorem" },
+      "element": null,
+      "snippet": ":::theorem[Theorem]\n…\n:::\n"
+    },
+    {
+      "name": "proof",
+      "kind": "container",
+      "label": { "fa": "اثبات", "en": "Proof" },
+      "element": null,
+      "snippet": ":::proof\n…\n:::\n"
+    },
+    {
+      "name": "example",
+      "kind": "container",
+      "label": { "fa": "مثال با حل", "en": "Worked example" },
+      "element": null,
+      "snippet": "::::example[Example]\nQuestion.\n\n:::solution\n1. First step.\n2. Second step.\n:::\n::::\n"
+    },
+    {
+      "name": "pitfall",
+      "kind": "container",
+      "label": { "fa": "دام رایج", "en": "Pitfall" },
+      "element": null,
+      "snippet": ":::pitfall\n…\n:::\n"
+    },
+    {
+      "name": "note",
+      "kind": "container",
+      "label": { "fa": "یادداشت", "en": "Note" },
+      "element": null,
+      "snippet": ":::note\n…\n:::\n"
+    },
+    {
+      "name": "summary",
+      "kind": "container",
+      "label": { "fa": "جمع‌بندی", "en": "Summary" },
+      "element": null,
+      "snippet": ":::summary\n- \n- \n- \n:::\n"
+    },
+    {
+      "name": "xray",
+      "kind": "container",
+      "label": { "fa": "اشعهٔ ایکس", "en": "X-ray" },
+      "element": null,
+      "snippet": ":::xray\n…\n:::\n"
+    },
+    {
+      "name": "stage",
+      "kind": "container",
+      "label": { "fa": "صحنه", "en": "Stage" },
+      "element": null,
+      "snippet": ":::stage\n…\n:::\n"
+    },
+    {
+      "name": "depth",
+      "kind": "container",
+      "label": { "fa": "سطح‌های عمق", "en": "Depth tabs" },
+      "element": "lx-depth",
+      "snippet": "::::depth\n:::level[Intuitive]\n…\n:::\n:::level[Precise]\n…\n:::\n::::\n"
+    },
+    {
+      "name": "level",
+      "kind": "container",
+      "label": { "fa": "سطح", "en": "Level" },
+      "element": null,
+      "snippet": ":::level[Level]\n…\n:::\n"
+    },
+    {
+      "name": "exercise",
+      "kind": "container",
+      "label": { "fa": "تمرین", "en": "Exercise" },
+      "element": null,
+      "snippet": "::::exercise[Exercise]\n```quiz\nid: q-ex\ntype: numeric\nprompt: \"?\"\nanswer: 1\n```\n\n:::hint\n…\n:::\n\n:::solution\n…\n:::\n::::\n"
+    },
+    {
+      "name": "hint",
+      "kind": "container",
+      "label": { "fa": "راهنما", "en": "Hint" },
+      "element": null,
+      "snippet": ":::hint\n…\n:::\n"
+    },
+    {
+      "name": "solution",
+      "kind": "container",
+      "label": { "fa": "حل", "en": "Solution" },
+      "element": null,
+      "snippet": ":::solution\n…\n:::\n"
+    },
+    {
+      "name": "feynman",
+      "kind": "container",
+      "label": { "fa": "به زبان ساده", "en": "Feynman" },
+      "element": null,
+      "snippet": ":::feynman\n…\n:::\n"
+    },
+    {
+      "name": "predict",
+      "kind": "container",
+      "label": { "fa": "پیش‌بینی کن", "en": "Predict" },
+      "element": "lx-predict",
+      "snippet": "::::predict\n```quiz\nid: q-predict\ntype: mcq\nprompt: \"?\"\nchoices: [\"A\", \"B\"]\nanswer: 0\n```\n\n:::reveal\n…\n:::\n::::\n"
+    },
+    {
+      "name": "reveal",
+      "kind": "container",
+      "label": { "fa": "نمایش جواب", "en": "Reveal" },
+      "element": null,
+      "snippet": ":::reveal\n…\n:::\n"
+    },
+    {
+      "name": "figure",
+      "kind": "leaf",
+      "label": { "fa": "تصویر", "en": "Figure" },
+      "element": null,
+      "snippet": "::figure{media=1}\n"
+    },
+    {
+      "name": "en",
+      "kind": "text",
+      "label": { "fa": "اصطلاح انگلیسی", "en": "English term" },
+      "element": null,
+      "snippet": ":en[term]"
+    },
+    {
+      "name": "term",
+      "kind": "text",
+      "label": { "fa": "واژه‌نامه", "en": "Glossary term" },
+      "element": null,
+      "snippet": ":term[word]{slug=slug}"
+    },
+    {
+      "name": "num",
+      "kind": "text",
+      "label": { "fa": "عدد قابل کشیدن", "en": "Draggable number" },
+      "element": "lx-num",
+      "snippet": ":num[3]{#k min=1 max=5 step=1}"
+    },
+    {
+      "name": "out",
+      "kind": "text",
+      "label": { "fa": "مقدار محاسبه‌شده", "en": "Computed value" },
+      "element": "lx-out",
+      "snippet": ":out{e=\"k*k\"}"
+    }
+  ]
+}

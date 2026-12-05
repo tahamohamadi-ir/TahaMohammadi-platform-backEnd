@@ -80,10 +80,11 @@ def _seed_for(item, *, approval_state="needs-owner-input", publication_state="dr
 
 
 @pytest.mark.django_db
-def test_approval_queue_requires_admin_otp(db, csrf_client, admin_user, totp_device):
+def test_approval_queue_allows_staff_without_otp(db, csrf_client, admin_user, totp_device):
+    """Second factor removed 2026-12-05: a staff session is the whole bar."""
     csrf_client.force_login(admin_user)
     response = csrf_client.get("/api/v1/admin/approval-queue")
-    assert response.status_code == 403
+    assert response.status_code == 200
 
 
 @pytest.mark.django_db
@@ -123,6 +124,26 @@ def test_publish_blocked_without_owner_approval(admin_api_client, db):
     assert response.status_code == 409
     assert response.json()["code"] == "APPROVAL_REQUIRED"
 
+    landing.refresh_from_db()
+    assert landing.status == LifecycleStatus.DRAFT
+
+
+@pytest.mark.django_db
+def test_put_publish_blocked_without_owner_approval(admin_api_client, db):
+    """Saving status=published must use the same gate as the transition."""
+    landing = _make_landing()
+    _seed_for(landing, approval_state="needs-owner-input")
+    detail = admin_api_client.get(f"/api/v1/admin/content/landing/{landing.pk}")
+    assert detail.status_code == 200
+
+    response = admin_api_client.put(
+        f"/api/v1/admin/content/landing/{landing.pk}",
+        data=json.dumps({"status": "published"}),
+        content_type="application/json",
+        HTTP_IF_MATCH=f'"{detail.json()["updatedAt"]}"',
+    )
+    assert response.status_code == 409
+    assert response.json()["code"] == "APPROVAL_REQUIRED"
     landing.refresh_from_db()
     assert landing.status == LifecycleStatus.DRAFT
 

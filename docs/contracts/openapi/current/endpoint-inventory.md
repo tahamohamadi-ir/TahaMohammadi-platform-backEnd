@@ -4,6 +4,27 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 
 | Surface | Method | Path | Summary |
 |---|---|---|---|
+| public | POST | `/api/account/close` | Close and anonymize the member's own account |
+| public | GET | `/api/account/csrf` | Set the CSRF cookie for member requests |
+| public | POST | `/api/account/email` | Ask to move the account to a new address |
+| public | POST | `/api/account/email/confirm` | Confirm a new email address |
+| public | GET | `/api/account/export` | Everything the platform holds about the member |
+| public | POST | `/api/account/learning/claim-sync` | Claim an anonymous progress code |
+| public | POST | `/api/account/learning/enroll` | Enroll in a published course |
+| public | GET | `/api/account/learning/enrollments` | The member's course enrollments |
+| public | POST | `/api/account/learning/unenroll` | Archive a course enrollment |
+| public | POST | `/api/account/login` | Sign a member in |
+| public | POST | `/api/account/logout` | Sign a member out |
+| public | GET | `/api/account/me` | The signed-in member's account |
+| public | PATCH | `/api/account/me` | Update the member's own profile |
+| public | POST | `/api/account/password` | Change the member's own password |
+| public | POST | `/api/account/password/reset` | Ask for a password-reset link |
+| public | POST | `/api/account/password/reset/confirm` | Set a new password from a link |
+| public | GET | `/api/account/progress` | Read the member's learning document |
+| public | PUT | `/api/account/progress` | Replace the member's learning document |
+| public | POST | `/api/account/register` | Register a member account |
+| public | POST | `/api/account/verification/resend` | Re-send the verification mail |
+| public | POST | `/api/account/verify-email` | Confirm a member email address |
 | public | GET | `/api/article-redirects/{locale}` | List article slug redirects for a locale |
 | public | GET | `/api/articles/{locale}` | List published articles for a locale (paginated) |
 | public | GET | `/api/articles/{locale}/{slug}` | Get one published article by slug |
@@ -25,6 +46,11 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/home-composition/{locale}` | Home composition for a locale (published+visible rows, ordered) |
 | public | GET | `/api/landings/{locale}` | List published landing pages for a locale |
 | public | GET | `/api/landings/{locale}/{slug}` | Get one published landing page by slug |
+| public | GET | `/api/learning/game/{locale}` | Learning game rules, levels and enabled badges for a locale (Learning v2 B4-01) |
+| public | POST | `/api/learning/sync` | Store learning progress behind a new random code (Learning v2 P6-06) |
+| public | DELETE | `/api/learning/sync/{code}` | Delete synced learning progress (Learning v2 P6-06) |
+| public | GET | `/api/learning/sync/{code}` | Read synced learning progress (Learning v2 P6-06) |
+| public | PUT | `/api/learning/sync/{code}` | Replace synced learning progress if rev matches (Learning v2 P6-06) |
 | public | GET | `/api/profiles/{locale}` | List published profile pages for a locale |
 | public | GET | `/api/profiles/{locale}/{slug}` | Get one published profile page by slug |
 | public | GET | `/api/projects/{locale}` | List published projects shown on /projects/ (paginated) |
@@ -51,6 +77,8 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/v1/collections/{locale}/{slug}` | Get one published collection by slug with ordered items |
 | public | GET | `/api/v1/lessons/{locale}` | List published course lessons for a locale |
 | public | GET | `/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}` | Get one published course lesson with ordered neighbors |
+| public | GET | `/api/v1/pages/{locale}` | Published pages of a locale |
+| public | GET | `/api/v1/pages/{locale}/{slug}` | One published page as ordered sections |
 | public | GET | `/api/v1/records/{locale}/resolve` | Resolve published graph record IDs to canonical record descriptors |
 | public | GET | `/api/v1/series/{locale}/{slug}` | Get one published series by slug with ordered article items |
 | public | GET | `/api/v1/site/{locale}` | Published localized site settings for a locale (fail-closed, no fallback). |
@@ -123,6 +151,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/content/{entity}/{id}/revisions/{revision_id}` | Get an immutable content revision with full snapshot. |
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/revisions/{revision_id}/restore` | Restore a revision as draft (never overwrites live published). |
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/transition` | Transition content lifecycle state. |
+| admin | GET | `/api/v1/admin/courses/{course_id}/enrollments` | Who is enrolled in one course |
 | admin | GET | `/api/v1/admin/dashboard/summary` | Action-oriented content counts. |
 | admin | GET | `/api/v1/admin/featured` | List featured items. |
 | admin | POST | `/api/v1/admin/featured` | Create a featured item. |
@@ -138,6 +167,35 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/home-modules/{locale}` | Every home module row of a locale (draft+published), ordered. |
 | admin | PUT | `/api/v1/admin/home-modules/{locale}` | Full-array bulk save with optimistic locking via If-Match. |
 | admin | POST | `/api/v1/admin/home-modules/{locale}/validate` | Dry-run validation of a home composition payload (no writes). |
+| admin | DELETE | `/api/v1/admin/learning/badges/{badge_id}` | Delete Badge |
+| admin | PATCH | `/api/v1/admin/learning/badges/{badge_id}` | Update Badge |
+| admin | GET | `/api/v1/admin/learning/build-status` | Build Status |
+| admin | DELETE | `/api/v1/admin/learning/chapters/{chapter_id}` | Delete Chapter |
+| admin | PATCH | `/api/v1/admin/learning/chapters/{chapter_id}` | Update Chapter |
+| admin | GET | `/api/v1/admin/learning/courses/{course_id}/chapters` | List Chapters |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/chapters` | Create Chapter |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/chapters/reorder` | Reorder Chapters |
+| admin | GET | `/api/v1/admin/learning/courses/{course_id}/glossary` | List Terms |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/glossary` | Create Term |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/commit` | Import Commit |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/import/preview` | Import Preview |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/link-translation` | Link Course Translation |
+| admin | POST | `/api/v1/admin/learning/courses/{course_id}/sibling` | Create Course Sibling |
+| admin | GET | `/api/v1/admin/learning/courses/{course_id}/translation` | Course Translation |
+| admin | GET | `/api/v1/admin/learning/game/{locale}` | Get Game Settings |
+| admin | PUT | `/api/v1/admin/learning/game/{locale}` | Update Game Settings |
+| admin | GET | `/api/v1/admin/learning/game/{locale}/badges` | List Badges |
+| admin | POST | `/api/v1/admin/learning/game/{locale}/badges` | Create Badge |
+| admin | DELETE | `/api/v1/admin/learning/glossary/{term_id}` | Delete Term |
+| admin | PATCH | `/api/v1/admin/learning/glossary/{term_id}` | Update Term |
+| admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Get Lesson Learning |
+| admin | PUT | `/api/v1/admin/learning/lessons/{lesson_id}/learning` | Put Lesson Learning |
+| admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/link-translation` | Link Lesson Translation |
+| admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/publish-pair` | Publish Pair |
+| admin | PATCH | `/api/v1/admin/learning/lessons/{lesson_id}/review-checks` | Update Review Checks |
+| admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/sibling` | Create Lesson Sibling |
+| admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/translation` | Lesson Translation |
+| admin | POST | `/api/v1/admin/learning/parity` | Check Lesson Parity |
 | admin | GET | `/api/v1/admin/media` | List media. |
 | admin | POST | `/api/v1/admin/media` | Upload media (multipart). |
 | admin | GET | `/api/v1/admin/media/licenses` | Reference list of licenses ordered by name (backs the AF select box). |
@@ -147,6 +205,16 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | PUT | `/api/v1/admin/media/{media_id}` | Update media (optimistic locking). |
 | admin | PATCH | `/api/v1/admin/media/{media_id}/presentation` | Update media presentation metadata (optimistic locking via If-Match). |
 | admin | POST | `/api/v1/admin/media/{media_id}/replace` | Replace the media file (MIME-family compatible). |
+| admin | GET | `/api/v1/admin/members` | List member accounts |
+| admin | GET | `/api/v1/admin/members/stats` | Member counts for the admin dashboard |
+| admin | GET | `/api/v1/admin/members/{member_id}` | One member account in full |
+| admin | PATCH | `/api/v1/admin/members/{member_id}` | Update a member's state or staff notes |
+| admin | POST | `/api/v1/admin/members/{member_id}/anonymize` | Close and anonymize a member |
+| admin | POST | `/api/v1/admin/members/{member_id}/enrollments` | Enroll a member in a course by hand |
+| admin | POST | `/api/v1/admin/members/{member_id}/memberships` | Grant or change an area role |
+| admin | DELETE | `/api/v1/admin/members/{member_id}/memberships/{area}` | Revoke an area role |
+| admin | GET | `/api/v1/admin/members/{member_id}/progress` | The member's stored learning document |
+| admin | POST | `/api/v1/admin/members/{member_id}/verification/resend` | Re-send the verification mail |
 | admin | GET | `/api/v1/admin/overview/content-health` | Content health counts. |
 | admin | GET | `/api/v1/admin/overview/translation-queue` | Per-slug translation queue. |
 | admin | GET | `/api/v1/admin/publication-jobs` | List publication jobs (paged, filterable by state and locale) |

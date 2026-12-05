@@ -1510,9 +1510,43 @@ class CourseLanguage(models.TextChoices):
     BILINGUAL = "bilingual", "Bilingual"
 
 
+class CourseKind(models.TextChoices):
+    """Whether the owner studies this course or teaches it (Learning plan B-L01)."""
+
+    STUDY = "study", "Study notes"
+    TEACHING = "teaching", "Teaching"
+
+
+class LessonKind(models.TextChoices):
+    """Lesson role inside a chapter (Learning plan B-L01)."""
+
+    LESSON = "lesson", "Lesson"
+    REVIEW = "review", "Review"
+    EXAM = "exam", "Exam"
+    LAB = "lab", "Lab"
+
+
 class Course(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMixin):
     """Teaching course catalog entity (P9-01) — no LMS/payment."""
 
+    course_kind = models.CharField(
+        max_length=16,
+        choices=CourseKind.choices,
+        default=CourseKind.TEACHING,
+    )
+    source_title = models.CharField(
+        max_length=300, blank=True, help_text="Textbook or source title."
+    )
+    source_authors = models.CharField(max_length=300, blank=True)
+    source_edition = models.CharField(max_length=60, blank=True)
+    content_repo = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        help_text="Where the lesson text is maintained (repo/path); set by the repo sync.",
+    )
+    institution = models.CharField(max_length=200, blank=True)
+    term = models.CharField(max_length=60, blank=True)
     description = models.TextField(blank=True, help_text="Short summary for list cards.")
     body = models.TextField(blank=True, help_text="Full description / syllabus (sanitized HTML).")
     level = models.CharField(
@@ -1592,6 +1626,123 @@ class Course(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMi
         return bool(self.cover_media and self.cover_media.is_active)
 
 
+class Chapter(models.Model):
+    """Structural chapter of a course (Learning plan B-L01).
+
+    A chapter has no publication state of its own: it is shown publicly only
+    when it holds at least one published lesson.
+    """
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="chapters")
+    position = models.PositiveIntegerField(default=0)
+    slug = models.SlugField(max_length=120)
+    title = models.CharField(max_length=300)
+    summary = models.TextField(blank=True, help_text="Short LMD text; conceptmap and xray allowed.")
+    source_ref = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        db_table = "content_chapter"
+        ordering = ["course", "position", "slug"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course", "slug"],
+                name="content_chapter_unique_course_slug",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.course.slug}:{self.slug}"
+
+
+class GlossaryTerm(models.Model):
+    """Course glossary entry (Learning plan B-L01)."""
+
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="glossary")
+    slug = models.SlugField(max_length=120)
+    term = models.CharField(max_length=200)
+    term_alt = models.CharField(
+        max_length=200, blank=True, help_text="The term in the other language."
+    )
+    definition = models.TextField(blank=True, help_text="Inline LMD.")
+
+    class Meta:
+        db_table = "content_glossary_term"
+        ordering = ["course", "term"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course", "slug"],
+                name="content_glossary_unique_course_slug",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.course.slug}:{self.slug}"
+
+
+class LearningGameSettings(models.Model):
+    """Per-locale XP rules, level names and celebration copy (Learning v2 B4-01)."""
+
+    locale = models.CharField(max_length=2, choices=Locale.choices, unique=True)
+    xp_rules = models.JSONField(default=dict, blank=True)
+    level_names = models.JSONField(default=list, blank=True)
+    level_step = models.PositiveIntegerField(default=100)
+    celebrations = models.JSONField(default=dict, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "content_learning_game_settings"
+
+    def __str__(self) -> str:
+        return f"game settings ({self.locale})"
+
+
+class LearningBadge(models.Model):
+    """A learning badge; ``rule`` is checked on the reader's device (B4-01, P4-05)."""
+
+    locale = models.CharField(max_length=2, choices=Locale.choices, db_index=True)
+    slug = models.SlugField(max_length=80)
+    title = models.CharField(max_length=120)
+    description = models.CharField(max_length=300, blank=True)
+    icon = models.CharField(max_length=40, default="star")
+    rule = models.JSONField(default=dict)
+    position = models.PositiveIntegerField(default=0)
+    enabled = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "content_learning_badge"
+        ordering = ["locale", "position", "slug"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["locale", "slug"], name="content_learning_badge_unique_locale_slug"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.locale}:{self.slug}"
+
+
+class LearningSync(models.Model):
+    """Anonymous progress backup behind a random code (Learning v2 P6-06).
+
+    Privacy boundary: stores only the code, the reader's progress JSON (the
+    same object the site keeps in localStorage), a revision counter and two
+    timestamps. No IP, account, cookie or other identifier is stored. Rows
+    unused for ``SYNC_RETENTION_DAYS`` are deleted.
+    """
+
+    code = models.CharField(max_length=12, unique=True)
+    data = models.JSONField(default=dict)
+    rev = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        db_table = "content_learning_sync"
+
+    def __str__(self) -> str:
+        return f"sync {self.code[:4]}…"
+
+
 class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMixin):
     """Course lesson catalog entity (P9-01 / §I05) — independent published lessons."""
 
@@ -1600,8 +1751,38 @@ class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMi
         on_delete=models.CASCADE,
         related_name="lessons",
     )
+    chapter = models.ForeignKey(
+        Chapter,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="lessons",
+    )
     position = models.PositiveIntegerField(default=0)
+    lesson_kind = models.CharField(
+        max_length=16,
+        choices=LessonKind.choices,
+        default=LessonKind.LESSON,
+    )
+    minutes = models.PositiveSmallIntegerField(null=True, blank=True)
+    source_ref = models.CharField(max_length=200, blank=True)
+    objectives = models.TextField(blank=True, help_text="One objective per line.")
     summary = models.TextField(blank=True, help_text="Short lesson summary.")
+    concepts = models.JSONField(
+        default=list, blank=True, help_text="Concept slugs this lesson teaches."
+    )
+    requires = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="required_by",
+        help_text="Lessons (same course and locale) to read first.",
+    )
+    review_checks = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="Owner review ticks: solutions, answers, translation (Learning v2 B1-05).",
+    )
     story = models.ForeignKey(
         "composition.CompositionPage",
         null=True,
@@ -1638,6 +1819,11 @@ class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMi
         if self.course_id and hasattr(self, "course") and self.course:
             if self.locale != self.course.locale:
                 raise ValidationError({"locale": "Lesson locale must match parent Course locale."})
+        if self.chapter_id and self.course_id and self.chapter.course_id != self.course_id:
+            raise ValidationError({"chapter": "Chapter must belong to the lesson's course."})
+
+    def objective_list(self) -> list[str]:
+        return [line.strip() for line in (self.objectives or "").splitlines() if line.strip()]
 
 
 class CreativeWorkType(models.TextChoices):
