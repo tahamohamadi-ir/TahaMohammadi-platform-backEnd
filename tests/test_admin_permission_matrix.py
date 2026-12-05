@@ -225,11 +225,7 @@ def test_site_and_approval_reads_reject_non_staff(staff_api_client, db):
 
 @pytest.mark.django_db
 def test_preview_link_guard_matrix(csrf_client, admin_user, totp_device, db):
-    """Anonymous 401 / CSRF 403 / unsupported entity 404.
-
-    The OTP step was removed on 2026-12-05; a staff session without one now
-    falls straight through to the CSRF check.
-    """
+    """Anonymous 401 / OTP 403 / CSRF 403 / unsupported entity 404."""
     landing = Landing.objects.create(
         locale="en", slug="home", title="Home", body="v1"
     )
@@ -240,8 +236,17 @@ def test_preview_link_guard_matrix(csrf_client, admin_user, totp_device, db):
     assert response.status_code == 401
     assert response.json()["code"] == "AUTH_REQUIRED"
 
-    # Staff session, no CSRF header.
-    csrf_client.force_login(admin_user)
+    csrf_client.force_login(admin_user)  # staff, no verified OTP
+    response = csrf_client.post(
+        f"/api/v1/admin/content/landing/{landing.pk}/preview-link"
+    )
+    assert response.status_code == 403
+    assert response.json()["code"] == "OTP_REQUIRED"
+
+    # Verified OTP but no CSRF header.
+    session = csrf_client.session
+    session["otp_device_id"] = totp_device.persistent_id
+    session.save()
     response = csrf_client.post(
         f"/api/v1/admin/content/landing/{landing.pk}/preview-link"
     )
@@ -269,15 +274,10 @@ def test_preview_link_guard_matrix(csrf_client, admin_user, totp_device, db):
 
 
 @pytest.mark.django_db
-def test_staff_without_otp_is_accepted_across_surfaces(
+def test_staff_without_otp_is_rejected_across_surfaces(
     csrf_client, admin_user, totp_device, db
 ):
-    """Second factor removed 2026-12-05.
-
-    A staff session with no OTP now reaches every one of these surfaces. Reads
-    answer 200; the two writes are still refused, but by CSRF, which is the
-    guard that remains.
-    """
+    """Staff + verified-OTP pair: staff WITHOUT OTP gets 403 OTP_REQUIRED."""
     landing = Landing.objects.create(
         locale="en", slug="home", title="Home", body="v1"
     )
@@ -306,18 +306,7 @@ def test_staff_without_otp_is_accepted_across_surfaces(
             ),
         ),
     ]
-    expected = {
-        "content-create": "CSRF_FAILED",
-        "approval-queue": None,
-        "site-get": None,
-        "preview-link": "CSRF_FAILED",
-    }
     for label, call in cases:
         response = call()
-        code = expected[label]
-        if code is None:
-            assert response.status_code == 200, label
-        else:
-            assert response.status_code == 403, label
-            assert response.json()["code"] == code, label
-        assert response.json().get("code") != "OTP_REQUIRED", label
+        assert response.status_code == 403, label
+        assert response.json()["code"] == "OTP_REQUIRED", label

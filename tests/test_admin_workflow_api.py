@@ -208,13 +208,12 @@ def test_transition_guards(csrf_client, admin_user):
     assert anonymous.status_code == 401
     assert anonymous.json()["code"] == "AUTH_REQUIRED"
 
-    # Second factor removed 2026-12-05; CSRF is what refuses this write now.
-    csrf_client.force_login(admin_user)  # staff, no otp session
+    csrf_client.force_login(admin_user)  # staff but NO otp session
     staff_no_otp = csrf_client.post(
         path, data=json.dumps({"to": "review"}), content_type="application/json"
     )
     assert staff_no_otp.status_code == 403
-    assert staff_no_otp.json()["code"] == "CSRF_FAILED"
+    assert staff_no_otp.json()["code"] == "OTP_REQUIRED"
 
 
 def test_transition_audit_log(admin_api_client):
@@ -301,10 +300,9 @@ def test_translation_queue_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/overview/translation-queue")
     assert anonymous.status_code == 401
 
-    # Second factor removed 2026-12-05: a staff session is the whole bar.
     csrf_client.force_login(admin_user)
     staff_no_otp = csrf_client.get("/api/v1/admin/overview/translation-queue")
-    assert staff_no_otp.status_code == 200
+    assert staff_no_otp.status_code == 403
 
 
 def test_translation_queue_bounded(admin_api_client):
@@ -349,10 +347,9 @@ def test_content_health_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/overview/content-health")
     assert anonymous.status_code == 401
 
-    # Second factor removed 2026-12-05: a staff session is the whole bar.
     csrf_client.force_login(admin_user)
     staff_no_otp = csrf_client.get("/api/v1/admin/overview/content-health")
-    assert staff_no_otp.status_code == 200
+    assert staff_no_otp.status_code == 403
 
 def test_transition_preserves_published_at_through_archive_restore(admin_api_client):
     landing = _make_landing(

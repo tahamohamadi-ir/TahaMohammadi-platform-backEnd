@@ -183,10 +183,10 @@ def test_settings_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/site")
     assert anonymous.status_code == 401
 
-    # Second factor removed 2026-12-05: a staff session is the whole bar.
     csrf_client.force_login(admin_user)
     no_otp = csrf_client.get("/api/v1/admin/site")
-    assert no_otp.status_code == 200
+    assert no_otp.status_code == 403
+    assert no_otp.json()["code"] == "OTP_REQUIRED"
 
 
 # --- topic tags -------------------------------------------------------------
@@ -289,7 +289,6 @@ def test_tag_guards(csrf_client, admin_user):
     assert anonymous.status_code == 401
     assert anonymous.json()["code"] == "AUTH_REQUIRED"
 
-    # Second factor removed 2026-12-05; CSRF is what refuses this write now.
     csrf_client.force_login(admin_user)
     no_otp = csrf_client.post(
         "/api/v1/admin/tags",
@@ -297,7 +296,7 @@ def test_tag_guards(csrf_client, admin_user):
         content_type="application/json",
     )
     assert no_otp.status_code == 403
-    assert no_otp.json()["code"] == "CSRF_FAILED"
+    assert no_otp.json()["code"] == "OTP_REQUIRED"
 
 
 # --- featured items ---------------------------------------------------------
@@ -483,10 +482,10 @@ def test_featured_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/featured")
     assert anonymous.status_code == 401
 
-    # Second factor removed 2026-12-05: a staff session is the whole bar.
     csrf_client.force_login(admin_user)
     no_otp = csrf_client.get("/api/v1/admin/featured")
-    assert no_otp.status_code == 200
+    assert no_otp.status_code == 403
+    assert no_otp.json()["code"] == "OTP_REQUIRED"
 
 def test_settings_put_rejects_protocol_relative_href(admin_api_client):
     got = admin_api_client.get("/api/v1/admin/site")

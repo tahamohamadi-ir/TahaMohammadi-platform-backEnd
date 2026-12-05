@@ -37,9 +37,9 @@ class AdminOpenAPIGateMiddleware:
 
     @staticmethod
     def _allowed(request) -> bool:
-        # A verified TOTP session was also required here until 2026-12-05;
-        # the second factor is no longer enforced anywhere, so staff is the bar.
-        return bool(request.user.is_authenticated and request.user.is_staff)
+        if not request.user.is_authenticated or not request.user.is_staff:
+            return False
+        return getattr(request.user, "otp_device", None) is not None
 
 
 class AuditMiddleware:

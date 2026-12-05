@@ -35,12 +35,11 @@ def test_anonymous_openapi_paths_return_404(db, path):
 
 
 @pytest.mark.parametrize("path", [DOCS_PATH, OPENAPI_PATH])
-def test_staff_without_otp_reaches_openapi_paths(db, admin_user, path):
-    """The docs gate dropped its OTP condition on 2026-12-05; staff is enough."""
+def test_staff_without_otp_openapi_paths_return_404(db, admin_user, path):
     client = Client()
     client.force_login(admin_user)
     response = client.get(path)
-    assert response.status_code == 200
+    assert response.status_code == 404
 
 
 @pytest.mark.parametrize("path", [DOCS_PATH, OPENAPI_PATH])

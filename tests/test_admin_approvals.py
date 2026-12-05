@@ -80,11 +80,10 @@ def _seed_for(item, *, approval_state="needs-owner-input", publication_state="dr
 
 
 @pytest.mark.django_db
-def test_approval_queue_allows_staff_without_otp(db, csrf_client, admin_user, totp_device):
-    """Second factor removed 2026-12-05: a staff session is the whole bar."""
+def test_approval_queue_requires_admin_otp(db, csrf_client, admin_user, totp_device):
     csrf_client.force_login(admin_user)
     response = csrf_client.get("/api/v1/admin/approval-queue")
-    assert response.status_code == 200
+    assert response.status_code == 403
 
 
 @pytest.mark.django_db

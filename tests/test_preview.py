@@ -57,8 +57,7 @@ class TestStaffContentPreview:
         assert b"Draft Home" not in response.content
         assert b"<script>" not in response.content
 
-    def test_staff_with_device_no_otp_can_read_draft(self, draft_landing, admin_user):
-        """Second factor removed 2026-12-05: an enrolled device no longer gates preview."""
+    def test_staff_with_device_no_otp_cannot_read_draft(self, draft_landing, admin_user):
         TOTPDevice.objects.create(user=admin_user, name="default", confirmed=True)
         client = Client()
         client.force_login(admin_user)
@@ -67,8 +66,9 @@ class TestStaffContentPreview:
             kwargs={"kind": "landing", "pk": draft_landing.pk},
         )
         response = client.get(url)
-        assert response.status_code == 200
-        assert b"Draft Home" in response.content
+        assert response.status_code == 302
+        assert "/staff/login/" in response.url
+        assert b"Draft Home" not in response.content
 
     def test_staff_otp_sees_draft_with_headers(self, admin_with_otp_client, draft_landing):
         url = reverse(
