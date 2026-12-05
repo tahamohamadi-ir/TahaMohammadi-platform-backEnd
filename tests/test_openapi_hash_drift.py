@@ -4,7 +4,8 @@ The accepted artifact hashes, path counts, and versions below are locked by
 ``Docs/03-contracts/OPENAPI-ACCEPTANCE.md`` — scaffold foundation plus the
 2026-09-02 (G-E/G-G), 2026-09-04 (BACKEND-210), 2026-09-04b (BACKEND-211) and
 2026-09-06 (product-v2 packets + A01/A09 additive reconciliation) and
-2026-12-04 (ADR-0012 member accounts) addenda —
+2026-12-04 (ADR-0012 member accounts) and 2026-12-05 (graph version
+duplicate) addenda —
 provenance ``scaffold-accepted``. Any content change to the exported snapshots
 without regenerating ``PROVENANCE.json`` and creating a new acceptance record
 fails these tests and reopens PS-05.
@@ -36,21 +37,21 @@ ACCEPTED = {
         "version": "0.4.0",
     },
     "admin-openapi.json": {
-        "sha256": "b82a558074cd579eda928e4850684db12e645912d0608089bf96f4245f824d0a",
-        "paths": 110,
+        "sha256": "4357af7a11ebdcfb5108a075348d5cea19208cf46faf8702045f44c66fef5de5",
+        "paths": 111,
         "version": "0.1.0",
     },
     "endpoint-inventory.md": {
-        "sha256": "fb84a243e55f832242df56ebd4cc6fae8ff8802c903d0ed4527fd8cffb08f825",
-        "operations": 229,
+        "sha256": "e5eed86157f69ad581fc5033b318057e14bad7543e69e4f9bd00358013597bb0",
+        "operations": 230,
     },
 }
 
 # Hashes of the same content with LF line endings (canonical repo form).
 CANONICAL_LF = {
     "public-openapi.json": "99437b754a642694b4635b34c4e159dace220ca772606e1bce68da31d4b3c6c0",
-    "admin-openapi.json": "e69df905d641956f37dc0c586c243a7e8c9f522405b3db4d9cfa0290ac601968",
-    "endpoint-inventory.md": "f67ffb5a3847faeff4729aff6f8d3bbb652e96eb7a089b60fe6b07f64c85bf01",
+    "admin-openapi.json": "b6f32e3ae2227393a01be733dd17ece8f481bb3951ea9f192b7847a9210bbab4",
+    "endpoint-inventory.md": "59ea37534af5287d083459efe20d045403c6d16363dc354ecb6c93eb5651e950",
 }
 
 
