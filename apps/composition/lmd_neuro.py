@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 
-VIEWS = ("lateral", "medial", "eeg1020")
+VIEWS = ("lateral", "medial", "eeg1020", "eye", "ear", "pathway")
 _LOBES = ("frontal", "parietal", "temporal", "occipital", "cerebellum", "brainstem")
 ATLAS = {
     "lateral": frozenset(
@@ -72,8 +72,53 @@ ATLAS = {
             "A2",
         )
     ),
+    "eye": frozenset(
+        (
+            "vitreous",
+            "retina",
+            "choroid",
+            "sclera",
+            "optic-nerve",
+            "fovea",
+            "cornea",
+            "aqueous",
+            "ciliary",
+            "iris",
+            "pupil",
+            "lens",
+        )
+    ),
+    "ear": frozenset(
+        (
+            "middle-ear",
+            "pinna",
+            "canal",
+            "eardrum",
+            "malleus",
+            "incus",
+            "stapes",
+            "vestibule",
+            "canals",
+            "nerve",
+            "cochlea",
+            "eustachian",
+        )
+    ),
+    "pathway": frozenset(
+        (
+            "retina",
+            "optic-nerve",
+            "chiasm",
+            "optic-tract",
+            "lgn",
+            "colliculus",
+            "radiation",
+            "v1",
+        )
+    ),
 }
 EEG_ALIAS = {"T3": "T7", "T4": "T8", "T5": "P7", "T6": "P8"}
+EXPLODE_VIEWS = ("lateral", "medial", "eye", "ear")
 
 FILTERS = (
     "none",
@@ -159,6 +204,13 @@ def check_brainmap(data: dict, problems: Problems) -> None:
         count += 1
     if mode == "quiz" and not count:
         _bad(problems, "quiz mode needs questions: [{ prompt, answer }]")
+    for key in ("explode", "flow", "measure"):
+        if key in data and not isinstance(data[key], bool):
+            _bad(problems, f"{key} must be true or false")
+    if data.get("explode") is True and view not in EXPLODE_VIEWS:
+        _bad(problems, f"explode works in the {', '.join(EXPLODE_VIEWS)} views")
+    if data.get("measure") is True and view != "eeg1020":
+        _bad(problems, "measure works in the eeg1020 view")
 
 
 def check_signal(data: dict, problems: Problems) -> None:
@@ -223,6 +275,9 @@ def check_signal(data: dict, problems: Problems) -> None:
     fmax = data.get("fmax")
     if fmax is not None and (_num(fmax) is None or not 5 <= fmax <= nyquist):
         _bad(problems, f"fmax must be 5 to {nyquist:g} Hz")
+    for key in ("sweep", "stack"):
+        if key in data and not isinstance(data[key], bool):
+            _bad(problems, f"{key} must be true or false")
 
 
 def check_lif(data: dict, problems: Problems) -> None:
@@ -268,3 +323,47 @@ def check_lif(data: dict, problems: Problems) -> None:
         for c in controls:
             if c not in LIF_CONTROLS:
                 _bad(problems, f"unknown control '{c}'")
+
+
+ERP_END = 600
+
+
+def check_erp(data: dict, problems: Problems) -> None:
+    trials = data.get("trials", 64)
+    n = 64
+    if (
+        isinstance(trials, bool)
+        or not isinstance(trials, int | float)
+        or trials != int(trials)
+        or not 2 <= trials <= 400
+    ):
+        _bad(problems, "trials must be a whole number from 2 to 400")
+    else:
+        n = int(trials)
+    noise = _num(data.get("noise", 10))
+    if noise is None or not 0 <= noise <= 50:
+        _bad(problems, "noise must be 0 to 50 (µV)")
+    peaks = data.get("peaks")
+    if peaks is not None:
+        if not isinstance(peaks, list) or not 1 <= len(peaks) <= 6:
+            _bad(problems, "peaks must be a list of 1 to 6 { t, a, w, label }")
+            peaks = []
+        for i, p in enumerate(peaks):
+            p = p if isinstance(p, dict) else {}
+            t, a, w = _num(p.get("t")), _num(p.get("a")), _num(p.get("w", 20))
+            if (
+                t is None
+                or not 0 <= t <= ERP_END - 20
+                or a is None
+                or abs(a) > 30
+                or w is None
+                or not 5 <= w <= 150
+            ):
+                _bad(
+                    problems,
+                    f"peaks[{i}] needs t in 0..{ERP_END - 20} ms, a in -30..30 µV"
+                    " and w in 5..150 ms",
+                )
+    start = data.get("start")
+    if start is not None and (_num(start) is None or not 1 <= start <= n):
+        _bad(problems, "start must be 1 to trials")
