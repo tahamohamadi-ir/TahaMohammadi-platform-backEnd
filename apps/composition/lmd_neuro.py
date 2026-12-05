@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 
-VIEWS = ("lateral", "medial", "eeg1020", "eye", "ear", "pathway")
+VIEWS = ("lateral", "medial", "eeg1020", "eye", "ear", "pathway", "deep")
 _LOBES = ("frontal", "parietal", "temporal", "occipital", "cerebellum", "brainstem")
 ATLAS = {
     "lateral": frozenset(
@@ -116,9 +116,27 @@ ATLAS = {
             "v1",
         )
     ),
+    "deep": frozenset(
+        (
+            "frontal",
+            "parietal",
+            "occipital",
+            "temporal",
+            "corpus-callosum",
+            "thalamus",
+            "hypothalamus",
+            "pituitary",
+            "amygdala",
+            "hippocampus",
+            "midbrain",
+            "pons",
+            "medulla",
+            "cerebellum",
+        )
+    ),
 }
 EEG_ALIAS = {"T3": "T7", "T4": "T8", "T5": "P7", "T6": "P8"}
-EXPLODE_VIEWS = ("lateral", "medial", "eye", "ear")
+EXPLODE_VIEWS = ("lateral", "medial", "eye", "ear", "deep")
 
 FILTERS = (
     "none",

@@ -59,7 +59,7 @@ def test_brainmap():
         "quiz mode needs questions: [{ prompt, answer }]",
     ]
     assert messages(widget("brainmap", id="b4", view="top", regions=[])) == [
-        "view must be one of lateral, medial, eeg1020, eye, ear, pathway",
+        "view must be one of lateral, medial, eeg1020, eye, ear, pathway, deep",
         "regions must be a list of region ids or { id, label, note }",
     ]
     # Medial regions are not on the lateral atlas.
@@ -176,6 +176,14 @@ def test_motion_options():
         regions=[{"id": "chiasm", "label": "X"}, {"id": "lgn", "label": "LGN"}],
     )
     assert messages(path) == []
+    inner = widget(
+        "brainmap",
+        id="i",
+        view="deep",
+        explode=True,
+        regions=[{"id": "thalamus", "label": "T"}, {"id": "pons", "label": "P"}],
+    )
+    assert messages(inner) == []
     assert messages(widget("brainmap", id="m", view="eeg1020", measure=True)) == []
     assert messages(
         widget(
@@ -187,7 +195,7 @@ def test_motion_options():
         )
     ) == [
         "flow must be true or false",
-        "explode works in the lateral, medial, eye, ear views",
+        "explode works in the lateral, medial, eye, ear, deep views",
     ]
     assert messages(
         widget("brainmap", id="c", measure=True, regions=[{"id": "v1", "label": "V1"}])

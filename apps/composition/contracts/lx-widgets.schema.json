@@ -453,8 +453,16 @@
         "properties": {
           "id": { "type": "string", "description": "unique in the lesson" },
           "view": {
-            "enum": ["lateral", "medial", "eeg1020", "eye", "ear", "pathway"],
-            "description": "side view, midline cut, 10–20 electrode sites, eye section, ear section, or visual pathway from below"
+            "enum": [
+              "lateral",
+              "medial",
+              "eeg1020",
+              "eye",
+              "ear",
+              "pathway",
+              "deep"
+            ],
+            "description": "side view, midline cut, 10–20 electrode sites, eye section, ear section, visual pathway from below, or deep (lobes lifted off the inner structures)"
           },
           "mode": { "enum": ["explore", "quiz"] },
           "prompt": {
@@ -475,7 +483,7 @@
           },
           "explode": {
             "type": "boolean",
-            "description": "a button pulls the parts apart (lateral, medial, eye, ear)"
+            "description": "a button pulls the parts apart (lateral, medial, eye, ear, deep)"
           },
           "flow": {
             "type": "boolean",
