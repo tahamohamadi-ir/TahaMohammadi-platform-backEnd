@@ -72,11 +72,11 @@ def test_list_requires_auth(csrf_client):
     assert response.json()["code"] == "AUTH_REQUIRED"
 
 
-def test_list_requires_otp(csrf_client, admin_user):
-    csrf_client.force_login(admin_user)  # staff but NO otp session
+def test_list_allows_staff_without_otp(csrf_client, admin_user):
+    # Second factor removed 2026-12-05: a staff session is the whole bar.
+    csrf_client.force_login(admin_user)  # staff, no otp session
     response = csrf_client.get("/api/v1/admin/content/article")
-    assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
+    assert response.status_code == 200
 
 
 def test_list_article_filter_and_pagination(admin_api_client):
@@ -242,17 +242,19 @@ def test_sibling_locale_requires_auth(csrf_client, db):
     assert not Profile.objects.filter(locale=Locale.FA, slug="about").exists()
 
 
-def test_sibling_locale_requires_otp(csrf_client, admin_user, db):
-    csrf_client.force_login(admin_user)  # staff but NO otp session
+def test_sibling_locale_allows_staff_without_otp(csrf_client, admin_user, db):
+    """Second factor removed 2026-12-05; CSRF is still enforced on the write."""
+    csrf_client.force_login(admin_user)  # staff, no otp session
+    token = csrf_client.get("/api/v1/admin/auth/csrf").json()["csrfToken"]
+    csrf_client.defaults["HTTP_X_CSRFTOKEN"] = token
     profile = _make_profile(locale=Locale.EN, slug="about", title="About")
     response = csrf_client.post(
         f"/api/v1/admin/content/profile/{profile.pk}/sibling-locale",
         data=json.dumps({"targetLocale": "fa"}),
         content_type="application/json",
     )
-    assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
-    assert not Profile.objects.filter(locale=Locale.FA, slug="about").exists()
+    assert response.status_code == 201
+    assert Profile.objects.filter(locale=Locale.FA, slug="about").exists()
 
 
 def test_sibling_locale_requires_csrf(admin_user, totp_device, db):

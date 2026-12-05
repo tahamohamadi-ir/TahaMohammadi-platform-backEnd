@@ -370,8 +370,8 @@ def test_a09_registered_cv_targets_accepted():
     assert AggregateEvent.objects.filter(event="cv_download").count() == 2
 
 
-def test_admin_analytics_requires_staff_and_otp():
-    """Unauthenticated or non-OTP clients cannot read analytics."""
+def test_admin_analytics_requires_staff():
+    """Anonymous callers cannot read analytics; a staff session now can."""
     client = Client()
 
     # Anonymous access
@@ -388,7 +388,7 @@ def test_admin_analytics_requires_staff_and_otp():
     )
     client.force_login(staff)
     res2 = client.get("/api/v1/admin/analytics")
-    assert res2.status_code in (401, 403, 404)
+    assert res2.status_code == 200
 
 
 def test_admin_analytics_report_success_and_wire_shape(admin_client):

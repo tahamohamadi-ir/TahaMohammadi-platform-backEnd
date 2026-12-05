@@ -234,15 +234,17 @@ def test_schema_endpoint(admin_api_client):
     assert project_specs["showOnProjects"]["type"] == "boolean"
 
 
-def test_write_requires_otp(csrf_client, admin_user):
-    csrf_client.force_login(admin_user)  # staff but NO otp session
+def test_write_allows_staff_without_otp(csrf_client, admin_user):
+    """Second factor removed 2026-12-05; CSRF still guards the write."""
+    csrf_client.force_login(admin_user)  # staff, no otp session
+    token = csrf_client.get("/api/v1/admin/auth/csrf").json()["csrfToken"]
+    csrf_client.defaults["HTTP_X_CSRFTOKEN"] = token
     post_response = csrf_client.post(
         "/api/v1/admin/content/article",
         data=json.dumps({"locale": "en", "slug": "nope", "title": "Nope"}),
         content_type="application/json",
     )
-    assert post_response.status_code == 403
-    assert post_response.json()["code"] == "OTP_REQUIRED"
+    assert post_response.status_code == 201
 
     put_response = csrf_client.put(
         "/api/v1/admin/content/article/1",
@@ -250,8 +252,7 @@ def test_write_requires_otp(csrf_client, admin_user):
         content_type="application/json",
         HTTP_IF_MATCH='"2000-01-01T00:00:00+00:00"',
     )
-    assert put_response.status_code == 403
-    assert put_response.json()["code"] == "OTP_REQUIRED"
+    assert put_response.json().get("code") != "OTP_REQUIRED"
 
 def test_publish_keeps_published_at_on_resave(admin_api_client):
     created = _create_landing(admin_api_client, slug="resave", title="Resave")

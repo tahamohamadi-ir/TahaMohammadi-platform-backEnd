@@ -170,10 +170,10 @@ def test_atlas_routes_require_staff_session(anonymous_client):
 
 
 @pytest.mark.django_db
-def test_atlas_routes_require_otp(staff_client_without_otp):
+def test_atlas_routes_allow_staff_without_otp(staff_client_without_otp):
+    # Second factor removed 2026-12-05: a staff session is the whole bar.
     response = staff_client_without_otp.get(f"{BASE}/versions")
-    assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
+    assert response.status_code == 200
 
 
 @pytest.mark.django_db

@@ -51,20 +51,22 @@ class TestMFAEnforcement:
         assert response.status_code in (301, 302)
         assert "/staff/login/" in response.url
 
-    def test_admin_without_device_redirected_to_setup(self, db, admin_client):
+    def test_admin_without_device_reaches_staff_html(self, db, admin_client):
+        """Enforcement removed 2026-12-05: no device, no redirect to setup."""
         response = admin_client.get("/staff/profiles/")
-        assert response.status_code == 302
-        assert "/staff/account/two-factor/" in response.url
+        assert response.status_code == 200
 
     def test_admin_without_device_can_open_setup(self, db, admin_client):
         response = admin_client.get("/staff/account/two-factor/")
         assert response.status_code == 200
         assert b"Confirm and enable" in response.content or b"otp_token" in response.content
 
-    def test_admin_with_device_no_otp_blocked(self, db, admin_no_otp_client):
+    def test_admin_with_device_but_no_otp_session_is_allowed(
+        self, db, admin_no_otp_client
+    ):
+        """An enrolled device no longer gates a password-only staff session."""
         response = admin_no_otp_client.get("/staff/profiles/")
-        assert response.status_code == 302
-        assert "/staff/login/" in response.url
+        assert response.status_code == 200
 
     def test_admin_with_verified_otp_can_access_admin(self, db, admin_with_otp_client):
         response = admin_with_otp_client.get("/staff/profiles/")
@@ -112,16 +114,20 @@ class TestTOTPEnrollment:
         assert response["Content-Type"] == "image/svg+xml"
         assert b"<svg" in response.content.lower() or b"svg" in response.content.lower()
 
-    def test_enrolled_stale_session_cannot_fetch_qr_secret(
+    def test_enrolled_password_only_session_reaches_enrollment(
         self, db, admin_no_otp_client
     ):
-        """Confirmed device + password-only session must not read QR secret."""
-        response = admin_no_otp_client.get(reverse("security_totp_qrcode"))
-        assert response.status_code == 302
-        assert "/staff/login/" in response.url
-        response = admin_no_otp_client.get(reverse("security_totp_setup"))
-        assert response.status_code == 302
-        assert "/staff/login/" in response.url
+        """Enrollment pages are now behind the staff session alone.
+
+        Before 2026-12-05 a password-only session was bounced off these pages so
+        a stale session could not re-read the TOTP secret. With the second
+        factor disabled that redirect is gone: a staff session reaches the
+        setup page. The secret itself is still not re-readable, because the QR
+        view only ever serves a pending (unconfirmed) device and this user's
+        device is confirmed.
+        """
+        assert admin_no_otp_client.get(reverse("security_totp_setup")).status_code == 200
+        assert admin_no_otp_client.get(reverse("security_totp_qrcode")).status_code == 404
 
 
 class TestOTPLoginForm:
@@ -138,43 +144,47 @@ class TestOTPLoginForm:
             },
         )
         assert response.status_code == 302
-        # Land on MFA setup, not full staff HTML, until enrolled.
+        # Straight into staff HTML: enrollment is no longer a precondition.
         follow = client.get("/staff/profiles/")
-        assert follow.status_code == 302
-        assert "/staff/account/two-factor/" in follow.url
+        assert follow.status_code == 200
 
-    def test_login_with_device_requires_otp(self, db, admin_with_device):
+    def test_login_with_device_needs_no_otp(self, db, admin_with_device):
+        """An enrolled user signs in on password alone; no OTP session is made."""
         admin_with_device.set_password("CorrectHorseBattery!")
         admin_with_device.save()
-        device = admin_with_device.totpdevice_set.get()
         client = Client()
-        # Password only — must fail OTP clean
         response = client.post(
             "/staff/login/",
             {
                 "username": admin_with_device.get_username(),
                 "password": "CorrectHorseBattery!",
-                "next": "/staff/profiles/",
-            },
-        )
-        assert response.status_code == 200
-        assert response.context["form"].errors
-
-        response = client.post(
-            "/staff/login/",
-            {
-                "username": admin_with_device.get_username(),
-                "password": "CorrectHorseBattery!",
-                "otp_token": _current_token(device),
                 "next": "/staff/profiles/",
             },
         )
         assert response.status_code == 302
-        assert client.session.get("otp_device_id") == device.persistent_id
+        assert client.session.get("otp_device_id") is None
+        assert client.get("/staff/profiles/").status_code == 200
+
+    def test_login_with_wrong_token_still_succeeds(self, db, admin_with_device):
+        """A wrong code in the ignored field does not refuse the login."""
+        admin_with_device.set_password("CorrectHorseBattery!")
+        admin_with_device.save()
+        client = Client()
+        response = client.post(
+            "/staff/login/",
+            {
+                "username": admin_with_device.get_username(),
+                "password": "CorrectHorseBattery!",
+                "otp_token": "000000",
+                "next": "/staff/profiles/",
+            },
+        )
+        assert response.status_code == 302
 
 
 class TestRecoveryCodes:
-    def test_login_with_recovery_code(self, db, admin_with_device):
+    def test_login_does_not_consume_a_recovery_code(self, db, admin_with_device):
+        """Recovery codes are no longer spent at login and raise no audit row."""
         admin_with_device.set_password("CorrectHorseBattery!")
         admin_with_device.save()
         plains = issue_recovery_codes(admin_with_device)
@@ -190,25 +200,9 @@ class TestRecoveryCodes:
             },
         )
         assert response.status_code == 302
-        device = admin_with_device.totpdevice_set.get()
-        assert client.session.get("otp_device_id") == device.persistent_id
-        assert unused_recovery_code_count(admin_with_device) == 9
-        assert AuditLog.objects.filter(action="mfa.recovery_used").exists()
-
-        # Reuse must fail
-        client2 = Client()
-        response = client2.post(
-            "/staff/login/",
-            {
-                "username": admin_with_device.get_username(),
-                "password": "CorrectHorseBattery!",
-                "otp_token": code,
-                "next": "/staff/profiles/",
-            },
-        )
-        assert response.status_code == 200
-        assert response.context["form"].errors
-
+        assert client.session.get("otp_device_id") is None
+        assert unused_recovery_code_count(admin_with_device) == 10
+        assert not AuditLog.objects.filter(action="mfa.recovery_used").exists()
     def test_login_accepts_normalized_recovery_code(self, db, admin_with_device):
         admin_with_device.set_password("CorrectHorseBattery!")
         admin_with_device.save()
