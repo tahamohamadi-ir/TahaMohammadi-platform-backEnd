@@ -222,13 +222,15 @@ def check_brainmap(data: dict, problems: Problems) -> None:
         count += 1
     if mode == "quiz" and not count:
         _bad(problems, "quiz mode needs questions: [{ prompt, answer }]")
-    for key in ("explode", "flow", "measure"):
+    for key in ("explode", "flow", "measure", "model3d"):
         if key in data and not isinstance(data[key], bool):
             _bad(problems, f"{key} must be true or false")
     if data.get("explode") is True and view not in EXPLODE_VIEWS:
         _bad(problems, f"explode works in the {', '.join(EXPLODE_VIEWS)} views")
     if data.get("measure") is True and view != "eeg1020":
         _bad(problems, "measure works in the eeg1020 view")
+    if data.get("model3d") is True and view != "deep":
+        _bad(problems, "model3d works in the deep view")
 
 
 def check_signal(data: dict, problems: Problems) -> None:
