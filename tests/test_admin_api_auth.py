@@ -119,69 +119,69 @@ def test_login_non_staff_rejected(user):
     assert response.json()["code"] == "AUTH_FAILED"
 
 
-def test_login_enrolled_user_needs_no_otp(admin_user, totp_device):
-    """Second factor disabled (2026-12-05): an enrolled user logs in on password alone."""
+def test_login_requires_otp_when_enrolled(admin_user, totp_device):
     client = _login_client()
     response = client.post(
         "/api/v1/admin/auth/login",
         data=_login_payload(),
         content_type="application/json",
     )
-    assert response.status_code == 200
-    body = response.json()
+    assert response.status_code == 401
+    assert response.json()["code"] == "AUTH_FAILED"
+
+
+def test_login_with_valid_otp_then_me(admin_user, totp_device):
+    client = _login_client()
+    login_response = client.post(
+        "/api/v1/admin/auth/login",
+        data=_login_payload(otp_token=_totp_token(totp_device)),
+        content_type="application/json",
+    )
+    assert login_response.status_code == 200
+    body = login_response.json()
     assert body["mfaEnrolled"] is True
-    assert body["otpVerified"] is False
+    assert body["otpVerified"] is True
 
     me_response = client.get("/api/v1/admin/auth/me")
     assert me_response.status_code == 200
     assert me_response.json()["email"] == "admin@example.com"
 
 
-def test_login_accepts_and_ignores_an_otp_token(admin_user, totp_device):
-    """A posted ``otpToken`` stays wire-compatible and changes nothing."""
-    client = _login_client()
-    response = client.post(
-        "/api/v1/admin/auth/login",
-        data=_login_payload(otp_token=_totp_token(totp_device)),
-        content_type="application/json",
-    )
-    assert response.status_code == 200
-    assert response.json()["otpVerified"] is False
-
-
-def test_login_wrong_otp_no_longer_rejects(admin_user, totp_device):
-    """A wrong code is not a reason to refuse the login any more."""
+def test_login_with_wrong_otp(admin_user, totp_device):
     client = _login_client()
     response = client.post(
         "/api/v1/admin/auth/login",
         data=_login_payload(otp_token="000000"),
         content_type="application/json",
     )
-    assert response.status_code == 200
+    assert response.status_code == 401
+    assert response.json()["code"] == "AUTH_FAILED"
 
 
-def test_login_does_not_consume_recovery_codes(admin_user, totp_device):
-    """Recovery codes are no longer spent at login; they stay unused."""
-    from apps.security.models import RecoveryCode
+def test_login_with_recovery_code_once_only(admin_user, totp_device):
     from apps.security.recovery import issue_recovery_codes
 
     codes = issue_recovery_codes(admin_user, ip="")
     code = codes[0]
 
-    first = _login_client().post(
+    client = _login_client()
+    first = client.post(
         "/api/v1/admin/auth/login",
         data=_login_payload(otp_token=code),
         content_type="application/json",
     )
     assert first.status_code == 200
+    assert first.json()["otpVerified"] is True
+
+    client.post("/api/v1/admin/auth/logout")
 
     second = _login_client().post(
         "/api/v1/admin/auth/login",
         data=_login_payload(otp_token=code),
         content_type="application/json",
     )
-    assert second.status_code == 200
-    assert RecoveryCode.objects.filter(user=admin_user, used_at__isnull=True).count() == len(codes)
+    assert second.status_code == 401
+    assert second.json()["code"] == "AUTH_FAILED"
 
 
 def test_me_unauthenticated(csrf_client):
@@ -199,11 +199,11 @@ def test_logout_ends_session(admin_api_client):
     assert AuditLog.objects.filter(action="admin.logout").exists()
 
 
-def test_dashboard_summary_allows_staff_without_otp(csrf_client, admin_user):
-    """The OTP_REQUIRED gate is gone: a staff session is the whole bar."""
-    csrf_client.force_login(admin_user)  # staff, no otp session
+def test_dashboard_summary_requires_otp(csrf_client, admin_user):
+    csrf_client.force_login(admin_user)  # staff but NO otp session
     response = csrf_client.get("/api/v1/admin/dashboard/summary")
-    assert response.status_code == 200
+    assert response.status_code == 403
+    assert response.json()["code"] == "OTP_REQUIRED"
 
 
 def test_dashboard_summary_counts(admin_api_client):

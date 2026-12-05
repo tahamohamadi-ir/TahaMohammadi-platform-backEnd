@@ -45,10 +45,6 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_otp.middleware.OTPMiddleware",
-    # Keeps member sessions out of staff HTML (ADR-0012). Its second-factor
-    # enforcement was removed on 2026-12-05 (owner decision); ``django_otp``
-    # and its middleware stay installed so the device tables and the
-    # enrollment endpoints keep working and the requirement can be restored.
     "apps.security.mfa.MFAEnforcementMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",

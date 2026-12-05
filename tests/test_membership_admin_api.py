@@ -89,14 +89,14 @@ def test_the_list_needs_a_staff_session(db):
     assert response.json()["code"] == "AUTH_REQUIRED"
 
 
-def test_the_list_allows_a_staff_session_without_otp(db, admin_user, totp_device):
-    """Second factor removed 2026-12-05: an enrolled device no longer gates this."""
+def test_the_list_needs_a_verified_otp_session(db, admin_user, totp_device):
     client = Client()
     client.force_login(admin_user)
 
     response = client.get("/api/v1/admin/members")
 
-    assert response.status_code == 200
+    assert response.status_code == 403
+    assert response.json()["code"] == "OTP_REQUIRED"
 
 
 def test_a_non_staff_user_is_refused(db):

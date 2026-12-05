@@ -37,8 +37,8 @@ def _require_admin_session(request):
         return _json_error(401, "AUTH_REQUIRED", "Authentication is required.")
     if not request.user.is_staff:
         return _json_error(403, "FORBIDDEN", "Staff access is required.")
-    # A verified TOTP session was also required here until 2026-12-05 (owner
-    # decision); the second factor is no longer enforced anywhere.
+    if getattr(request.user, "otp_device", None) is None:
+        return _json_error(403, "OTP_REQUIRED", "A verified TOTP session is required.")
     return None
 
 
