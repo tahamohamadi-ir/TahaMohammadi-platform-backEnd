@@ -59,7 +59,7 @@ def test_brainmap():
         "quiz mode needs questions: [{ prompt, answer }]",
     ]
     assert messages(widget("brainmap", id="b4", view="top", regions=[])) == [
-        "view must be one of lateral, medial, eeg1020",
+        "view must be one of lateral, medial, eeg1020, eye, ear, pathway",
         "regions must be a list of region ids or { id, label, note }",
     ]
     # Medial regions are not on the lateral atlas.
@@ -157,3 +157,58 @@ def test_english_twin_carries_only_labels():
     assert bm["questions"] == [{"prompt": "Motor?", "answer": "C3"}]
     assert sig["components"] == [{"f": 10, "a": 2, "label": "alpha"}]
     assert validate_lmd(merged) == []
+
+
+def test_motion_options():
+    eye = widget(
+        "brainmap",
+        id="e",
+        view="eye",
+        explode=True,
+        regions=[{"id": "lens", "label": "Lens"}, {"id": "fovea", "label": "Fovea"}],
+    )
+    assert messages(eye) == []
+    path = widget(
+        "brainmap",
+        id="p",
+        view="pathway",
+        flow=True,
+        regions=[{"id": "chiasm", "label": "X"}, {"id": "lgn", "label": "LGN"}],
+    )
+    assert messages(path) == []
+    assert messages(widget("brainmap", id="m", view="eeg1020", measure=True)) == []
+    assert messages(
+        widget(
+            "brainmap",
+            id="b",
+            view="eeg1020",
+            explode=True,
+            flow="yes",
+        )
+    ) == [
+        "flow must be true or false",
+        "explode works in the lateral, medial, eye, ear views",
+    ]
+    assert messages(
+        widget("brainmap", id="c", measure=True, regions=[{"id": "v1", "label": "V1"}])
+    ) == ["measure works in the eeg1020 view"]
+    assert messages(widget("brainmap", id="d", view="ear", regions=[{"id": "lens"}])) == [
+        "unknown region 'lens' for view ear"
+    ]
+    assert messages(widget("signal", id="s", components=[{"f": 10}], sweep=True, stack=True)) == []
+
+
+def test_erp():
+    for name in ("erp",):
+        ready = {w["name"]: w for w in CONTRACT["widgets"] if w["status"] == "ready"}
+        assert ready[name]["element"] == "lx-erp"
+        body = ready[name]["snippet"].replace(":::stage\n", "").replace(":::\n", "")
+        assert messages(body) == []
+    assert messages(widget("erp", id="e1", trials=40, noise=8, start=4)) == []
+    assert messages(
+        widget("erp", id="e2", trials=1, noise=60, peaks=[{"t": 900, "a": 2}], start=5)
+    ) == [
+        "trials must be a whole number from 2 to 400",
+        "noise must be 0 to 50 (µV)",
+        "peaks[0] needs t in 0..580 ms, a in -30..30 µV and w in 5..150 ms",
+    ]

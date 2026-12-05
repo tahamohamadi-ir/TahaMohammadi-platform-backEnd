@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from fractions import Fraction
 
-from apps.composition.lmd_neuro import check_brainmap, check_lif, check_signal
+from apps.composition.lmd_neuro import check_brainmap, check_erp, check_lif, check_signal
 
 FUNCS = {
     "abs": (1, 1),
@@ -365,4 +365,6 @@ def check_widget_config(name: str, data: dict, known: set[str]) -> list[tuple[st
         check_signal(data, problems)
     elif name == "lif":
         check_lif(data, problems)
+    elif name == "erp":
+        check_erp(data, problems)
     return problems
