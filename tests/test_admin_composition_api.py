@@ -105,11 +105,11 @@ def test_anonymous_list_401(csrf_client):
     assert response.json()["code"] == "AUTH_REQUIRED"
 
 
-def test_list_requires_otp(csrf_client, admin_user):
+def test_list_allows_staff_without_otp(csrf_client, admin_user):
+    # Second factor removed 2026-12-05: a staff session is the whole bar.
     csrf_client.force_login(admin_user)
     response = csrf_client.get("/api/v1/admin/composition")
-    assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
+    assert response.status_code == 200
 
 
 def test_create_201(admin_api_client):

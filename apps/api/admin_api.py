@@ -1,15 +1,20 @@
 """Custom admin API (django-ninja) — ``/api/v1/admin/*`` (ADR-0026, ADM-0/ADM-1).
 
-Same-origin session auth + CSRF + TOTP (django-otp), reusing the existing
-security baseline (``AuditLog``, login rate limit, noindex). The public
-read-only ``/api/`` and the Astro public site are untouched.
+Same-origin session auth + CSRF, reusing the existing security baseline
+(``AuditLog``, login rate limit, noindex). The public read-only ``/api/`` and
+the Astro public site are untouched.
+
+Second factor: disabled by owner decision on 2026-12-05. A correct password is
+the whole admin login and no endpoint demands a verified TOTP session. The
+django-otp tables, the ``auth/mfa/*`` enrollment endpoints and any enrolled
+devices are deliberately kept so the requirement can be restored.
 
 Endpoints:
 - ``auth/csrf``    GET   — ensure the CSRF cookie is set and return its token.
-- ``auth/login``   POST  — email + password (+ OTP/recovery code when enrolled).
+- ``auth/login``   POST  — email + password. ``otpToken`` is accepted and ignored.
 - ``auth/logout``  POST  — end the admin session.
 - ``auth/me``      GET   — current admin user (authenticated + staff).
-- ``dashboard/summary`` GET — action-oriented content counts (staff + OTP).
+- ``dashboard/summary`` GET — action-oriented content counts (staff session).
 
 Errors follow the Problem-Details-style contract:
 ``{"code": str, "message": str, "fields"?: {field: [messages]}}``
@@ -21,8 +26,7 @@ from __future__ import annotations
 from django.contrib.auth import authenticate, login, logout
 from django.core.cache import cache
 from django.middleware.csrf import get_token
-from django_otp import DEVICE_ID_SESSION_KEY, user_has_device
-from django_otp.plugins.otp_totp.models import TOTPDevice
+from django_otp import user_has_device
 from ninja import Field, NinjaAPI, Schema
 
 from apps.api.admin_common import (
@@ -48,7 +52,6 @@ from apps.content.models import (
     Talk,
 )
 from apps.security.models import AuditLog
-from apps.security.recovery import consume_recovery_code
 
 LOGIN_RATE_LIMIT = 5
 LOGIN_RATE_WINDOW_SECONDS = 300
@@ -70,6 +73,8 @@ class LoginIn(Schema):
 
     email: str = Field(min_length=1, max_length=254)
     password: str = Field(min_length=1, max_length=256)
+    # Accepted for wire compatibility with older clients and ignored since the
+    # second factor was disabled; kept so re-enabling needs no schema change.
     otpToken: str | None = Field(default=None, max_length=40)
 
 
@@ -185,31 +190,15 @@ def auth_login(request, payload: LoginIn):
         _audit(request, action="login.failed", status=401)
         raise AdminError(401, "AUTH_FAILED", "Invalid credentials.")
 
-    token = (payload.otpToken or "").strip()
-    otp_ok = False
-    if user_has_device(user, confirmed=True):
-        device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
-        verified = device is not None and device.verify_token(token)
-        otp_ok = verified or consume_recovery_code(user, token, ip=_client_ip(request))
-        if not otp_ok:
-            _bump_rate_limit(request)
-            _audit(request, action="login.failed", user=user, status=401)
-            raise AdminError(401, "AUTH_FAILED", "Invalid credentials.")
-        if device is None:
-            device = TOTPDevice.objects.filter(user=user, confirmed=True).first()
-        if device is not None:
-            login(request, user)
-            request.session[DEVICE_ID_SESSION_KEY] = device.persistent_id
-        else:
-            _bump_rate_limit(request)
-            _audit(request, action="login.failed", user=user, status=401)
-            raise AdminError(401, "AUTH_FAILED", "Invalid credentials.")
-    else:
-        login(request, user)
+    # Second factor disabled (owner decision, 2026-12-05): a correct password is
+    # the whole admin login. The TOTP tables, the enrollment endpoints and the
+    # device records are left in place so the requirement can be restored by
+    # reinstating this branch; nothing here reads ``payload.otpToken``.
+    login(request, user)
 
     _clear_rate_limit(request)
     _audit(request, action="login.success", user=user, status=200)
-    return _serialize_user(request.user, otp_verified=otp_ok)
+    return _serialize_user(request.user)
 
 
 @admin_api.post("/auth/logout", summary="End the admin session.")

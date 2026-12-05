@@ -92,11 +92,11 @@ def _make_media(*, title, is_active=False, mime="image/png", content=PNG_1X1):
     )
 
 
-def test_list_requires_otp(csrf_client, admin_user):
-    csrf_client.force_login(admin_user)  # staff but NO otp session
+def test_list_allows_staff_without_otp(csrf_client, admin_user):
+    """Second factor removed 2026-12-05: a staff session is the whole bar."""
+    csrf_client.force_login(admin_user)  # staff, no otp session
     response = csrf_client.get("/api/v1/admin/media")
-    assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
+    assert response.status_code == 200
 
 
 def test_upload_image_201(admin_api_client):
@@ -339,12 +339,13 @@ def test_delete_media_requires_auth(csrf_client, media_root, db):
     assert Media.objects.filter(pk=media.pk).exists()
 
 
-def test_delete_media_requires_otp(csrf_client, admin_user, media_root):
-    csrf_client.force_login(admin_user)  # staff but NO otp session
+def test_delete_media_without_csrf_is_still_refused(csrf_client, admin_user, media_root):
+    """The OTP gate is gone; CSRF alone now refuses this delete."""
+    csrf_client.force_login(admin_user)  # staff, no otp session
     media = _make_media(title="Delete me")
     response = csrf_client.delete(f"/api/v1/admin/media/{media.pk}")
     assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
+    assert response.json()["code"] == "CSRF_FAILED"
     assert Media.objects.filter(pk=media.pk).exists()
 
 

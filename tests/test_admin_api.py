@@ -103,12 +103,12 @@ def test_admin_profile_get_requires_authenticated_session(seeded_profile):
 
 
 @pytest.mark.django_db
-def test_admin_profile_get_requires_verified_totp(db, admin_user, seeded_profile):
+def test_admin_profile_get_allows_staff_without_totp(db, admin_user, seeded_profile):
+    """Second factor removed 2026-12-05: a staff session is the whole bar."""
     client = Client()
     client.force_login(admin_user)
     response = client.get("/api/admin/profiles/en/about")
-    assert response.status_code == 403
-    assert response.json()["code"] == "OTP_REQUIRED"
+    assert response.status_code == 200
 
 
 @pytest.mark.django_db
