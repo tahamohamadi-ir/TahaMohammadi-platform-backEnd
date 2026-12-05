@@ -181,6 +181,7 @@ def test_motion_options():
         id="i",
         view="deep",
         explode=True,
+        model3d=True,
         regions=[{"id": "thalamus", "label": "T"}, {"id": "pons", "label": "P"}],
     )
     assert messages(inner) == []
@@ -200,6 +201,9 @@ def test_motion_options():
     assert messages(
         widget("brainmap", id="c", measure=True, regions=[{"id": "v1", "label": "V1"}])
     ) == ["measure works in the eeg1020 view"]
+    assert messages(
+        widget("brainmap", id="e", view="eye", model3d=True, regions=[{"id": "lens", "label": "L"}])
+    ) == ["model3d works in the deep view"]
     assert messages(widget("brainmap", id="d", view="ear", regions=[{"id": "lens"}])) == [
         "unknown region 'lens' for view ear"
     ]
