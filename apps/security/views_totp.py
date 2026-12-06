@@ -3,8 +3,11 @@
 from base64 import b32encode
 from io import BytesIO
 
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.admin.views.decorators import (
+    staff_member_required as _staff_member_required,
+)
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -24,6 +27,13 @@ from apps.security.recovery import (
 )
 
 DEVICE_NAME = "default"
+
+
+def staff_member_required(view_func):
+    """Django's default sends signed-out users to ``admin:login``, which this
+    project does not mount (the SPA owns /admin/), so they got a 500. Send them
+    to the staff login instead."""
+    return _staff_member_required(view_func, login_url=settings.LOGIN_URL)
 
 
 def _client_ip(request) -> str:
@@ -58,11 +68,7 @@ def totp_setup(request):
             },
         )
 
-    device = (
-        TOTPDevice.objects.filter(user=request.user, confirmed=False)
-        .order_by("-id")
-        .first()
-    )
+    device = TOTPDevice.objects.filter(user=request.user, confirmed=False).order_by("-id").first()
     if device is None:
         TOTPDevice.objects.filter(user=request.user).delete()
         device = TOTPDevice.objects.create(
@@ -109,11 +115,7 @@ def totp_setup(request):
 @staff_member_required
 def totp_qrcode(request):
     """SVG QR for the current user's pending (unconfirmed) TOTP device only."""
-    device = (
-        TOTPDevice.objects.filter(user=request.user, confirmed=False)
-        .order_by("-id")
-        .first()
-    )
+    device = TOTPDevice.objects.filter(user=request.user, confirmed=False).order_by("-id").first()
     if device is None:
         raise Http404
     try:
