@@ -16,8 +16,7 @@ from django.views.decorators.http import require_GET
 # in-image path; production overrides via ADMIN_SPA_ROOT (Caddy-served volume
 # or baked copy). Missing builds fail loudly either way.
 SPA_ROOT = Path(
-    getattr(settings, "ADMIN_SPA_ROOT", "")
-    or (Path(settings.BASE_DIR) / "admin-frontend" / "dist")
+    getattr(settings, "ADMIN_SPA_ROOT", "") or (Path(settings.BASE_DIR) / "admin-frontend" / "dist")
 )
 
 
@@ -38,11 +37,21 @@ def serve_admin_ui(request, spa_path: str = "index.html"):
     if not target.is_file():
         target = SPA_ROOT / "index.html"
     if not target.is_file():
-        raise Http404(
-            "Admin frontend not built — run `npm run build` in apps/cms/admin-frontend."
-        )
+        raise Http404("Admin frontend not built — run `npm run build` in apps/cms/admin-frontend.")
 
     response = FileResponse(target.open("rb"))
     response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-    response["Cache-Control"] = "no-store"
+    # Vite emits content-hashed files under assets/: a changed file gets a new
+    # name, so they can be cached for a year by the browser and by Cloudflare
+    # (the 1.3 MB bundle was re-downloaded on every visit, which is what made
+    # the admin hang on slow links). index.html and any SPA fallback stay
+    # uncached so a deploy is picked up at once.
+    is_hashed_asset = (
+        target.is_file()
+        and target.resolve().is_relative_to(resolved_root / "assets")
+        and spa_path.startswith("assets/")
+    )
+    response["Cache-Control"] = (
+        "public, max-age=31536000, immutable" if is_hashed_asset else "no-store"
+    )
     return response
