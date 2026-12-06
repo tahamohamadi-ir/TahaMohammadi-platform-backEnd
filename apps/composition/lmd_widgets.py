@@ -266,6 +266,133 @@ def _matrix(v, what: str, problems: list[tuple[str, str]]) -> list[list[Fraction
     return rows
 
 
+_SCENE_KINDS = ("rect", "circle", "ellipse", "line", "poly", "curve", "text", "g")
+_SCENE_COLOURS = {
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "ink",
+    "muted",
+    "soft",
+    "line",
+    "white",
+    "skin",
+    "none",
+}
+_SCENE_PLACEHOLDER = re.compile(r"\{([^}|]+)(?:\|\d)?\}")
+
+
+def _scene_exprs(items, visit, path="items", depth=0):
+    for i, it in enumerate(items):
+        o = it if isinstance(it, dict) else {}
+        at = f"{path}[{i}]"
+        kind = next((k for k in _SCENE_KINDS if k in o), None)
+        if kind is None:
+            continue
+
+        def num(v, what, extra=(), at=at):
+            if v is not None and not isinstance(v, bool):
+                visit(str(v), f"{at}.{what}", extra)
+
+        for k in ("o", "scale", "rot", "w", "hue", "sat", "lum"):
+            if k in o:
+                num(o[k], k)
+        if isinstance(o.get("at"), list):
+            for j, v in enumerate(o["at"]):
+                num(v, f"at[{j}]")
+        v = o[kind]
+        if kind == "g":
+            if depth < 3 and isinstance(v, list):
+                _scene_exprs(v, visit, f"{at}.g", depth + 1)
+        elif kind == "poly":
+            for j, pt in enumerate(v if isinstance(v, list) else []):
+                if isinstance(pt, list):
+                    for k, c in enumerate(pt):
+                        num(c, f"poly[{j}][{k}]")
+        elif kind == "curve":
+            c = v if isinstance(v, dict) else {}
+            num(c.get("x"), "curve.x", ("u",))
+            num(c.get("y"), "curve.y", ("u",))
+            for j, x in enumerate(c.get("u") if isinstance(c.get("u"), list) else []):
+                num(x, f"curve.u[{j}]")
+        elif kind == "text":
+            a = v if isinstance(v, list) else []
+            num(a[0] if a else None, "text[0]")
+            num(a[1] if len(a) > 1 else None, "text[1]")
+            for m in _SCENE_PLACEHOLDER.finditer(str(a[2]) if len(a) > 2 else ""):
+                visit(m.group(1), f"{at}.text", ())
+        elif isinstance(v, list):
+            for j, x in enumerate(v):
+                num(x, f"{kind}[{j}]")
+
+
+def _scene_count(items, problems, depth=0) -> int:
+    n = 0
+    for it in items:
+        n += 1
+        o = it if isinstance(it, dict) else {}
+        if not any(k in o for k in _SCENE_KINDS):
+            problems.append(
+                ("widget-config", "a scene item needs one of: " + ", ".join(_SCENE_KINDS))
+            )
+        for k in ("c", "fill", "stroke"):
+            if k in o and str(o[k]) not in _SCENE_COLOURS:
+                problems.append(("widget-config", f"scene colour '{o[k]}' is not allowed"))
+        if isinstance(o.get("g"), list):
+            if depth >= 3:
+                problems.append(("widget-config", "scene groups nest at most three deep"))
+            else:
+                n += _scene_count(o["g"], problems, depth + 1)
+    return n
+
+
+def _scene(data: dict, known: set[str], problems: list[tuple[str, str]]) -> None:
+    params = _params(data, problems)
+    names = known | set(params) | {"t"}
+    calc = data.get("calc") or {}
+    if not isinstance(calc, dict):
+        problems.append(("widget-config", "calc must be a mapping"))
+        calc = {}
+    for k, src in calc.items():
+        _uses(src, names, f"calc '{k}'", problems)
+        if k in names:
+            problems.append(("widget-config", f"calc '{k}' repeats a name"))
+        names.add(str(k))
+    items = data.get("items")
+    if not isinstance(items, list) or not items:
+        problems.append(("widget-config", "scene needs items"))
+        items = []
+    if _scene_count(items, problems) > 160:
+        problems.append(("widget-config", "a scene has at most 160 items"))
+
+    def visit(src, what, extra):
+        _uses(src, names | set(extra), what, problems)
+
+    _scene_exprs(items, visit)
+    time = data.get("time")
+    if isinstance(time, dict):
+        try:
+            period = float(time.get("period", 6))
+            still = float(time.get("still", 0.35))
+        except (TypeError, ValueError):
+            period, still = 0.0, -1.0
+        if not 1 <= period <= 30:
+            problems.append(("widget-config", "time.period is 1 to 30 s"))
+        if not 0 <= still <= 1:
+            problems.append(("widget-config", "time.still is 0 to 1"))
+    try:
+        w, h = float(data.get("w", 400)), float(data.get("h", 240))
+    except (TypeError, ValueError):
+        w, h = 0.0, 0.0
+    if not (100 <= w <= 1000 and 80 <= h <= 800):
+        problems.append(("widget-config", "w is 100 to 1000 and h is 80 to 800"))
+    for p in params:
+        declare(p, known, problems)
+
+
 def check_widget_config(name: str, data: dict, known: set[str]) -> list[tuple[str, str]]:
     """Phase 6 widget configs; declares their params in ``known``."""
     problems: list[tuple[str, str]] = []
@@ -288,6 +415,8 @@ def check_widget_config(name: str, data: dict, known: set[str]) -> list[tuple[st
             problems.append(("widget-config", "trace.var must be one of the params"))
         for p in params:
             declare(p, known, problems)
+    elif name == "scene":
+        _scene(data, known, problems)
     elif name == "formula":
         if not isinstance(data.get("tex"), str):
             problems.append(("widget-config", "formula needs id and tex"))
