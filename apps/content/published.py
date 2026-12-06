@@ -103,19 +103,26 @@ def _parse_d(raw: Any) -> datetime.date | None:
         return None
 
 
-def materialize_published_item(model: type[models.Model], snapshot: PublicationSnapshot):
+def materialize_published_item(
+    model: type[models.Model],
+    snapshot: PublicationSnapshot,
+    live: models.Model | None = None,
+):
     """Build an in-memory instance carrying the published field values.
 
     Snapshot scalars/FKs overwrite the draft values in memory only. Reverse
     project relations (evidence/collaborators/funding/case-study) are attached
     as frozen snapshot data so public resolvers serve the published version
     instead of the live draft managers. Returns ``None`` when the live row no
-    longer exists. Never saves.
+    longer exists. Never saves. ``live`` lets a caller that already loaded the
+    row skip the per-item lookup.
     """
-    try:
-        item = model.objects.get(pk=snapshot.object_id)
-    except model.DoesNotExist:
-        return None
+    item = live
+    if item is None:
+        try:
+            item = model.objects.get(pk=snapshot.object_id)
+        except model.DoesNotExist:
+            return None
     data = snapshot.snapshot if isinstance(snapshot.snapshot, dict) else {}
 
     for attr in ("locale", "slug", "title"):
@@ -196,9 +203,7 @@ def resolve_published_detail(
     return materialize_published_item(model, snapshot)
 
 
-def resolve_published_target(
-    model: type[models.Model], entity_key: str, pk: int, locale: str
-):
+def resolve_published_target(model: type[models.Model], entity_key: str, pk: int, locale: str):
     """Resolve one published record by PK for relations/neighbors/resolver."""
     public_mgr = getattr(model.objects, "public", None)
     if public_mgr is not None:
@@ -225,22 +230,30 @@ def published_list_extras(
     object is absent from ``exclude_ids`` and whose live row is not archived.
     Callers merge, filter (e.g. ``show_on_projects``) and sort the result.
     """
-    snapshots = (
+    # Batched: one query for the ordering, one for the winning snapshots, one for
+    # the live rows. This used to cost three queries per extra (N+1), which put
+    # ~2,400 queries behind a single course/lesson request.
+    latest_ids: dict[int, int] = {}
+    ordered = (
         PublicationSnapshot.objects.filter(entity_key=entity_key, locale=locale)
         .order_by("object_id", "-published_at", "-id")
-        .values_list("object_id", flat=True)
-        .distinct()
+        .values_list("object_id", "id")
     )
+    for object_id, snapshot_id in ordered:
+        if object_id in exclude_ids or object_id in latest_ids:
+            continue
+        latest_ids[object_id] = snapshot_id
+    if not latest_ids:
+        return []
+    snapshots = PublicationSnapshot.objects.in_bulk(list(latest_ids.values()))
+    live_rows = model.objects.in_bulk(list(latest_ids))
     extras = []
-    for object_id in snapshots:
-        if object_id in exclude_ids:
+    for object_id, snapshot_id in latest_ids.items():
+        snapshot = snapshots.get(snapshot_id)
+        live_row = live_rows.get(object_id)
+        if snapshot is None or live_row is None or live_row.status == ARCHIVED_STATUS:
             continue
-        snapshot = latest_published_snapshot(entity_key, object_id=object_id, locale=locale)
-        if snapshot is None:
-            continue
-        if not _live_row_allows_fallback(model, snapshot.object_id):
-            continue
-        item = materialize_published_item(model, snapshot)
+        item = materialize_published_item(model, snapshot, live=live_row)
         if item is not None:
             extras.append(item)
     return extras
