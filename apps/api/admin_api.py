@@ -18,8 +18,15 @@ Never include secrets, hashes, or request bodies.
 
 from __future__ import annotations
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import (
+    authenticate,
+    login,
+    logout,
+    update_session_auth_hash,
+)
+from django.contrib.auth.password_validation import validate_password
 from django.core.cache import cache
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.middleware.csrf import get_token
 from django_otp import DEVICE_ID_SESSION_KEY, user_has_device
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -71,6 +78,13 @@ class LoginIn(Schema):
     email: str = Field(min_length=1, max_length=254)
     password: str = Field(min_length=1, max_length=256)
     otpToken: str | None = Field(default=None, max_length=40)
+
+
+class PasswordChangeIn(Schema):
+    """Change the signed-in staff user's own password."""
+
+    currentPassword: str = Field(min_length=1, max_length=256)
+    newPassword: str = Field(min_length=1, max_length=256)
 
 
 class AdminUserOut(Schema):
@@ -218,6 +232,51 @@ def auth_logout(request):
     user = request.user if request.user.is_authenticated else None
     logout(request)
     _admin_logout_audit(request, user)
+    return {"ok": True}
+
+
+@admin_api.post("/auth/change-password", summary="Change the signed-in user's password.")
+def auth_change_password(request, payload: PasswordChangeIn):
+    """Self-service password change: needs the current password, applies the
+    project password validators, keeps this session signed in and ends none
+    of the owner's other safeguards (2FA is untouched)."""
+    _require_staff_session(request)
+    _check_csrf(request)
+    user = request.user
+    if _is_rate_limited(request):
+        raise AdminError(
+            429, "RATE_LIMITED", "Too many attempts. Please try again later."
+        )
+    if not user.check_password(payload.currentPassword):
+        _bump_rate_limit(request)
+        AuditLog.objects.create(
+            user=user,
+            action="password.change.failed",
+            model_name="user",
+            object_id=str(user.pk),
+            ip=_client_ip(request),
+            detail="POST /api/v1/admin/auth/change-password -> 400",
+        )
+        raise AdminError(400, "VALIDATION", "The current password is wrong.")
+    if payload.newPassword == payload.currentPassword:
+        raise AdminError(
+            400, "VALIDATION", "The new password must differ from the current one."
+        )
+    try:
+        validate_password(payload.newPassword, user=user)
+    except DjangoValidationError as exc:
+        raise AdminError(400, "VALIDATION", " ".join(exc.messages)) from None
+    user.set_password(payload.newPassword)
+    user.save(update_fields=["password"])
+    update_session_auth_hash(request, user)
+    AuditLog.objects.create(
+        user=user,
+        action="password.change",
+        model_name="user",
+        object_id=str(user.pk),
+        ip=_client_ip(request),
+        detail="POST /api/v1/admin/auth/change-password -> 200",
+    )
     return {"ok": True}
 
 
