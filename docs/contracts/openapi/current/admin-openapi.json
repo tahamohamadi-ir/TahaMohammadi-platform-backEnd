@@ -2809,6 +2809,106 @@
         "title": "ContentBulkArchiveOut",
         "type": "object"
       },
+      "ContentBulkPublishIn": {
+        "description": "Publish many rows: an explicit id list, or every draft/review row.\n\n``all`` publishes draft and review rows (optionally narrowed by ``locale``\nand ``q``) in batches: send ``afterId`` from the previous answer until\n``done`` is true, so one request never runs unbounded.",
+        "properties": {
+          "afterId": {
+            "default": 0,
+            "title": "Afterid",
+            "type": "integer"
+          },
+          "all": {
+            "default": false,
+            "title": "All",
+            "type": "boolean"
+          },
+          "ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ids"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "ContentBulkPublishIn",
+        "type": "object"
+      },
+      "ContentBulkPublishOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Ids",
+            "type": "array"
+          },
+          "nextAfterId": {
+            "title": "Nextafterid",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "published",
+          "skipped",
+          "ids",
+          "done",
+          "nextAfterId"
+        ],
+        "title": "ContentBulkPublishOut",
+        "type": "object"
+      },
       "ContentCreateIn": {
         "description": "Create payload for any content entity.",
         "properties": {
@@ -5284,6 +5384,29 @@
           "issues"
         ],
         "title": "ParityOut",
+        "type": "object"
+      },
+      "PasswordChangeIn": {
+        "description": "Change the signed-in staff user's own password.",
+        "properties": {
+          "currentPassword": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Currentpassword",
+            "type": "string"
+          },
+          "newPassword": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Newpassword",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "title": "PasswordChangeIn",
         "type": "object"
       },
       "PreviewLinkOut": {
@@ -8113,6 +8236,29 @@
         "summary": "Validate Version Endpoint"
       }
     },
+    "/api/v1/admin/auth/change-password": {
+      "post": {
+        "description": "Self-service password change: needs the current password, applies the\nproject password validators, keeps this session signed in and ends none\nof the owner's other safeguards (2FA is untouched).",
+        "operationId": "apps_api_admin_api_auth_change_password",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Change the signed-in user's password."
+      }
+    },
     "/api/v1/admin/auth/csrf": {
       "get": {
         "operationId": "apps_api_admin_api_auth_csrf",
@@ -8947,6 +9093,46 @@
           }
         },
         "summary": "Bulk-archive content rows (feature-flagged)."
+      }
+    },
+    "/api/v1/admin/content/{entity}/bulk-publish": {
+      "post": {
+        "description": "Publish rows one by one with the same gate, audit and snapshot as a single\ntransition. A row that cannot publish (owner approval missing, invalid\nstate, duplicate) is skipped; it never blocks the others.",
+        "operationId": "apps_api_admin_content_content_bulk_publish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity",
+            "required": true,
+            "schema": {
+              "title": "Entity",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentBulkPublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentBulkPublishOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Publish many content rows (selected ids, or all drafts in batches)."
       }
     },
     "/api/v1/admin/content/{entity}/{id}": {

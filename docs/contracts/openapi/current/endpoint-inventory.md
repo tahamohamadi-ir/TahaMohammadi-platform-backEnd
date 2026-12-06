@@ -119,6 +119,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | PATCH | `/api/v1/admin/atlas/versions/{version_id}/relations/{relation_key}` | Patch Relation |
 | admin | GET | `/api/v1/admin/atlas/versions/{version_id}/status` | Version Status |
 | admin | GET | `/api/v1/admin/atlas/versions/{version_id}/validate` | Validate Version Endpoint |
+| admin | POST | `/api/v1/admin/auth/change-password` | Change the signed-in user's password. |
 | admin | GET | `/api/v1/admin/auth/csrf` | Return the CSRF token and ensure the csrftoken cookie is set. |
 | admin | POST | `/api/v1/admin/auth/login` | Admin login. |
 | admin | POST | `/api/v1/admin/auth/logout` | End the admin session. |
@@ -143,6 +144,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/content/{entity}` | List content. |
 | admin | POST | `/api/v1/admin/content/{entity}` | Create content. |
 | admin | POST | `/api/v1/admin/content/{entity}/bulk-archive` | Bulk-archive content rows (feature-flagged). |
+| admin | POST | `/api/v1/admin/content/{entity}/bulk-publish` | Publish many content rows (selected ids, or all drafts in batches). |
 | admin | GET | `/api/v1/admin/content/{entity}/{id}` | Content detail with entity-specific fields. |
 | admin | PUT | `/api/v1/admin/content/{entity}/{id}` | Update content (optimistic locking). |
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/preview-link` | Generate a short-lived public preview share link. |

@@ -889,6 +889,30 @@ class ContentBulkArchiveOut(Schema):
     ids: list[int]
 
 
+class ContentBulkPublishIn(Schema):
+    """Publish many rows: an explicit id list, or every draft/review row.
+
+    ``all`` publishes draft and review rows (optionally narrowed by ``locale``
+    and ``q``) in batches: send ``afterId`` from the previous answer until
+    ``done`` is true, so one request never runs unbounded.
+    """
+
+    ids: list[int] | None = None
+    all: bool = False
+    locale: str | None = None
+    q: str | None = None
+    afterId: int = 0
+    reason: str | None = None
+
+
+class ContentBulkPublishOut(Schema):
+    published: int
+    skipped: int
+    ids: list[int]
+    done: bool
+    nextAfterId: int
+
+
 class ContentRevisionCreateIn(Schema):
     """Optional note when creating an immutable snapshot."""
 
@@ -1101,6 +1125,95 @@ def content_bulk_archive(request, entity: str, payload: ContentBulkArchiveIn):
     except LifecycleError as exc:
         raise _lifecycle_admin_error(exc) from None
     return ContentBulkArchiveOut(**result)
+
+
+BULK_PUBLISH_MAX_IDS = 100
+BULK_PUBLISH_BATCH = 50
+
+
+@content_router.post(
+    "/{entity}/bulk-publish",
+    response=ContentBulkPublishOut,
+    summary="Publish many content rows (selected ids, or all drafts in batches).",
+)
+def content_bulk_publish(request, entity: str, payload: ContentBulkPublishIn):
+    """Publish rows one by one with the same gate, audit and snapshot as a single
+    transition. A row that cannot publish (owner approval missing, invalid
+    state, duplicate) is skipped; it never blocks the others."""
+    _require_admin_otp(request)
+    _check_csrf(request)
+    model = ENTITY_MODELS.get(entity)
+    if model is None:
+        raise AdminError(404, "NOT_FOUND", "Unknown content entity.")
+    reason = (payload.reason or "bulk publish from list").strip()[
+        :TRANSITION_REASON_MAX
+    ]
+    if payload.all:
+        if payload.locale is not None and payload.locale not in VALID_LOCALES:
+            raise AdminError(400, "VALIDATION", "Invalid locale.")
+        qs = model.objects.filter(
+            status__in=("draft", "review"), pk__gt=max(payload.afterId, 0)
+        )
+        if payload.locale:
+            qs = qs.filter(locale=payload.locale)
+        if payload.q:
+            qs = qs.filter(
+                Q(title__icontains=payload.q) | Q(slug__icontains=payload.q)
+            )
+        batch = list(
+            qs.order_by("pk").values_list("pk", flat=True)[: BULK_PUBLISH_BATCH + 1]
+        )
+        done = len(batch) <= BULK_PUBLISH_BATCH
+        ids = batch[:BULK_PUBLISH_BATCH]
+    else:
+        ids = list(dict.fromkeys(payload.ids or []))
+        if not ids:
+            raise AdminError(400, "VALIDATION", "ids must be a non-empty list.")
+        if len(ids) > BULK_PUBLISH_MAX_IDS:
+            raise AdminError(
+                400,
+                "VALIDATION",
+                f"At most {BULK_PUBLISH_MAX_IDS} ids may be published at once.",
+            )
+        done = True
+    published_ids: list[int] = []
+    skipped = 0
+    for pk in ids:
+        try:
+            with transaction.atomic():
+                item = model.objects.select_for_update().get(pk=pk)
+                _enforce_publication_gate(item, model)
+                transition_item(
+                    item,
+                    entity=entity,
+                    to_status="published",
+                    reason=reason,
+                    scheduled_for=None,
+                    user=request.user,
+                    ip=_client_ip(request),
+                )
+                _record_publication_snapshot(item, entity, user=request.user)
+            published_ids.append(pk)
+        except (model.DoesNotExist, AdminError, LifecycleError):
+            skipped += 1
+    AuditLog.objects.create(
+        user=request.user,
+        action="lifecycle.bulk_publish",
+        model_name=entity,
+        object_id="",
+        ip=_client_ip(request),
+        detail=(
+            f"reason={reason}; count={len(published_ids)}; "
+            f"skipped={skipped}; ids={published_ids}"
+        ),
+    )
+    return ContentBulkPublishOut(
+        published=len(published_ids),
+        skipped=skipped,
+        ids=published_ids,
+        done=done,
+        nextAfterId=ids[-1] if ids else payload.afterId,
+    )
 
 
 @content_router.get(
