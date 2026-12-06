@@ -381,6 +381,46 @@
       "snippet": ":::stage\n```widget plot\nid: plot-new\nfns: [\"a*x^2 + b\"]\nparams: { a: [-2, 2, 0.5, 1], b: [-3, 3, 1, 0] }\nx: [-3, 3]\n```\n:::\n"
     },
     {
+      "name": "scene",
+      "status": "ready",
+      "phase": 6,
+      "label": { "fa": "تصویر متحرک", "en": "Illustrated scene" },
+      "element": "lx-scene",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "unique in the lesson" },
+          "w": { "type": "number" },
+          "h": { "type": "number" },
+          "params": {
+            "description": "name: [min, max, step, default]",
+            "x-ui": "yaml"
+          },
+          "labels": { "description": "name: slider label", "x-ui": "yaml" },
+          "time": {
+            "description": "true | { period: seconds, still: 0..1 }: a looping t",
+            "x-ui": "yaml"
+          },
+          "items": {
+            "description": "shapes: rect, circle, ellipse, line, poly, curve, text, g; numbers are expressions of the params, t and (curve) u",
+            "x-ui": "yaml"
+          },
+          "caption": {
+            "type": "string",
+            "x-label": { "fa": "زیرنویس", "en": "Caption" }
+          },
+          "alt": {
+            "type": "string",
+            "x-label": { "fa": "متن جایگزین", "en": "Alt text" }
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "translatable": ["caption", "alt", "labels", "items"],
+      "snippet": ":::stage\n```widget scene\nid: sc-new\nw: 400\nh: 200\nparams: { d: [1, 10, 1, 4] }\nlabels: { d: \"distance\" }\ntime: { period: 6 }\nitems:\n  - { circle: [200, 100, \"10+d*6\"], fill: 1 }\n```\n:::\n"
+    },
+    {
       "name": "formula",
       "status": "ready",
       "phase": 6,
