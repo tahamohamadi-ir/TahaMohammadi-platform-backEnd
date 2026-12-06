@@ -21,9 +21,7 @@ if "whitenoise.middleware.WhiteNoiseMiddleware" not in _middleware:
 MIDDLEWARE = _middleware
 
 ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("ALLOWED_HOSTS", "").split(",")
-    if host.strip()
+    host.strip() for host in os.environ.get("ALLOWED_HOSTS", "").split(",") if host.strip()
 ]
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("ALLOWED_HOSTS is required in production")
@@ -37,7 +35,14 @@ for _loopback in ("127.0.0.1", "localhost"):
 # Dual-domain allowance: if tahamohamadi.ir or staging.tahamohamadi.ir is present,
 # automatically permit both so production and staging requests are accepted.
 if any("tahamohamadi.ir" in h for h in ALLOWED_HOSTS):
-    for _domain in ("tahamohamadi.ir", "www.tahamohamadi.ir", "staging.tahamohamadi.ir"):
+    for _domain in (
+        "tahamohamadi.ir",
+        "www.tahamohamadi.ir",
+        "staging.tahamohamadi.ir",
+        # The admin SPA is also served from its own hostname (same upstreams as
+        # /admin on the apex) for networks that throttle the apex name.
+        "admin.tahamohamadi.ir",
+    ):
         if _domain not in ALLOWED_HOSTS:
             ALLOWED_HOSTS.append(_domain)
 
@@ -93,9 +98,7 @@ CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_TRUSTED_ORIGINS = [
-    f"https://{host}"
-    for host in ALLOWED_HOSTS
-    if host and host not in ("127.0.0.1", "localhost")
+    f"https://{host}" for host in ALLOWED_HOSTS if host and host not in ("127.0.0.1", "localhost")
 ]
 
 LOGGING = {
