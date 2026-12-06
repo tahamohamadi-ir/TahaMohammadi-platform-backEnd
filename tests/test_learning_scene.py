@@ -45,3 +45,25 @@ def test_colour_limits_and_time():
     assert any("160" in m for m in messages(**{**GOOD, "items": [{"rect": [0, 0, 1, 1]}] * 161}))
     assert any("time.period" in m for m in messages(**{**GOOD, "time": {"period": 99}}))
     assert any("repeats" in m for m in messages(**{**GOOD, "calc": {"d": "1"}}))
+
+
+def test_english_twin_takes_only_the_text_of_scene_items():
+    from apps.composition.lmd_bundle import merge_neutral
+
+    fa = {
+        **GOOD,
+        "caption": "fa",
+        "items": [{"circle": [1, 2, 3], "fill": 1}, {"text": [1, 2, "سلام"]}],
+    }
+    en = {
+        **GOOD,
+        "caption": "en",
+        "items": [{"circle": [1, 2, 3], "fill": 1}, {"text": [1, 2, "hello"]}],
+    }
+
+    def body(cfg):
+        return f"```widget scene\n{yaml.safe_dump(cfg, allow_unicode=True)}```\n"
+
+    merged, issues = merge_neutral(body(fa), body(en))
+    assert issues == []
+    assert "hello" in merged and "سلام" not in merged

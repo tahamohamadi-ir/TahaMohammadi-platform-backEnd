@@ -55,6 +55,8 @@ WIDGET_ITEM_TEXT = {
     "arrows": ("label",),
     "questions": ("prompt",),
     "components": ("label",),
+    # phase 6 scene: only the text items change language; shapes come from Persian
+    "items": ("text",),
 }
 DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
 # Chart labels translate; numbers come from the Persian half.
