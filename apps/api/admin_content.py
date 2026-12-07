@@ -67,6 +67,7 @@ from apps.content.revisions import (
 from apps.content.services.lifecycle import (
     LifecycleError,
     bulk_archive_items,
+    enqueue_batch_publication_jobs,
     transition_item,
 )
 from apps.rebuild.services import enqueue_content_invalidation
@@ -1177,6 +1178,7 @@ def content_bulk_publish(request, entity: str, payload: ContentBulkPublishIn):
             )
         done = True
     published_ids: list[int] = []
+    published_items: list = []
     skipped = 0
     for pk in ids:
         try:
@@ -1191,11 +1193,14 @@ def content_bulk_publish(request, entity: str, payload: ContentBulkPublishIn):
                     scheduled_for=None,
                     user=request.user,
                     ip=_client_ip(request),
+                    collected=published_items,
                 )
                 _record_publication_snapshot(item, entity, user=request.user)
             published_ids.append(pk)
         except (model.DoesNotExist, AdminError, LifecycleError):
             skipped += 1
+    if published_items:
+        enqueue_batch_publication_jobs(entity, published_items)
     AuditLog.objects.create(
         user=request.user,
         action="lifecycle.bulk_publish",

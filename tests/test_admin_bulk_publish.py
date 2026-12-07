@@ -149,3 +149,22 @@ def test_change_password_rejections(api, admin_user, current, new, fragment):
     assert fragment in response.json()["message"].lower()
     admin_user.refresh_from_db()
     assert admin_user.check_password("Old-passphrase-12345")
+
+
+@pytest.mark.django_db
+def test_bulk_publish_queues_one_job_per_locale_not_per_row(api):
+    from apps.rebuild.models import PublicationJob
+
+    rows = [_landing(f"job-en-{i}") for i in range(3)] + [
+        _landing("job-fa-0", locale="fa")
+    ]
+    before = PublicationJob.objects.count()
+    response = _post(api, {"ids": [row.pk for row in rows]})
+    assert response.json()["published"] == 4
+    created = PublicationJob.objects.count() - before
+    assert created == 2
+    assert set(
+        PublicationJob.objects.order_by("-created_at")[:2].values_list(
+            "locale", flat=True
+        )
+    ) == {"en", "fa"}
