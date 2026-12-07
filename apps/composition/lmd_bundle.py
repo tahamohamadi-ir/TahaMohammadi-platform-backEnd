@@ -25,7 +25,7 @@ LOCALES = ("fa", "en")
 _HEADER = re.compile(r"^@@@ ([A-Za-z]+)\s*$")
 _CLOSE = re.compile(r"^@@@\s*$")
 _STEP = re.compile(r"^##\s")
-DATA_FENCES = ("quiz", "cards", "widget", "conceptmap", "diagram", "derive", "chart")
+DATA_FENCES = ("quiz", "cards", "widget", "conceptmap", "diagram", "derive", "chart", "pylab")
 
 QUIZ_TRANSLATABLE = frozenset(
     {
@@ -63,6 +63,8 @@ DIAGRAM_TRANSLATABLE = frozenset({"caption", "alt"})
 CHART_TRANSLATABLE = frozenset({"caption", "alt", "x"})
 DERIVE_TRANSLATABLE: frozenset[str] = frozenset()
 CARD_TRANSLATABLE = frozenset({"q", "a"})
+# Python lab: the code and its reference output are the same in both languages.
+PYLAB_TRANSLATABLE = frozenset({"title", "caption"})
 
 
 @dataclass
@@ -180,7 +182,7 @@ def _fence_key(fence: Fence, data) -> tuple:
             else ()
         )
         return ("cards", ids)
-    if fence.lang in ("quiz", "diagram", "derive", "chart"):
+    if fence.lang in ("quiz", "diagram", "derive", "chart", "pylab"):
         return (fence.lang, str(data.get("id")) if isinstance(data, dict) else None)
     return (fence.lang, None)
 
@@ -193,7 +195,7 @@ def fence_ids(body: str) -> list[str]:
     ids: list[str] = []
     for fence, data in data_fences(body):
         if (
-            fence.lang in ("quiz", "widget", "diagram", "derive", "chart")
+            fence.lang in ("quiz", "widget", "diagram", "derive", "chart", "pylab")
             and isinstance(data, dict)
             and data.get("id")
         ):
@@ -450,6 +452,31 @@ def _dump(data) -> str:
     ).rstrip("\n")
 
 
+class _BlockDumper(yaml.SafeDumper):
+    pass
+
+
+_BlockDumper.add_representer(
+    str,
+    lambda dumper, value: dumper.represent_scalar(
+        "tag:yaml.org,2002:str", value, style="|" if "\n" in value else None
+    ),
+)
+
+
+def _dump_block(data) -> str:
+    """Keep multi-line strings as `|` blocks (Python code). Other fences keep
+    `_dump`, so lessons already published are not rewritten on the next sync."""
+    return yaml.dump(
+        data,
+        Dumper=_BlockDumper,
+        allow_unicode=True,
+        sort_keys=False,
+        default_flow_style=False,
+        width=4096,
+    ).rstrip("\n")
+
+
 def _merge_mapping(fa: dict, en: dict, translatable: frozenset, what: str, issues: list, line: int):
     merged: dict = {}
     order = [k for k in ("id", "type") if k in fa] + [k for k in fa if k not in ("id", "type")]
@@ -553,6 +580,7 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                     "diagram": DIAGRAM_TRANSLATABLE,
                     "derive": DERIVE_TRANSLATABLE,
                     "chart": CHART_TRANSLATABLE,
+                    "pylab": PYLAB_TRANSLATABLE,
                 }.get(fence.lang, WIDGET_TRANSLATABLE)
                 if fence.lang == "chart":
                     translatable = translatable | {"series"}
@@ -629,7 +657,8 @@ def merge_neutral(fa_body: str, en_body: str, en_line: int = 1) -> tuple[str, li
                         steps.append(step)
                     merged["steps"] = steps
         if merged is not None and merged != data:
-            replacements.append((fence.start + 1, fence.end, _dump(merged)))
+            dump = _dump_block if fence.lang == "pylab" else _dump
+            replacements.append((fence.start + 1, fence.end, dump(merged)))
     for start, end, text in sorted(replacements, reverse=True):
         lines[start:end] = text.split("\n")
     return "\n".join(lines), issues

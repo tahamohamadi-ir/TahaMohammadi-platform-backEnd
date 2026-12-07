@@ -248,6 +248,23 @@ def _check_widget(
         issues.append(LmdIssue(line, code, message))
 
 
+def _check_pylab(data, line: int, ids: dict[str, int], issues: list[LmdIssue]) -> None:
+    """Python a learner runs in the browser; the server never executes it."""
+    if not isinstance(data, dict):
+        issues.append(LmdIssue(line, "yaml-error", "pylab must be a mapping"))
+        return
+    for key in ("id", "title", "code", "output"):
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            issues.append(LmdIssue(line, "pylab-missing-field", f"pylab needs '{key}'"))
+    for key in ("code", "output"):
+        if isinstance(data.get(key), str) and len(data[key]) > 4000:
+            issues.append(LmdIssue(line, "pylab-too-long", f"'{key}' is at most 4000 characters"))
+    timeout = data.get("timeout", 10)
+    if type(timeout) is not int or not 1 <= timeout <= 30:
+        issues.append(LmdIssue(line, "pylab-bad-timeout", "'timeout' is 1-30 seconds"))
+    _register_id(data.get("id"), line, ids, issues)
+
+
 def _check_conceptmap(data, line: int, issues: list[LmdIssue]) -> None:
     if not isinstance(data, dict) or not isinstance(data.get("nodes"), list):
         issues.append(LmdIssue(line, "yaml-error", "conceptmap needs a 'nodes' list"))
@@ -324,6 +341,8 @@ def validate_lmd(body: str, media_exists=None) -> list[LmdIssue]:
                         _check_derive(data, lineno, ids, issues)
                     elif info == "chart":
                         _check_chart(data, lineno, ids, issues)
+                    elif info == "pylab":
+                        _check_pylab(data, lineno, ids, issues)
                     else:
                         _check_conceptmap(data, lineno, issues)
             i = j + 1
