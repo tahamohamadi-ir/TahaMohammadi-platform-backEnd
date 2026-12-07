@@ -11,6 +11,8 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
+from django.db import transaction
+from django.utils import timezone
 from ninja import Field, Router, Schema
 
 from apps.api.admin_common import (
@@ -18,10 +20,12 @@ from apps.api.admin_common import (
     STALE_REVISION,
     AdminError,
     _check_csrf,
+    _client_ip,
     _require_admin_otp,
 )
-from apps.rebuild.models import PublicationJob
+from apps.rebuild.models import PublicationJob, PublicationJobState
 from apps.rebuild.services import enqueue_publication_job
+from apps.security.models import AuditLog
 
 publication_jobs_router = Router(tags=["publication-jobs"])
 
@@ -120,6 +124,46 @@ def list_publication_jobs(
     return {"count": total, "items": items}
 
 
+class CancelQueuedIn(Schema):
+    locale: str | None = None
+
+
+class CancelQueuedOut(Schema):
+    cancelled: int
+
+
+def _cancel_audit(request, *, detail: str, object_id: str = "") -> None:
+    AuditLog.objects.create(
+        user=request.user,
+        action="publication_job.cancel",
+        model_name="publication_job",
+        object_id=object_id,
+        ip=_client_ip(request),
+        detail=detail,
+    )
+
+
+@publication_jobs_router.post(
+    "/cancel-queued",
+    response={200: CancelQueuedOut},
+    summary="Cancel every queued publication job (optionally one locale)",
+)
+def cancel_queued_publication_jobs(request, body: CancelQueuedIn | None = None):
+    """Queued jobs only; a job a runner already claimed is never touched."""
+    _require_admin_otp(request)
+    _check_csrf(request)
+    qs = PublicationJob.objects.filter(state=PublicationJobState.QUEUED)
+    if body is not None and body.locale:
+        qs = qs.filter(locale=body.locale)
+    now = timezone.now()
+    with transaction.atomic():
+        cancelled = qs.update(
+            state=PublicationJobState.CANCELLED, finished_at=now, updated_at=now
+        )
+        _cancel_audit(request, detail=f"bulk cancel; count={cancelled}")
+    return {"cancelled": cancelled}
+
+
 @publication_jobs_router.get(
     "/{job_id}",
     response={200: PublicationJobOut},
@@ -185,3 +229,31 @@ def retry_publication_job(request, job_id: uuid.UUID, body: RetryJobIn | None = 
         removal_state=job.removal_state,
     )
     return PublicationJobOut(**retry_job.to_dict())
+
+
+@publication_jobs_router.post(
+    "/{job_id}/cancel",
+    response={200: PublicationJobOut},
+    summary="Cancel one queued publication job",
+)
+def cancel_publication_job(request, job_id: uuid.UUID):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    with transaction.atomic():
+        try:
+            job = PublicationJob.objects.select_for_update().get(id=job_id)
+        except PublicationJob.DoesNotExist:
+            raise AdminError(
+                404, NOT_FOUND, f"Publication job {job_id} not found"
+            ) from None
+        if job.state != PublicationJobState.QUEUED:
+            raise AdminError(
+                409,
+                "CONFLICT",
+                f"Only a queued job can be cancelled (state '{job.state}').",
+            )
+        job.state = PublicationJobState.CANCELLED
+        job.finished_at = timezone.now()
+        job.save(update_fields=["state", "finished_at", "updated_at"])
+        _cancel_audit(request, detail="cancel one", object_id=str(job.id))
+    return PublicationJobOut(**job.to_dict())
