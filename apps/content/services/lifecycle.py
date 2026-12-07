@@ -81,11 +81,14 @@ def transition_item(
     scheduled_for: datetime | None,
     user,
     ip: str,
+    collected: list | None = None,
 ) -> str:
     """Apply one allowed lifecycle transition and write an audit row.
 
     Caller must hold a row lock (``select_for_update``) inside
-    ``transaction.atomic()``. Returns the previous status.
+    ``transaction.atomic()``. Returns the previous status. When ``collected``
+    is a list, a publish/archive appends the item to it instead of enqueueing
+    its own publication job; the caller enqueues one job per locale.
     """
     old_status = item.status
     if to_status not in ALLOWED_TRANSITIONS.get(old_status, set()):
@@ -127,11 +130,14 @@ def transition_item(
         detail=detail,
     )
     if to_status in ("published", "archived"):
-        enqueue_content_invalidation(
-            entity=entity,
-            item=item,
-            action="publish" if to_status == "published" else "archive",
-        )
+        if collected is not None:
+            collected.append(item)
+        else:
+            enqueue_content_invalidation(
+                entity=entity,
+                item=item,
+                action="publish" if to_status == "published" else "archive",
+            )
     if to_status == "archived":
         # A04: explicit archive invalidates the published document so the
         # snapshot fallback can never resurrect revoked content.
@@ -235,3 +241,17 @@ def bulk_archive_items(
         "skipped": skipped,
         "ids": archived_ids,
     }
+
+
+def enqueue_batch_publication_jobs(entity: str, items: list) -> None:
+    """One publication job per locale for a batch of published items, with the
+    union of their affected paths (instead of one job per item)."""
+    paths_by_locale: dict[str | None, list[str]] = {}
+    for it in items:
+        loc = getattr(it, "locale", None)
+        paths_by_locale.setdefault(loc, []).extend(compute_affected_paths(entity, it))
+    for loc in sorted(paths_by_locale, key=lambda v: (v is None, v or "")):
+        enqueue_publication_job(
+            locale=loc,
+            affected_paths=list(dict.fromkeys(paths_by_locale[loc])),
+        )
