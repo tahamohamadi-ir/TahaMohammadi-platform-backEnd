@@ -198,6 +198,7 @@ def test_transition_unknown_entity_and_id_404(admin_api_client):
     assert unknown_id.json()["code"] == "NOT_FOUND"
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_transition_guards(csrf_client, admin_user):
     landing = _make_landing(locale="en", slug="guard", title="Guard")
     path = f"/api/v1/admin/content/landing/{landing.pk}/transition"
@@ -296,6 +297,7 @@ def test_translation_queue_missing(admin_api_client):
     assert item["en"]["status"] == "complete"
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_translation_queue_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/overview/translation-queue")
     assert anonymous.status_code == 401
@@ -343,6 +345,7 @@ def test_content_health(admin_api_client, media_root):
     assert body["orphanMedia"] >= 1
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_content_health_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/overview/content-health")
     assert anonymous.status_code == 401

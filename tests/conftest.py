@@ -23,6 +23,14 @@ def admin_user(db):
 
 
 @pytest.fixture
+def two_step_on(admin_user):
+    """Two-step sign-in is on for ``admin_user`` (sessions still need a code)."""
+    from django_otp.plugins.otp_totp.models import TOTPDevice
+
+    return TOTPDevice.objects.create(user=admin_user, name="phone", confirmed=True)
+
+
+@pytest.fixture
 def client(user):
     from django.test import Client
 

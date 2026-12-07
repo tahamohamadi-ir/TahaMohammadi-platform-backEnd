@@ -1,9 +1,11 @@
 """MFA enforcement middleware for Django staff HTML under ``/staff/``.
 
+Two-step sign-in is optional per account (owner decision 2026-12-07): it is
+enforced only while the user has a confirmed TOTP device.
+
 Policy for authenticated staff on ``/staff/`` paths:
 
-- No confirmed TOTP device: allow login/logout and TOTP enrollment; redirect
-  other ``/staff/`` paths to setup.
+- No confirmed TOTP device: allow.
 - Confirmed device but session not OTP-verified: allow only login/logout;
   enrollment/QR paths are NOT exempt (prevents secret leakage via stale sessions).
 - Confirmed device and ``request.user.otp_device`` set: allow.
@@ -13,23 +15,22 @@ SPA enrollment remains ``/admin/security`` + ``/api/v1/admin/auth/mfa/*``.
 """
 
 from django.http import HttpResponseRedirect
-from django.urls import reverse
+from django_otp import user_has_device
 
 STAFF_PREFIX = "/staff/"
 LOGIN_PATH = "/staff/login/"
 LOGOUT_PATH = "/staff/logout/"
-MFA_SETUP_PATH = "/staff/account/two-factor/"
 
 
-def _mfa_setup_url() -> str:
-    try:
-        return reverse("security_totp_setup")
-    except Exception:
-        return MFA_SETUP_PATH
+def second_factor_satisfied(user) -> bool:
+    """True when this session verified a code, or the user has two-step off."""
+    if getattr(user, "otp_device", None) is not None:
+        return True
+    return not user_has_device(user, confirmed=True)
 
 
 class MFAEnforcementMiddleware:
-    """Require TOTP enrollment and verified OTP session for ``/staff/`` HTML."""
+    """Require a verified code on ``/staff/`` HTML when two-step is on."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -50,17 +51,7 @@ class MFAEnforcementMiddleware:
         if path in (LOGIN_PATH, LOGOUT_PATH):
             return self.get_response(request)
 
-        from django_otp import user_has_device
-
-        has_device = user_has_device(request.user, confirmed=True)
-        otp_ok = getattr(request.user, "otp_device", None) is not None
-
-        if not has_device:
-            if path.startswith(MFA_SETUP_PATH):
-                return self.get_response(request)
-            return HttpResponseRedirect(_mfa_setup_url())
-
-        if otp_ok:
+        if second_factor_satisfied(request.user):
             return self.get_response(request)
 
         return HttpResponseRedirect(LOGIN_PATH + "?next=" + path)

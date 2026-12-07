@@ -92,6 +92,7 @@ def _make_media(*, title, is_active=False, mime="image/png", content=PNG_1X1):
     )
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_list_requires_otp(csrf_client, admin_user):
     csrf_client.force_login(admin_user)  # staff but NO otp session
     response = csrf_client.get("/api/v1/admin/media")
@@ -339,6 +340,7 @@ def test_delete_media_requires_auth(csrf_client, media_root, db):
     assert Media.objects.filter(pk=media.pk).exists()
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_delete_media_requires_otp(csrf_client, admin_user, media_root):
     csrf_client.force_login(admin_user)  # staff but NO otp session
     media = _make_media(title="Delete me")

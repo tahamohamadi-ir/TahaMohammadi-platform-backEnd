@@ -72,6 +72,7 @@ def test_list_requires_auth(csrf_client):
     assert response.json()["code"] == "AUTH_REQUIRED"
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_list_requires_otp(csrf_client, admin_user):
     csrf_client.force_login(admin_user)  # staff but NO otp session
     response = csrf_client.get("/api/v1/admin/content/article")
@@ -242,6 +243,7 @@ def test_sibling_locale_requires_auth(csrf_client, db):
     assert not Profile.objects.filter(locale=Locale.FA, slug="about").exists()
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_sibling_locale_requires_otp(csrf_client, admin_user, db):
     csrf_client.force_login(admin_user)  # staff but NO otp session
     profile = _make_profile(locale=Locale.EN, slug="about", title="About")

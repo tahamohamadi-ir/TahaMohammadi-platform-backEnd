@@ -105,6 +105,7 @@ def test_anonymous_list_401(csrf_client):
     assert response.json()["code"] == "AUTH_REQUIRED"
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_list_requires_otp(csrf_client, admin_user):
     csrf_client.force_login(admin_user)
     response = csrf_client.get("/api/v1/admin/composition")

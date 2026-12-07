@@ -186,10 +186,9 @@ class TestStaffHtmlAccess:
     def test_superuser_reaches_staff_html(self, db, admin_client, admin_user):
         from django_otp.plugins.otp_totp.models import TOTPDevice
 
-        # Without TOTP, MFA middleware sends staff to enrollment.
+        # Two-step is optional: without a device the password is enough.
         response = admin_client.get("/staff/profiles/")
-        assert response.status_code == 302
-        assert "/staff/account/two-factor/" in response.url
+        assert response.status_code == 200
 
         device = TOTPDevice.objects.create(
             user=admin_user, name="default", confirmed=True

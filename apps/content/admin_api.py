@@ -13,6 +13,7 @@ from apps.content.profile_api import (
     serialize_profile_detail,
     validate_profile_payload,
 )
+from apps.security.mfa import second_factor_satisfied
 from apps.security.models import AuditLog
 
 PROFILE_PREFETCH = (
@@ -35,9 +36,10 @@ def _json_error(status: int, code: str, detail: str, **extra) -> JsonResponse:
 def _require_admin_session(request):
     if not request.user.is_authenticated:
         return _json_error(401, "AUTH_REQUIRED", "Authentication is required.")
-    if not request.user.is_staff:
+    # ADR-0012: a member session never reaches staff surfaces.
+    if not request.user.is_staff or request.session.get("member_session"):
         return _json_error(403, "FORBIDDEN", "Staff access is required.")
-    if getattr(request.user, "otp_device", None) is None:
+    if not second_factor_satisfied(request.user):
         return _json_error(403, "OTP_REQUIRED", "A verified TOTP session is required.")
     return None
 

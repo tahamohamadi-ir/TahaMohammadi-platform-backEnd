@@ -386,6 +386,9 @@ def test_admin_analytics_requires_staff_and_otp():
         password="ValidPassword123!",
         is_staff=True,
     )
+    from django_otp.plugins.otp_totp.models import TOTPDevice
+
+    TOTPDevice.objects.create(user=staff, name="phone", confirmed=True)
     client.force_login(staff)
     res2 = client.get("/api/v1/admin/analytics")
     assert res2.status_code in (401, 403, 404)

@@ -3,6 +3,7 @@
 from django.core.cache import cache
 from django.http import HttpResponse
 
+from apps.security.mfa import second_factor_satisfied
 from apps.security.models import AuditLog
 
 LOGIN_PATH = "/staff/login/"
@@ -39,7 +40,9 @@ class AdminOpenAPIGateMiddleware:
     def _allowed(request) -> bool:
         if not request.user.is_authenticated or not request.user.is_staff:
             return False
-        return getattr(request.user, "otp_device", None) is not None
+        if request.session.get("member_session"):
+            return False
+        return second_factor_satisfied(request.user)
 
 
 class AuditMiddleware:
