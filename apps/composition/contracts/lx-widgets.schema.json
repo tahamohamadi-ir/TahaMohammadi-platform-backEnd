@@ -836,6 +836,13 @@
       "snippet": "```derive\nid: d-new\nsteps:\n  - tex: \"a = b\"\n    note: \"…\"\n  - tex: \"= c\"\n    note: \"…\"\n```\n"
     },
     {
+      "name": "pylab",
+      "label": { "fa": "آزمایشگاه پایتون", "en": "Python lab" },
+      "element": "lx-pylab",
+      "translatable": ["title", "caption"],
+      "snippet": "```pylab\nid: py-new\ntitle: \"…\"\ncode: |\n  print(1 + 1)\noutput: |\n  2\n```\n"
+    },
+    {
       "name": "chart",
       "label": { "fa": "نمودار داده", "en": "Data chart" },
       "element": null,
