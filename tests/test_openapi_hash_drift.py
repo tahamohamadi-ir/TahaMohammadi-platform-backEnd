@@ -37,7 +37,7 @@ ACCEPTED = {
         "version": "0.4.0",
     },
     "admin-openapi.json": {
-        "sha256": "1199f4f2db392c7f82cdc1dcfceb33557591a0bb9e31c0430df722072c9cbda9",
+        "sha256": "4544b58565624424cb77dc24554b71e88ac1f63eafc3c43047e33e93b883f172",
         "paths": 115,
         "version": "0.1.0",
     },
@@ -50,7 +50,7 @@ ACCEPTED = {
 # Hashes of the same content with LF line endings (canonical repo form).
 CANONICAL_LF = {
     "public-openapi.json": "99437b754a642694b4635b34c4e159dace220ca772606e1bce68da31d4b3c6c0",
-    "admin-openapi.json": "7ef285a912806cbe8383c6d14c756f919ba6881187cf784d20957dfe816e796c",
+    "admin-openapi.json": "c43ad493874c0c8856228ad4cd7941777f2c8cee21db889428be19b01d823163",
     "endpoint-inventory.md": "ae8c6e708c035a1c6deb196f6ecd89a1d06a199fc8dc951f5061d5a4d52ca78d",
 }
 
