@@ -1922,6 +1922,36 @@
         "title": "BuildStatusOut",
         "type": "object"
       },
+      "CancelQueuedIn": {
+        "properties": {
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          }
+        },
+        "title": "CancelQueuedIn",
+        "type": "object"
+      },
+      "CancelQueuedOut": {
+        "properties": {
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cancelled"
+        ],
+        "title": "CancelQueuedOut",
+        "type": "object"
+      },
       "CaseStudyCollaboratorIn": {
         "description": "Collaborator credit update row; id is optional for new rows.",
         "properties": {
@@ -11903,6 +11933,46 @@
         ]
       }
     },
+    "/api/v1/admin/publication-jobs/cancel-queued": {
+      "post": {
+        "description": "Queued jobs only; a job a runner already claimed is never touched.",
+        "operationId": "apps_api_admin_publication_jobs_cancel_queued_publication_jobs",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CancelQueuedIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelQueuedOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Cancel every queued publication job (optionally one locale)",
+        "tags": [
+          "publication-jobs"
+        ]
+      }
+    },
     "/api/v1/admin/publication-jobs/{job_id}": {
       "get": {
         "description": "Get single publication job detail.",
@@ -11932,6 +12002,39 @@
           }
         },
         "summary": "Get one publication job by UUID",
+        "tags": [
+          "publication-jobs"
+        ]
+      }
+    },
+    "/api/v1/admin/publication-jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "apps_api_admin_publication_jobs_cancel_publication_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationJobOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Cancel one queued publication job",
         "tags": [
           "publication-jobs"
         ]

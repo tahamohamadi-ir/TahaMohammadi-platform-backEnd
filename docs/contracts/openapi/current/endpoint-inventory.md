@@ -220,7 +220,9 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/overview/content-health` | Content health counts. |
 | admin | GET | `/api/v1/admin/overview/translation-queue` | Per-slug translation queue. |
 | admin | GET | `/api/v1/admin/publication-jobs` | List publication jobs (paged, filterable by state and locale) |
+| admin | POST | `/api/v1/admin/publication-jobs/cancel-queued` | Cancel every queued publication job (optionally one locale) |
 | admin | GET | `/api/v1/admin/publication-jobs/{job_id}` | Get one publication job by UUID |
+| admin | POST | `/api/v1/admin/publication-jobs/{job_id}/cancel` | Cancel one queued publication job |
 | admin | POST | `/api/v1/admin/publication-jobs/{job_id}/retry` | Idempotently retry a publication job with If-Match and Idempotency-Key |
 | admin | GET | `/api/v1/admin/site` | Get site settings. |
 | admin | PUT | `/api/v1/admin/site` | Update site settings (optimistic locking). |
