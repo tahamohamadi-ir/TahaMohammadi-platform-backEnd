@@ -36,6 +36,7 @@ from apps.content.models import (
     Series,
     Talk,
 )
+from apps.security.mfa import second_factor_satisfied
 from apps.security.models import AuditLog
 
 # ---------------------------------------------------------------------------
@@ -169,9 +170,10 @@ def _require_staff_session(request) -> None:
 
 
 def _require_admin_otp(request) -> None:
-    """Authenticated + staff + verified OTP session guard for protected endpoints."""
+    """Authenticated + staff guard; also needs a verified code when two-step
+    sign-in is on for the account."""
     _require_staff_session(request)
-    if getattr(request.user, "otp_device", None) is None:
+    if not second_factor_satisfied(request.user):
         raise AdminError(403, OTP_REQUIRED, "A verified TOTP session is required.")
 
 

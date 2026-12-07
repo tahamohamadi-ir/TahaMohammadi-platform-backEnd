@@ -102,6 +102,7 @@ def test_admin_profile_get_requires_authenticated_session(seeded_profile):
     assert response.json()["code"] == "AUTH_REQUIRED"
 
 
+@pytest.mark.usefixtures("two_step_on")
 @pytest.mark.django_db
 def test_admin_profile_get_requires_verified_totp(db, admin_user, seeded_profile):
     client = Client()

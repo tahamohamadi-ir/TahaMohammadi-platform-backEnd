@@ -169,6 +169,7 @@ def test_atlas_routes_require_staff_session(anonymous_client):
     assert anonymous_client.get(f"{BASE}/versions").status_code in (401, 403)
 
 
+@pytest.mark.usefixtures("two_step_on")
 @pytest.mark.django_db
 def test_atlas_routes_require_otp(staff_client_without_otp):
     response = staff_client_without_otp.get(f"{BASE}/versions")

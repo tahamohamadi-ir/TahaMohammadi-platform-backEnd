@@ -302,6 +302,7 @@ def test_non_staff_user_is_403_forbidden(staff_api_client):
     assert data["code"] == "FORBIDDEN"
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_staff_without_verified_otp_is_403_otp_required(csrf_client, admin_user):
     csrf_client.force_login(admin_user)
     data = assert_json(csrf_client.get(f"{BASE}/fa"), 403)

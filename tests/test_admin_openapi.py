@@ -34,6 +34,7 @@ def test_anonymous_openapi_paths_return_404(db, path):
     assert response.status_code == 404
 
 
+@pytest.mark.usefixtures("two_step_on")
 @pytest.mark.parametrize("path", [DOCS_PATH, OPENAPI_PATH])
 def test_staff_without_otp_openapi_paths_return_404(db, admin_user, path):
     client = Client()

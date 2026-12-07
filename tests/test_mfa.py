@@ -51,10 +51,9 @@ class TestMFAEnforcement:
         assert response.status_code in (301, 302)
         assert "/staff/login/" in response.url
 
-    def test_admin_without_device_redirected_to_setup(self, db, admin_client):
+    def test_admin_without_device_is_not_forced_to_enrol(self, db, admin_client):
         response = admin_client.get("/staff/profiles/")
-        assert response.status_code == 302
-        assert "/staff/account/two-factor/" in response.url
+        assert response.status_code == 200
 
     def test_admin_without_device_can_open_setup(self, db, admin_client):
         response = admin_client.get("/staff/account/two-factor/")
@@ -138,10 +137,9 @@ class TestOTPLoginForm:
             },
         )
         assert response.status_code == 302
-        # Land on MFA setup, not full staff HTML, until enrolled.
+        # Two-step is optional: the password alone is enough while it is off.
         follow = client.get("/staff/profiles/")
-        assert follow.status_code == 302
-        assert "/staff/account/two-factor/" in follow.url
+        assert follow.status_code == 200
 
     def test_login_with_device_requires_otp(self, db, admin_with_device):
         admin_with_device.set_password("CorrectHorseBattery!")

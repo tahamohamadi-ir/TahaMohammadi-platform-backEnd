@@ -179,6 +179,7 @@ def test_settings_put_invalid_nav_link_400(admin_api_client):
     assert "navLinks[0].href" in r.json()["fields"]
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_settings_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/site")
     assert anonymous.status_code == 401
@@ -278,6 +279,7 @@ def test_tag_delete_missing_404(admin_api_client):
     assert response.json()["code"] == "NOT_FOUND"
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_tag_guards(csrf_client, admin_user):
     payload = json.dumps({"name": "X", "locale": "en"})
 
@@ -478,6 +480,7 @@ def test_featured_delete_204(admin_api_client):
     assert not FeaturedItem.objects.filter(pk=item_id).exists()
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_featured_guards(csrf_client, admin_user):
     anonymous = csrf_client.get("/api/v1/admin/featured")
     assert anonymous.status_code == 401

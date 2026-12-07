@@ -199,6 +199,7 @@ def test_logout_ends_session(admin_api_client):
     assert AuditLog.objects.filter(action="admin.logout").exists()
 
 
+@pytest.mark.usefixtures("two_step_on")
 def test_dashboard_summary_requires_otp(csrf_client, admin_user):
     csrf_client.force_login(admin_user)  # staff but NO otp session
     response = csrf_client.get("/api/v1/admin/dashboard/summary")
