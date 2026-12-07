@@ -6,7 +6,7 @@
   "artifacts": {
     "admin-openapi.json": {
       "paths": 115,
-      "sha256": "1199f4f2db392c7f82cdc1dcfceb33557591a0bb9e31c0430df722072c9cbda9",
+      "sha256": "4544b58565624424cb77dc24554b71e88ac1f63eafc3c43047e33e93b883f172",
       "version": "0.1.0"
     },
     "endpoint-inventory.md": {
@@ -21,7 +21,7 @@
   },
   "command": "python scripts/export_openapi.py",
   "djangoSettingsModule": "config.settings.development",
-  "generatedAtUtc": "2026-12-07T05:57:29.984160+00:00",
-  "sourceCommit": "fdaaa4397d4ebda4525fbe5c9dccd32c8a0153ae",
+  "generatedAtUtc": "2026-12-07T20:34:47.826588+00:00",
+  "sourceCommit": "48507097ef60e5db94e42bbb5ea04d74950f4274",
   "status": "source-generated-unaccepted"
 }

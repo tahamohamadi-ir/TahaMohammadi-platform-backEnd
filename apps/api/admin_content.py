@@ -382,9 +382,15 @@ _FIELD_ATTRS: dict[str, dict[str, str]] = {
 
 
 def _label_for_key(key: str) -> str:
-    """camelCase key -> human label, e.g. "readingTimeMinutes" -> "Reading Time Minutes"."""
-    words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", key).split()
-    return " ".join(word[:1].upper() + word[1:] for word in words)
+    """camelCase key -> label, e.g. "featuredImageId" -> "Featured image".
+
+    A trailing "Id" is dropped (the admin picks records, it never types ids).
+    """
+    words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", key).lower().split()
+    if len(words) > 1 and words[-1] == "id":
+        words = words[:-1]
+    label = " ".join("SEO" if word == "seo" else word for word in words)
+    return label[:1].upper() + label[1:]
 
 
 def _field_type(field) -> str:
@@ -791,6 +797,9 @@ class ContentListItemOut(Schema):
     scheduledFor: datetime | None = None
     updatedAt: datetime
     approvalState: str | None = None
+    #: Lessons only: the owning course (null for other entities).
+    courseSlug: str | None = None
+    courseTitle: str | None = None
 
 
 class ContentListOut(Schema):
@@ -1046,6 +1055,7 @@ def content_list(
     q: str | None = None,
     page: str = "1",
     pageSize: str = "20",
+    course: str | None = None,
 ):
     _require_admin_otp(request)
     model = ENTITY_MODELS.get(entity)
@@ -1069,6 +1079,12 @@ def content_list(
         qs = qs.filter(status=status)
     if q is not None:
         qs = qs.filter(Q(title__icontains=q) | Q(slug__icontains=q))
+    if entity == "lesson":
+        qs = qs.select_related("course")
+        if course:
+            qs = qs.filter(course__slug=course)
+    elif course:
+        raise AdminError(400, "VALIDATION", "The course filter applies to lessons only.")
 
     total = qs.count()
     items = list(qs[(page_num - 1) * page_size : page_num * page_size])
@@ -1085,6 +1101,8 @@ def content_list(
                 scheduledFor=getattr(item, "scheduled_for", None),
                 updatedAt=item.updated_at,
                 approvalState=approval_states.get(item.pk),
+                courseSlug=item.course.slug if entity == "lesson" and item.course else None,
+                courseTitle=item.course.title if entity == "lesson" and item.course else None,
             )
             for item in items
         ],

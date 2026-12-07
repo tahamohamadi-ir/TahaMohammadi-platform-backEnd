@@ -3170,6 +3170,28 @@
             ],
             "title": "Approvalstate"
           },
+          "courseSlug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courseslug"
+          },
+          "courseTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coursetitle"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -9030,6 +9052,22 @@
               "default": "20",
               "title": "Pagesize",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "course",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course"
             }
           }
         ],
