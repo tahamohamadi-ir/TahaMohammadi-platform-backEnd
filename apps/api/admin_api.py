@@ -41,19 +41,6 @@ from apps.api.admin_common import (
     _require_staff_session,
 )
 from apps.content.feature_flags import enabled_feature_flags
-from apps.content.models import (
-    Article,
-    Book,
-    Download,
-    Landing,
-    Profile,
-    Project,
-    Publication,
-    ResearchStatement,
-    ResearchTopic,
-    Series,
-    Talk,
-)
 from apps.security.models import AuditLog
 from apps.security.recovery import consume_recovery_code
 
@@ -105,21 +92,6 @@ class DashboardSummaryOut(Schema):
     contentCounts: dict[str, int]
     drafts: int
     published: int
-
-
-_CONTENT_MODELS = {
-    "landing": Landing,
-    "profile": Profile,
-    "article": Article,
-    "series": Series,
-    "researchTopic": ResearchTopic,
-    "researchStatement": ResearchStatement,
-    "project": Project,
-    "publication": Publication,
-    "book": Book,
-    "talk": Talk,
-    "download": Download,
-}
 
 
 def _admin_logout_audit(request, user) -> None:
@@ -294,17 +266,17 @@ def auth_me(request):
 def dashboard_summary(request):
     _require_admin_otp(request)
     counts: dict[str, int] = {}
-    for key, model in _CONTENT_MODELS.items():
+    for key, model in ENTITY_MODELS.items():
         counts[key] = model.objects.count()
-    drafts = sum(model.objects.filter(status="draft").count() for model in _CONTENT_MODELS.values())
+    drafts = sum(model.objects.filter(status="draft").count() for model in ENTITY_MODELS.values())
     published = sum(
         model.objects.filter(status="published").count()
-        for model in _CONTENT_MODELS.values()
+        for model in ENTITY_MODELS.values()
     )
     return DashboardSummaryOut(contentCounts=counts, drafts=drafts, published=published)
 
 
-from apps.api.admin_content import content_router  # noqa: E402
+from apps.api.admin_content import ENTITY_MODELS, content_router  # noqa: E402
 
 admin_api.add_router("/content", content_router)
 
