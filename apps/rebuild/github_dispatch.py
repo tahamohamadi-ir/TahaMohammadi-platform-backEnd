@@ -1,8 +1,9 @@
 """Public-site build requests through GitHub (Learning v2 plan B1-07).
 
-``request_site_build`` sends a ``repository_dispatch`` (``content-published``)
-to the public-site repository, whose production workflow then rebuilds and
-deploys the static site. ``recent_site_builds`` reads that workflow's latest
+``request_site_build`` starts the public site's production workflow
+(``workflow_dispatch``), which rebuilds and deploys the static site. The token
+needs only "Actions: write" on that repository, never write access to its code.
+``recent_site_builds`` reads that workflow's latest
 runs for the admin status bar. Both are no-ops without a token, use a 5 s
 timeout, never retry and never raise: a failed request must not fail a publish.
 """
@@ -54,9 +55,9 @@ def request_site_build(reason: str) -> bool:
     try:
         _request(
             "POST",
-            f"/repos/{cfg['owner']}/{cfg['repo']}/dispatches",
+            f"/repos/{cfg['owner']}/{cfg['repo']}/actions/workflows/{cfg['workflow']}/dispatches",
             token,
-            {"event_type": "content-published", "client_payload": {"reason": reason[:200]}},
+            {"ref": "main"},
         )
     except (urllib.error.URLError, OSError, ValueError):
         logger.exception("site build request failed: %s", reason)

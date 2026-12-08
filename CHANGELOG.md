@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The site-build request now starts `deploy-production.yml` (`workflow_dispatch`)
+  instead of sending `repository_dispatch`, so `SITE_BUILD_DISPATCH_TOKEN` needs
+  only "Actions: write" on the public-site repository, not code write access.
 - Lesson validator and bilingual bundle merge accept the `pylab` fence (Python a
   learner runs in the browser; the server never executes it). Widget and
   learning-copy contracts synced from the public site. No migration, no API change.
