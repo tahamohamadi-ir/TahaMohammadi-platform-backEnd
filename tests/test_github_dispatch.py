@@ -35,16 +35,17 @@ def test_no_token_does_nothing(settings):
     urlopen.assert_not_called()
 
 
-def test_dispatch_sends_repository_dispatch(settings):
+def test_dispatch_starts_the_deploy_workflow(settings):
     settings.SITE_BUILD_DISPATCH = CFG
     with mock.patch("urllib.request.urlopen", return_value=_Resp()) as urlopen:
         assert github_dispatch.request_site_build("lesson a: draft->published") is True
     req = urlopen.call_args.args[0]
-    assert req.full_url == "https://api.github.com/repos/o/r/dispatches"
+    assert req.full_url == (
+        "https://api.github.com/repos/o/r/actions/workflows/deploy-production.yml/dispatches"
+    )
     assert req.get_method() == "POST"
     assert req.headers["Authorization"] == "Bearer t0k"
-    body = json.loads(req.data)
-    assert body["event_type"] == "content-published"
+    assert json.loads(req.data) == {"ref": "main"}
     assert urlopen.call_args.kwargs["timeout"] == 5
 
 
@@ -64,7 +65,7 @@ def test_recent_builds_shape(settings):
                 "conclusion": "success",
                 "created_at": "2026-11-29T10:00:00Z",
                 "html_url": "https://github.com/o/r/actions/runs/1",
-                "event": "repository_dispatch",
+                "event": "workflow_dispatch",
             }
         ]
     }
