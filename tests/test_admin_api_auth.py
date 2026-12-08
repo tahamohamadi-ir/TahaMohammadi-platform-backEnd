@@ -14,6 +14,7 @@ from django.core.cache import cache
 from django.test import Client
 from django.utils import timezone
 
+from apps.api.admin_content import ENTITY_MODELS
 from apps.content.models import Article, LifecycleStatus, Locale
 from apps.security.models import AuditLog
 
@@ -227,6 +228,8 @@ def test_dashboard_summary_counts(admin_api_client):
     assert response.status_code == 200
     body = response.json()
     assert body["contentCounts"]["article"] == 2
+    # Same registry as content-health, so the two totals cannot disagree.
+    assert set(body["contentCounts"]) == set(ENTITY_MODELS)
     assert body["drafts"] >= 1
     assert body["published"] >= 1
 
