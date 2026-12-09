@@ -455,3 +455,49 @@ def test_lesson_as_related_record_work_ref():
     assert ref["slug"] == "target-lesson"
     assert ref["routeFamily"] == "education"
     assert ref["courseSlug"] == "science-101"
+
+
+def _course_with_chaptered_lessons(slug: str, count: int) -> Course:
+    from apps.content.models import Chapter
+
+    course = _create_course(slug, "fa")
+    chapters = [
+        Chapter.objects.create(course=course, position=i, slug=f"ch-{i}", title=f"Ch {i}")
+        for i in range(2)
+    ]
+    for i in range(count):
+        Lesson.objects.create(
+            course=course,
+            chapter=chapters[i % 2],
+            locale="fa",
+            slug=f"lesson-{i}",
+            title=f"Lesson {i}",
+            position=i,
+            status=LifecycleStatus.PUBLISHED,
+            published_at=timezone.now(),
+        )
+    return course
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "/api/v1/lessons/fa?course={slug}",
+        "/api/v1/lessons/fa/{slug}/lesson-1",
+    ],
+)
+def test_public_lesson_reads_do_not_query_once_per_lesson(url):
+    """The site build reads every lesson; each read must cost the same few
+    queries whether the course has 4 lessons or 40 (chapters were loaded one
+    lesson at a time while sorting siblings)."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    client = Client()
+    counts = []
+    for slug, size in (("small-course", 4), ("large-course", 40)):
+        _course_with_chaptered_lessons(slug, size)
+        with CaptureQueriesContext(connection) as queries:
+            assert client.get(url.format(slug=slug)).status_code == 200
+        counts.append(len(queries.captured_queries))
+    assert counts[0] == counts[1], counts

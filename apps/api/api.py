@@ -2198,6 +2198,7 @@ def list_lessons(request, locale: str, course: str | None = None) -> LessonListO
     lessons = list(
         Lesson.objects.public()
         .filter(course_id=parent_course.pk, locale=locale)
+        .select_related("chapter")
         .order_by("position", "id")
     )
     # A04: still-published lessons stay listed under a published parent.
@@ -2243,6 +2244,7 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
     published_siblings = list(
         Lesson.objects.public()
         .filter(course_id=parent_course.pk, locale=locale)
+        .select_related("chapter")
         .order_by("position", "id")
     )
     for extra in published_list_extras(
