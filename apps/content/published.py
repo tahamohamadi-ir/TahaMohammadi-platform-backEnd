@@ -227,15 +227,21 @@ def published_list_extras(
     """Materialize still-published records missing from a live public list.
 
     Returns in-memory published instances for snapshots in ``locale`` whose
-    object is absent from ``exclude_ids`` and whose live row is not archived.
+    object is absent from ``exclude_ids`` and whose live row is neither archived
+    nor public in ``locale`` (a public live row is the published document itself).
     Callers merge, filter (e.g. ``show_on_projects``) and sort the result.
     """
     # Batched: one query for the ordering, one for the winning snapshots, one for
     # the live rows. This used to cost three queries per extra (N+1), which put
     # ~2,400 queries behind a single course/lesson request.
+    # Public live rows are skipped in SQL: callers often exclude only part of them
+    # (one course's lessons), and loading the full snapshot of every other public
+    # lesson just to drop it made each lesson read slower with every new course.
     latest_ids: dict[int, int] = {}
+    live_public_ids = model.objects.public().filter(locale=locale).values("pk")
     ordered = (
         PublicationSnapshot.objects.filter(entity_key=entity_key, locale=locale)
+        .exclude(object_id__in=live_public_ids)
         .order_by("object_id", "-published_at", "-id")
         .values_list("object_id", "id")
     )
