@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
 from apps.content.models import Article, LifecycleStatus, PublicationSnapshot
 from apps.content.published import published_list_extras
@@ -51,3 +54,32 @@ def test_excluded_and_archived_rows_are_skipped():
     rows = _draft_with_snapshots(3, archived=1)
     extras = published_list_extras(Article, "article", "fa", {rows[2].pk})
     assert [e.pk for e in extras] == [rows[1].pk]
+
+
+def test_live_public_rows_are_not_loaded_as_extras():
+    """A row that is public right now is its own published document.
+
+    Lesson reads exclude only the siblings of one course, so every read used to
+    load the full snapshot of every lesson in all other courses and drop them.
+    """
+    drafts = _draft_with_snapshots(2)
+    live = _draft_with_snapshots(5, tag="live")
+    Article.objects.filter(pk__in=[a.pk for a in live]).update(
+        status=LifecycleStatus.PUBLISHED, published_at=timezone.now()
+    )
+    extras = published_list_extras(Article, "article", "fa", set())
+    assert {e.pk for e in extras} == {a.pk for a in drafts}
+
+
+def test_scheduled_and_relocated_rows_keep_their_published_snapshot():
+    """Published status alone is not public: a future date, or a live row now in
+    another locale, still falls back to the snapshot of this locale."""
+    scheduled, relocated = _draft_with_snapshots(2)
+    Article.objects.filter(pk=scheduled.pk).update(
+        status=LifecycleStatus.PUBLISHED, published_at=timezone.now() + timedelta(days=1)
+    )
+    Article.objects.filter(pk=relocated.pk).update(
+        status=LifecycleStatus.PUBLISHED, published_at=timezone.now(), locale="en"
+    )
+    extras = published_list_extras(Article, "article", "fa", set())
+    assert {e.pk for e in extras} == {scheduled.pk, relocated.pk}
