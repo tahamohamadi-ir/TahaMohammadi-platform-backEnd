@@ -31,6 +31,7 @@ from django.utils import timezone
 from apps.content.models import Course, Lesson, LifecycleStatus
 from apps.membership.models import (
     Account,
+    AccountState,
     Enrollment,
     EnrollmentSource,
     EnrollmentState,
@@ -186,6 +187,7 @@ def project_account(account: Account) -> dict[str, int]:
     totals = _published_lesson_totals(set(touched_courses))
     existing = {e.course_id: e for e in Enrollment.objects.filter(account=account)}
     now = timezone.now()
+    newly_completed_courses: list[Course] = []
 
     for course_id, course in touched_courses.items():
         total = totals.get(course_id, 0)
@@ -203,7 +205,10 @@ def project_account(account: Account) -> dict[str, int]:
                 last_activity_at=per_course_latest.get(course_id),
                 completed_at=now if completed else None,
             )
+            if completed:
+                newly_completed_courses.append(course)
             continue
+        was_completed = row.completed_at is not None
         row.lessons_done = done
         row.lessons_total = total
         row.last_activity_at = per_course_latest.get(course_id) or row.last_activity_at
@@ -212,6 +217,8 @@ def project_account(account: Account) -> dict[str, int]:
             if row.state != EnrollmentState.ARCHIVED:
                 row.state = EnrollmentState.COMPLETED
             row.completed_at = row.completed_at or now
+            if not was_completed:
+                newly_completed_courses.append(course)
         elif row.state == EnrollmentState.COMPLETED:
             row.state = EnrollmentState.ACTIVE
             row.completed_at = None
@@ -236,6 +243,32 @@ def project_account(account: Account) -> dict[str, int]:
                 row.lessons_total = total
                 row.lessons_done = 0
                 row.save(update_fields=["lessons_total", "lessons_done"])
+
+    # Server-verified gamification points (ADR-0013): only minted for active
+    # accounts upon verified lesson/course completion, keyed idempotently so
+    # replay/rebuild never double-awards points and client XP is never trusted.
+    if account.state == AccountState.ACTIVE and (completions or newly_completed_courses):
+        from apps.growth.models import PointEventType
+        from apps.growth.services import award_points_for_event
+
+        for comp in completions:
+            award_points_for_event(
+                account,
+                event_type=PointEventType.LESSON_COMPLETED,
+                idempotency_key=f"pt:lesson:{account.pk}:{comp.lesson_id}",
+                reference_type="lesson",
+                reference_id=str(comp.lesson_id),
+                note=f"Completed lesson {comp.lesson.slug}",
+            )
+        for course in newly_completed_courses:
+            award_points_for_event(
+                account,
+                event_type=PointEventType.COURSE_COMPLETED,
+                idempotency_key=f"pt:course:{account.pk}:{course.pk}",
+                reference_type="course",
+                reference_id=str(course.pk),
+                note=f"Completed course {course.slug}",
+            )
 
     return {
         "completions": len(completions),

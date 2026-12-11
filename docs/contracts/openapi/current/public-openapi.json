@@ -4964,6 +4964,40 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/account/access/check": {
+      "post": {
+        "operationId": "apps_api_public_access_account_access_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Batch-check access decisions"
+      }
+    },
+    "/api/account/avatar": {
+      "delete": {
+        "operationId": "apps_api_public_account_account_delete_avatar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Remove the member's avatar"
+      },
+      "post": {
+        "operationId": "apps_api_public_account_account_upload_avatar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Upload and sanitize a member avatar"
+      }
+    },
     "/api/account/close": {
       "post": {
         "operationId": "apps_api_public_account_account_close",
@@ -5012,6 +5046,18 @@
         "summary": "Confirm a new email address"
       }
     },
+    "/api/account/entitlements": {
+      "get": {
+        "operationId": "apps_api_public_access_account_entitlements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member's groups and entitlements"
+      }
+    },
     "/api/account/export": {
       "get": {
         "operationId": "apps_api_public_account_account_export",
@@ -5058,6 +5104,18 @@
           }
         },
         "summary": "The member's course enrollments"
+      }
+    },
+    "/api/account/learning/progress-detail": {
+      "get": {
+        "operationId": "apps_api_public_account_account_progress_detail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Per-course completed lessons, quiz scores and continue link"
       }
     },
     "/api/account/learning/unenroll": {
@@ -5176,6 +5234,54 @@
         "summary": "Replace the member's learning document"
       }
     },
+    "/api/account/promos/mine": {
+      "get": {
+        "operationId": "apps_api_public_growth_account_my_promos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Personal promo codes owned by member"
+      }
+    },
+    "/api/account/promos/redeem": {
+      "post": {
+        "operationId": "apps_api_public_growth_account_promo_redeem",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Redeem a voucher, invite or grant code"
+      }
+    },
+    "/api/account/promos/validate": {
+      "post": {
+        "operationId": "apps_api_public_growth_account_promo_validate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Preview a discount code"
+      }
+    },
+    "/api/account/referrals": {
+      "get": {
+        "operationId": "apps_api_public_growth_account_referrals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member referral code, links and stats"
+      }
+    },
     "/api/account/register": {
       "post": {
         "operationId": "apps_api_public_account_account_register",
@@ -5186,6 +5292,40 @@
           }
         },
         "summary": "Register a member account"
+      }
+    },
+    "/api/account/rewards": {
+      "get": {
+        "operationId": "apps_api_public_growth_account_rewards",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Reward points wallet, rules, catalog & history"
+      }
+    },
+    "/api/account/rewards/{slug}/redeem": {
+      "post": {
+        "operationId": "apps_api_public_growth_account_reward_redeem",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Redeem a reward catalog item with verified points"
       }
     },
     "/api/account/verification/resend": {
@@ -5210,6 +5350,30 @@
           }
         },
         "summary": "Confirm a member email address"
+      }
+    },
+    "/api/account/wallet": {
+      "get": {
+        "operationId": "apps_api_public_credits_account_wallet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member credit wallet and active valuations"
+      }
+    },
+    "/api/account/wallet/ledger": {
+      "get": {
+        "operationId": "apps_api_public_credits_account_wallet_ledger",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Paginated credit ledger"
       }
     },
     "/api/article-redirects/{locale}": {
@@ -6499,6 +6663,28 @@
           }
         },
         "summary": "Replace synced learning progress if rev matches (Learning v2 P6-06)"
+      }
+    },
+    "/api/members/{handle}": {
+      "get": {
+        "operationId": "apps_api_public_account_public_member_profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Opt-in public member profile"
       }
     },
     "/api/profiles/{locale}": {

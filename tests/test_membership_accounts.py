@@ -352,7 +352,9 @@ def test_me_returns_the_account_memberships_and_learning_summary(signed_in):
 
     assert body["account"]["displayName"] == "Reader"
     assert body["memberships"] == [{"area": "learning", "role": "learner", "state": "active"}]
-    assert body["learning"] == {"enrollments": 0, "coursesCompleted": 0, "lessonsDone": 0}
+    assert {"enrollments": 0, "coursesCompleted": 0, "lessonsDone": 0}.items() <= body[
+        "learning"
+    ].items()
 
 
 def test_me_requires_a_session(api):
@@ -518,6 +520,14 @@ def test_export_returns_everything_the_platform_holds(signed_in):
         "memberships",
         "enrollments",
         "lessonCompletions",
+        "groups",
+        "entitlements",
+        "creditWallet",
+        "creditLedger",
+        "rewardPoints",
+        "rewardPointLedger",
+        "personalPromoCodes",
+        "referrals",
         "progress",
     }
     assert "password" not in json.dumps(body)

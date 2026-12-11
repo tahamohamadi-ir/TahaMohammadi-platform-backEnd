@@ -13,6 +13,7 @@ from apps.media.sniff import SVG_MIME, sniff_mime, svg_is_safe
 ALLOWED_MIMES = {
     "image/jpeg",
     "image/png",
+    "image/webp",
     "image/gif",
     "image/svg+xml",
     "application/pdf",
@@ -29,6 +30,7 @@ ALLOWED_MIMES = {
 MIME_TO_EXTENSIONS = {
     "image/jpeg": {".jpg", ".jpeg"},
     "image/png": {".png"},
+    "image/webp": {".webp"},
     "image/gif": {".gif"},
     "image/svg+xml": {".svg"},
     "application/pdf": {".pdf"},

@@ -7046,6 +7046,225 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/access/groups": {
+      "get": {
+        "operationId": "apps_api_admin_access_list_groups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List member groups / cohorts",
+        "tags": [
+          "access"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_access_create_group",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a member group / cohort",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/groups/{group_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_access_delete_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete a member group",
+        "tags": [
+          "access"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_access_update_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a member group",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/groups/{group_id}/entitlements": {
+      "post": {
+        "operationId": "apps_api_admin_access_grant_group_entitlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Grant an entitlement to a whole group",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/policies": {
+      "get": {
+        "operationId": "apps_api_admin_access_list_policies",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List access policies",
+        "tags": [
+          "access"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_access_upsert_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Create or upsert an access policy",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/policies/{policy_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_access_delete_policy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "title": "Policy Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete an access policy",
+        "tags": [
+          "access"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_access_update_policy",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "title": "Policy Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update an access policy",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/tree": {
+      "get": {
+        "operationId": "apps_api_admin_access_access_tree",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Course/chapter/lesson access inheritance tree",
+        "tags": [
+          "access"
+        ]
+      }
+    },
     "/api/v1/admin/analytics": {
       "get": {
         "description": "Admin report of received events aggregate counters (§I07).\n\nAuthentication: Staff session + verified OTP required.\nWindow: Maximum 366 days.",
@@ -9576,6 +9795,143 @@
         ]
       }
     },
+    "/api/v1/admin/credits/ledger": {
+      "get": {
+        "operationId": "apps_api_admin_credits_global_ledger",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Global credit ledger",
+        "tags": [
+          "credits"
+        ]
+      }
+    },
+    "/api/v1/admin/credits/rate-cards": {
+      "get": {
+        "operationId": "apps_api_admin_credits_list_rate_cards",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List feature rate cards",
+        "tags": [
+          "credits"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_credits_create_rate_card",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a feature rate card",
+        "tags": [
+          "credits"
+        ]
+      }
+    },
+    "/api/v1/admin/credits/rate-cards/{card_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_credits_delete_rate_card",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete a feature rate card",
+        "tags": [
+          "credits"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_credits_update_rate_card",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a feature rate card",
+        "tags": [
+          "credits"
+        ]
+      }
+    },
+    "/api/v1/admin/credits/valuations": {
+      "get": {
+        "operationId": "apps_api_admin_credits_list_valuations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List credit valuations",
+        "tags": [
+          "credits"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_credits_create_valuation",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a new credit valuation",
+        "tags": [
+          "credits"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard/summary": {
       "get": {
         "operationId": "apps_api_admin_api_dashboard_summary",
@@ -11696,6 +12052,31 @@
         ]
       }
     },
+    "/api/v1/admin/members/{member_id}/credits/adjust": {
+      "post": {
+        "operationId": "apps_api_admin_credits_admin_adjust_member_credits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Manually credit or debit a member wallet",
+        "tags": [
+          "credits"
+        ]
+      }
+    },
     "/api/v1/admin/members/{member_id}/enrollments": {
       "post": {
         "operationId": "apps_api_admin_members_member_enroll",
@@ -11725,6 +12106,190 @@
           }
         },
         "summary": "Enroll a member in a course by hand",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/entitlements": {
+      "get": {
+        "operationId": "apps_api_admin_access_list_member_entitlements",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List a member's entitlements",
+        "tags": [
+          "access"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_access_grant_member_entitlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Grant an entitlement to a member",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/entitlements/{entitlement_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_access_revoke_member_entitlement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "entitlement_id",
+            "required": true,
+            "schema": {
+              "title": "Entitlement Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Revoke a member's entitlement",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/groups": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_add_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Add a member to a cohort group",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/groups/{group_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_members_member_remove_group",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Remove a member from a cohort group",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/learning-detail": {
+      "get": {
+        "operationId": "apps_api_admin_members_member_learning_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Per-course completed lessons and quiz scores for one member",
         "tags": [
           "members"
         ]
@@ -11798,6 +12363,56 @@
         ]
       }
     },
+    "/api/v1/admin/members/{member_id}/points": {
+      "get": {
+        "operationId": "apps_api_admin_growth_admin_member_points",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member points, referral & rewards",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/points/adjust": {
+      "post": {
+        "operationId": "apps_api_admin_growth_admin_adjust_member_points",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Manually adjust a member's reward points",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
     "/api/v1/admin/members/{member_id}/progress": {
       "get": {
         "operationId": "apps_api_admin_members_member_progress",
@@ -11857,6 +12472,56 @@
         ]
       }
     },
+    "/api/v1/admin/members/{member_id}/verify": {
+      "post": {
+        "operationId": "apps_api_admin_members_member_manual_verify",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Manually verify a member's email address",
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/admin/members/{member_id}/wallet": {
+      "get": {
+        "operationId": "apps_api_admin_credits_admin_member_wallet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Member wallet summary and recent credit ledger",
+        "tags": [
+          "credits"
+        ]
+      }
+    },
     "/api/v1/admin/overview/content-health": {
       "get": {
         "operationId": "apps_api_admin_health_content_health",
@@ -11893,6 +12558,293 @@
           }
         },
         "summary": "Per-slug translation queue."
+      }
+    },
+    "/api/v1/admin/plans": {
+      "get": {
+        "operationId": "apps_api_admin_access_list_plans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List subscription/access plans",
+        "tags": [
+          "access"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_access_create_plan",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a plan",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/plans/{plan_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_access_delete_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "title": "Plan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Delete a plan",
+        "tags": [
+          "access"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_access_update_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "title": "Plan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a plan",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/codes": {
+      "get": {
+        "operationId": "apps_api_admin_growth_list_promo_codes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List promo, invite & discount codes",
+        "tags": [
+          "growth"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_growth_create_promo_code",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create one promo code",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/codes/bulk": {
+      "post": {
+        "operationId": "apps_api_admin_growth_bulk_create_promo_codes",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Bulk-generate promo or invite codes",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/codes/{promo_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_growth_delete_promo_code",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promo_id",
+            "required": true,
+            "schema": {
+              "title": "Promo Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Deactivate or delete an unused promo code",
+        "tags": [
+          "growth"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_growth_update_promo_code",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promo_id",
+            "required": true,
+            "schema": {
+              "title": "Promo Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a promo code",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/codes/{promo_id}/redemptions": {
+      "get": {
+        "operationId": "apps_api_admin_growth_promo_redemptions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "promo_id",
+            "required": true,
+            "schema": {
+              "title": "Promo Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Redemption history for one promo code",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/referral-config": {
+      "get": {
+        "operationId": "apps_api_admin_growth_get_admin_referral_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Get referral program config",
+        "tags": [
+          "growth"
+        ]
+      },
+      "put": {
+        "operationId": "apps_api_admin_growth_update_admin_referral_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update referral program config",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/referrals": {
+      "get": {
+        "operationId": "apps_api_admin_growth_list_admin_referrals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List referral events",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/promotions/referrals/{event_id}/reject": {
+      "post": {
+        "operationId": "apps_api_admin_growth_reject_referral_event",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Reject a suspicious referral event",
+        "tags": [
+          "growth"
+        ]
       }
     },
     "/api/v1/admin/publication-jobs": {
@@ -12136,6 +13088,134 @@
         "summary": "Idempotently retry a publication job with If-Match and Idempotency-Key",
         "tags": [
           "publication-jobs"
+        ]
+      }
+    },
+    "/api/v1/admin/rewards/catalog": {
+      "get": {
+        "operationId": "apps_api_admin_growth_list_reward_catalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List reward catalog items",
+        "tags": [
+          "growth"
+        ]
+      },
+      "post": {
+        "operationId": "apps_api_admin_growth_create_reward_catalog_item",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Create a reward catalog item",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/rewards/catalog/{item_id}": {
+      "delete": {
+        "operationId": "apps_api_admin_growth_delete_reward_catalog_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Deactivate or delete a reward catalog item",
+        "tags": [
+          "growth"
+        ]
+      },
+      "patch": {
+        "operationId": "apps_api_admin_growth_update_reward_catalog_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update a reward catalog item",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/rewards/redemptions": {
+      "get": {
+        "operationId": "apps_api_admin_growth_list_reward_redemptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Global reward redemption history",
+        "tags": [
+          "growth"
+        ]
+      }
+    },
+    "/api/v1/admin/rewards/rules": {
+      "get": {
+        "operationId": "apps_api_admin_growth_list_point_rules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List server-verified point rules",
+        "tags": [
+          "growth"
+        ]
+      },
+      "put": {
+        "operationId": "apps_api_admin_growth_update_point_rules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Update server-verified point rules",
+        "tags": [
+          "growth"
         ]
       }
     },

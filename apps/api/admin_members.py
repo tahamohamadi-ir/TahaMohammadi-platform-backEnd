@@ -14,6 +14,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from ninja import Router
 
+from apps.access.models import MemberGroup, MemberGroupMembership
 from apps.api.admin_common import (
     NOT_FOUND,
     VALIDATION,
@@ -24,6 +25,7 @@ from apps.api.admin_common import (
     _require_admin_otp,
 )
 from apps.content.models import Course
+from apps.media.public_urls import public_media_url
 from apps.membership import mailer, services
 from apps.membership.models import (
     Account,
@@ -44,12 +46,18 @@ LIST_FIELDS = ("id", "state", "display_name", "handle", "locale")
 
 
 def _account_row(account: Account) -> dict:
+    avatar_url = (
+        public_media_url(account.avatar)
+        if account.avatar is not None and account.avatar.is_active
+        else None
+    )
     return {
         "id": account.pk,
         "email": account.user.email,
         "displayName": account.display_name,
         "handle": account.handle,
         "locale": account.locale,
+        "avatarUrl": avatar_url,
         "state": account.state,
         "emailVerified": account.email_verified_at is not None,
         "createdAt": account.created_at.isoformat(),
@@ -322,6 +330,102 @@ def member_resend_verification(request, member_id: int):
         detail=f"POST {request.path} -> 202",
     )
     return 202, {"status": "sent"}
+
+
+@members_router.post(
+    "/members/{int:member_id}/verify",
+    summary="Manually verify a member's email address",
+)
+def member_manual_verify(request, member_id: int):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    account = _get_account(member_id)
+    if account.state == AccountState.CLOSED:
+        raise AdminError(409, "ACCOUNT_CLOSED", "A closed account cannot be verified.")
+    services.manual_verify(account)
+    _audit_log(
+        request,
+        action="member.manual_verify",
+        model_name="membership.account",
+        object_id=str(account.pk),
+        detail=f"POST {request.path} -> 200",
+    )
+    return member_detail(request, member_id)
+
+
+@members_router.post(
+    "/members/{int:member_id}/groups",
+    response={201: dict},
+    summary="Add a member to a cohort group",
+)
+def member_add_group(request, member_id: int):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    account = _get_account(member_id)
+    payload = _json_body(request)
+    group_id = payload.get("groupId")
+    group_slug = str(payload.get("groupSlug") or "").strip().lower()
+    if group_id is not None:
+        group = MemberGroup.objects.filter(pk=_as_int(str(group_id), "groupId")).first()
+    elif group_slug:
+        group = MemberGroup.objects.filter(slug=group_slug).first()
+    else:
+        group = None
+    if group is None:
+        raise AdminError(404, NOT_FOUND, "No such member group.")
+    role = str(payload.get("role") or "member").strip()[:24] or "member"
+    membership, _ = MemberGroupMembership.objects.update_or_create(
+        group=group, account=account, defaults={"role": role}
+    )
+    _audit_log(
+        request,
+        action="member.group_add",
+        model_name="access.membergroupmembership",
+        object_id=str(membership.pk),
+        detail=f"POST {request.path} -> 201 ({group.slug})",
+    )
+    return 201, {
+        "group": {
+            "id": group.pk,
+            "slug": group.slug,
+            "nameFa": group.name_fa,
+            "nameEn": group.name_en,
+            "role": membership.role,
+        }
+    }
+
+
+@members_router.delete(
+    "/members/{int:member_id}/groups/{int:group_id}",
+    response={204: None},
+    summary="Remove a member from a cohort group",
+)
+def member_remove_group(request, member_id: int, group_id: int):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    deleted, _ = MemberGroupMembership.objects.filter(
+        account_id=member_id, group_id=group_id
+    ).delete()
+    if not deleted:
+        raise AdminError(404, NOT_FOUND, "No such group membership.")
+    _audit_log(
+        request,
+        action="member.group_remove",
+        model_name="access.membergroupmembership",
+        object_id=f"{member_id}:{group_id}",
+        detail=f"DELETE {request.path} -> 204",
+    )
+    return 204, None
+
+
+@members_router.get(
+    "/members/{int:member_id}/learning-detail",
+    summary="Per-course completed lessons and quiz scores for one member",
+)
+def member_learning_detail(request, member_id: int):
+    _require_admin_otp(request)
+    account = _get_account(member_id)
+    return services.learning_detail_for_account(account)
 
 
 @members_router.post(

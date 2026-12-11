@@ -78,7 +78,14 @@ def _unique_username(email: str) -> str:
 
 
 def register(
-    *, email: str, password: str, display_name: str, locale: str, consent: bool
+    *,
+    email: str,
+    password: str,
+    display_name: str,
+    locale: str,
+    consent: bool,
+    referral_code: str = "",
+    invite_code: str = "",
 ) -> tuple[Account | None, str | None]:
     """Create a pending account, or recognise an address that already has one.
 
@@ -87,8 +94,19 @@ def register(
     the real owner, so the caller's answer is identical either way and the
     endpoint never reveals who is registered.
     """
+    from apps.growth.services import (
+        GrowthError,
+        record_signup_codes,
+        validate_signup_codes,
+    )
+
     if not consent:
         raise ServiceError("CONSENT_REQUIRED", "Accepting the terms is required.")
+    try:
+        validate_signup_codes(referral_code=referral_code, invite_code=invite_code)
+    except GrowthError as exc:
+        raise ServiceError(exc.code, exc.message) from None
+
     email = email.strip().lower()
     existing = User.objects.filter(email__iexact=email).select_related("account").first()
     if existing is not None:
@@ -115,6 +133,12 @@ def register(
             account=account, area=MembershipArea.LEARNING, role=MembershipRole.LEARNER
         )
         MemberProgress.objects.create(account=account, data={}, rev=1)
+        try:
+            record_signup_codes(
+                account, referral_code=referral_code, invite_code=invite_code
+            )
+        except GrowthError as exc:
+            raise ServiceError(exc.code, exc.message) from None
     token = tokens.issue(account, TokenPurpose.VERIFY_EMAIL)
     return account, token
 
@@ -158,6 +182,8 @@ def send_verification(account: Account) -> None:
 
 
 def verify_email(raw_token: str) -> Account:
+    from apps.growth.services import process_account_verified_growth
+
     row = tokens.consume(raw_token, TokenPurpose.VERIFY_EMAIL)
     if row is None:
         raise ServiceError("TOKEN_INVALID", "This link is not valid any more.")
@@ -165,6 +191,18 @@ def verify_email(raw_token: str) -> Account:
     if account.state == AccountState.CLOSED:
         raise ServiceError("ACCOUNT_CLOSED", "This account is closed.")
     account.mark_verified()
+    process_account_verified_growth(account)
+    return account
+
+
+def manual_verify(account: Account) -> Account:
+    """Staff-triggered email verification without an emailed token."""
+    from apps.growth.services import process_account_verified_growth
+
+    if account.state == AccountState.CLOSED:
+        raise ServiceError("ACCOUNT_CLOSED", "This account is closed.")
+    account.mark_verified()
+    process_account_verified_growth(account)
     return account
 
 
@@ -299,6 +337,14 @@ def close_account(account: Account) -> None:
     account.closed_at = timezone.now()
     account.save()
     Membership.objects.filter(account=account).update(state=MembershipState.SUSPENDED)
+    from apps.access.models import Entitlement
+    from apps.growth.models import PendingSignupCode, PromoCode, ReferralCode
+
+    now = timezone.now()
+    Entitlement.objects.filter(account=account, revoked_at__isnull=True).update(revoked_at=now)
+    ReferralCode.objects.filter(account=account).update(is_active=False)
+    PromoCode.objects.filter(assigned_to_account=account).update(is_active=False)
+    PendingSignupCode.objects.filter(account=account).delete()
     drop_other_sessions(user)
 
 
@@ -449,3 +495,75 @@ def merge_documents(mine: dict, theirs: dict) -> dict:
         game["xp"] = max(mine_game.get("xp") or 0, theirs_game.get("xp") or 0)
         out["game"] = game
     return out
+
+
+def learning_detail_for_account(account: Account) -> dict:
+    """Detailed per-course progress, quiz results and next-lesson link."""
+    from apps.content.models import Lesson
+
+    enrollments = list(
+        account.enrollments.select_related("course").order_by("-last_activity_at", "-enrolled_at")
+    )
+    completions = list(
+        account.lesson_completions.select_related("lesson", "course").order_by(
+            "lesson__chapter__position", "lesson__position", "lesson_id"
+        )
+    )
+    by_course: dict[int, list[dict]] = {}
+    completed_ids: set[int] = set()
+    for comp in completions:
+        completed_ids.add(comp.lesson_id)
+        by_course.setdefault(comp.course_id, []).append(
+            {
+                "lessonId": comp.lesson_id,
+                "lessonSlug": comp.lesson.slug,
+                "lessonTitle": comp.lesson.title,
+                "doneAt": comp.done_at.isoformat() if comp.done_at else None,
+                "quizCorrect": comp.quiz_correct,
+                "quizTotal": comp.quiz_total,
+            }
+        )
+
+    courses_out = [
+        {
+            "courseId": e.course_id,
+            "courseSlug": e.course.slug,
+            "courseTitle": e.course.title,
+            "locale": e.course.locale,
+            "state": e.state,
+            "lessonsDone": e.lessons_done,
+            "lessonsTotal": e.lessons_total,
+            "percentComplete": e.percent_complete,
+            "lastActivityAt": e.last_activity_at.isoformat() if e.last_activity_at else None,
+            "completedAt": e.completed_at.isoformat() if e.completed_at else None,
+            "completedLessons": by_course.get(e.course_id, []),
+        }
+        for e in enrollments
+    ]
+
+    continue_lesson: dict | None = None
+    target_enrollment = next(
+        (e for e in enrollments if e.state == EnrollmentState.ACTIVE),
+        enrollments[0] if enrollments else None,
+    )
+    if target_enrollment is not None:
+        course = target_enrollment.course
+        pub_lessons = list(
+            Lesson.objects.filter(course=course, status=LifecycleStatus.PUBLISHED)
+            .select_related("chapter")
+            .order_by("chapter__position", "position", "id")
+        )
+        chosen = next((ls for ls in pub_lessons if ls.pk not in completed_ids), None)
+        if chosen is None and pub_lessons:
+            chosen = pub_lessons[-1]
+        if chosen is not None:
+            continue_lesson = {
+                "courseSlug": course.slug,
+                "courseTitle": course.title,
+                "lessonSlug": chosen.slug,
+                "lessonTitle": chosen.title,
+                "locale": course.locale,
+                "href": f"/{course.locale}/education/{course.slug}/lessons/{chosen.slug}/",
+            }
+
+    return {"courses": courses_out, "continueLesson": continue_lesson}

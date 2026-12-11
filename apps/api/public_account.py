@@ -22,14 +22,22 @@ from django.conf import settings as django_settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.utils import timezone
 from ninja import Router
 
+from apps.access.models import Entitlement, MemberGroupMembership
 from apps.api.admin_common import AdminError, _check_csrf, _client_ip
-from apps.content.models import Course, LifecycleStatus, Locale
+from apps.content.models import Course, LearningBadge, LifecycleStatus, Locale
+from apps.credits.models import CreditLedgerEntry
+from apps.credits.services import get_or_create_wallet
+from apps.growth.models import PromoCode, ReferralEvent, RewardPointLedgerEntry
+from apps.growth.services import get_or_create_point_wallet, get_or_create_referral_code
+from apps.media.public_urls import public_media_url
 from apps.membership import mailer, services
+from apps.membership.avatar import InvalidAvatarError, save_member_avatar
 from apps.membership.models import (
     Account,
     AccountState,
@@ -86,6 +94,9 @@ def _service_error(exc: services.ServiceError):
         "STALE_REVISION": 409,
         "ALREADY_ENROLLED": 409,
         "NOT_FOUND": 404,
+        "PROMO_INVALID": 400,
+        "PROMO_EXHAUSTED": 409,
+        "SELF_REFERRAL_FORBIDDEN": 422,
     }.get(exc.code, 400)
     return _error(status, exc.code, exc.message, exc.fields)
 
@@ -138,6 +149,11 @@ def _audit(request, action: str, account_id: object, status: int) -> None:
 
 
 def account_out(account: Account) -> dict:
+    avatar_url = (
+        public_media_url(account.avatar)
+        if account.avatar is not None and account.avatar.is_active
+        else None
+    )
     return {
         "id": account.pk,
         "email": account.user.email,
@@ -147,6 +163,7 @@ def account_out(account: Account) -> dict:
         "timezone": account.timezone,
         "bio": account.bio,
         "avatarId": account.avatar_id,
+        "avatarUrl": avatar_url,
         "state": account.state,
         "emailVerified": account.email_verified,
         "publicProfile": account.public_profile,
@@ -172,10 +189,23 @@ def enrollment_out(row) -> dict:
 
 def _learning_summary(account: Account) -> dict:
     rows = list(account.enrollments.select_related("course"))
+    progress = MemberProgress.objects.filter(account=account).values_list("data", flat=True).first()
+    raw_game = progress.get("game") if isinstance(progress, dict) else None
+    game = raw_game if isinstance(raw_game, dict) else {}
+    streak_raw = game.get("streak")
+    streak = (
+        int(streak_raw.get("current") or 0)
+        if isinstance(streak_raw, dict)
+        else int(streak_raw or 0)
+    )
+    detail = services.learning_detail_for_account(account)
     return {
         "enrollments": len(rows),
         "coursesCompleted": sum(1 for r in rows if r.completed_at is not None),
         "lessonsDone": account.lesson_completions.count(),
+        "xp": int(game.get("xp") or 0),
+        "streak": streak,
+        "continueLesson": detail["continueLesson"],
     }
 
 
@@ -217,6 +247,8 @@ def account_register(request):
             display_name=str(payload.get("displayName") or ""),
             locale=str(payload.get("locale") or "fa"),
             consent=payload.get("consent") is True,
+            referral_code=str(payload.get("referralCode") or ""),
+            invite_code=str(payload.get("inviteCode") or ""),
         )
     except services.ServiceError as exc:
         return _service_error(exc)
@@ -318,6 +350,24 @@ def account_logout(request):
 def account_me(request):
     account = _current_account(request)
     Account.objects.filter(pk=account.pk).update(last_seen_at=timezone.now())
+    groups = list(
+        MemberGroupMembership.objects.filter(account=account, group__is_active=True)
+        .select_related("group")
+        .order_by("group__slug")
+    )
+    group_ids = [g.group_id for g in groups]
+    owner_q = Q(account=account)
+    if group_ids:
+        owner_q |= Q(group_id__in=group_ids)
+    now = timezone.now()
+    ent_count = (
+        Entitlement.objects.filter(owner_q, revoked_at__isnull=True, starts_at__lte=now)
+        .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+        .count()
+    )
+    wallet = get_or_create_wallet(account)
+    point_wallet = get_or_create_point_wallet(account)
+    ref_code = get_or_create_referral_code(account)
     return _json(
         {
             "account": account_out(account),
@@ -325,7 +375,29 @@ def account_me(request):
                 {"area": m.area, "role": m.role, "state": m.state}
                 for m in account.memberships.all()
             ],
+            "groups": [
+                {
+                    "id": g.group_id,
+                    "slug": g.group.slug,
+                    "nameFa": g.group.name_fa,
+                    "nameEn": g.group.name_en,
+                }
+                for g in groups
+            ],
             "learning": _learning_summary(account),
+            "entitlementsCount": ent_count,
+            "credits": {
+                "available": wallet.available_balance,
+                "reserved": int(wallet.reserved_cached),
+                "promo": int(wallet.balance_promo),
+                "monthly": int(wallet.balance_monthly),
+                "purchased": int(wallet.balance_purchased),
+            },
+            "rewards": {
+                "points": int(point_wallet.balance_cached),
+                "lifetimeEarned": int(point_wallet.lifetime_earned),
+                "referralCode": ref_code.code,
+            },
         }
     )
 
@@ -497,10 +569,110 @@ def account_email_confirm(request):
     return _json({"account": account_out(account)})
 
 
+@account_router.post("/account/avatar", summary="Upload and sanitize a member avatar")
+def account_upload_avatar(request):
+    account = _current_account(request)
+    _check_csrf(request)
+    if not allow("avatar_upload", str(account.pk)):
+        return _error(429, "RATE_LIMITED", "Too many avatar uploads. Try again later.")
+    upload = request.FILES.get("file") or request.FILES.get("avatar")
+    if upload is None:
+        return _error(422, "INVALID_AVATAR", "An image file is required.", {"file": ["required"]})
+    raw = upload.read()
+    try:
+        save_member_avatar(account, raw)
+    except InvalidAvatarError as exc:
+        return _error(422, "INVALID_AVATAR", str(exc), {"file": ["invalid"]})
+    _audit(request, "member.avatar_update", account.pk, 200)
+    return _json({"account": account_out(account)})
+
+
+@account_router.delete("/account/avatar", summary="Remove the member's avatar")
+def account_delete_avatar(request):
+    account = _current_account(request)
+    _check_csrf(request)
+    if account.avatar is not None:
+        old = account.avatar
+        account.avatar = None
+        account.save(update_fields=["avatar", "updated_at"])
+        if old.title == f"avatar-{account.pk}":
+            old.is_active = False
+            old.save(update_fields=["is_active", "updated_at"])
+    _audit(request, "member.avatar_delete", account.pk, 200)
+    return _json({"account": account_out(account)})
+
+
+@account_router.get("/members/{handle}", summary="Opt-in public member profile")
+def public_member_profile(request, handle: str):
+    if not allow("public_member_profile", _client_ip(request)):
+        return _error(429, "RATE_LIMITED", "Too many requests.")
+    clean = (handle or "").strip().lower()
+    account = (
+        Account.objects.filter(
+            handle=clean, state=AccountState.ACTIVE, public_profile=True
+        )
+        .select_related("avatar")
+        .first()
+    )
+    if account is None:
+        return _error(404, "NOT_FOUND", "Public profile not found.")
+    avatar_url = (
+        public_media_url(account.avatar)
+        if account.avatar is not None and account.avatar.is_active
+        else None
+    )
+    enrollments = list(account.enrollments.select_related("course"))
+    progress = MemberProgress.objects.filter(account=account).values_list("data", flat=True).first()
+    raw_game = progress.get("game") if isinstance(progress, dict) else None
+    game = raw_game if isinstance(raw_game, dict) else {}
+    earned_map = game.get("badges") if isinstance(game.get("badges"), dict) else {}
+    badge_rows = []
+    if earned_map:
+        for b in LearningBadge.objects.filter(
+            locale=account.locale, slug__in=list(earned_map.keys()), enabled=True
+        ):
+            badge_rows.append({"slug": b.slug, "title": b.title, "icon": b.icon})
+    return _json(
+        {
+            "profile": {
+                "displayName": account.display_name,
+                "handle": account.handle,
+                "bio": account.bio,
+                "locale": account.locale,
+                "avatarUrl": avatar_url,
+                "joinedAt": account.created_at.isoformat(),
+                "coursesCompleted": sum(1 for r in enrollments if r.completed_at is not None),
+                "lessonsDone": account.lesson_completions.count(),
+                "enrollments": [
+                    {
+                        "courseSlug": r.course.slug,
+                        "courseTitle": r.course.title,
+                        "locale": r.course.locale,
+                        "state": r.state,
+                        "percentComplete": r.percent_complete,
+                    }
+                    for r in enrollments
+                ],
+                "badges": badge_rows,
+            }
+        }
+    )
+
+
 @account_router.get("/account/export", summary="Everything the platform holds about the member")
 def account_export(request):
     account = _current_account(request)
     progress = MemberProgress.objects.filter(account=account).first()
+    wallet = get_or_create_wallet(account)
+    point_wallet = get_or_create_point_wallet(account)
+    groups = list(
+        MemberGroupMembership.objects.filter(account=account).select_related("group")
+    )
+    entitlements = list(Entitlement.objects.filter(account=account).select_related("plan"))
+    credit_entries = list(CreditLedgerEntry.objects.filter(wallet=wallet)[:500])
+    point_entries = list(RewardPointLedgerEntry.objects.filter(wallet=point_wallet)[:500])
+    personal_codes = list(PromoCode.objects.filter(assigned_to_account=account))
+    referrals = list(ReferralEvent.objects.filter(referrer=account))
     return _json(
         {
             "account": account_out(account),
@@ -512,6 +684,65 @@ def account_export(request):
                     "grantedAt": m.granted_at.isoformat(),
                 }
                 for m in account.memberships.all()
+            ],
+            "groups": [
+                {"slug": g.group.slug, "nameFa": g.group.name_fa, "nameEn": g.group.name_en}
+                for g in groups
+            ],
+            "entitlements": [
+                {
+                    "id": e.pk,
+                    "scopeType": e.scope_type,
+                    "scopeKey": e.scope_key,
+                    "source": e.source,
+                    "quotaTotal": e.quota_total,
+                    "quotaUsed": e.quota_used,
+                    "expiresAt": e.expires_at.isoformat() if e.expires_at else None,
+                    "revokedAt": e.revoked_at.isoformat() if e.revoked_at else None,
+                }
+                for e in entitlements
+            ],
+            "creditWallet": {
+                "available": wallet.available_balance,
+                "reserved": int(wallet.reserved_cached),
+                "promo": int(wallet.balance_promo),
+                "monthly": int(wallet.balance_monthly),
+                "purchased": int(wallet.balance_purchased),
+            },
+            "creditLedger": [
+                {
+                    "entryType": c.entry_type,
+                    "bucket": c.bucket,
+                    "delta": int(c.delta),
+                    "balanceAfter": int(c.balance_after),
+                    "featureKey": c.feature_key,
+                    "note": c.note,
+                    "createdAt": c.created_at.isoformat(),
+                }
+                for c in credit_entries
+            ],
+            "rewardPoints": {
+                "balance": int(point_wallet.balance_cached),
+                "lifetimeEarned": int(point_wallet.lifetime_earned),
+                "lifetimeSpent": int(point_wallet.lifetime_spent),
+            },
+            "rewardPointLedger": [
+                {
+                    "eventType": p.event_type,
+                    "delta": int(p.delta),
+                    "balanceAfter": int(p.balance_after),
+                    "note": p.note,
+                    "createdAt": p.created_at.isoformat(),
+                }
+                for p in point_entries
+            ],
+            "personalPromoCodes": [
+                {"code": pc.code, "kind": pc.kind, "usedCount": pc.used_count}
+                for pc in personal_codes
+            ],
+            "referrals": [
+                {"status": r.status, "createdAt": r.created_at.isoformat()}
+                for r in referrals
             ],
             "enrollments": [
                 enrollment_out(r) for r in account.enrollments.select_related("course")
@@ -581,6 +812,15 @@ def account_enrollments(request):
     account = _current_account(request)
     rows = account.enrollments.select_related("course")
     return _json({"enrollments": [enrollment_out(r) for r in rows]})
+
+
+@account_router.get(
+    "/account/learning/progress-detail",
+    summary="Per-course completed lessons, quiz scores and continue link",
+)
+def account_progress_detail(request):
+    account = _current_account(request)
+    return _json(services.learning_detail_for_account(account))
 
 
 def _course_from_payload(payload: dict) -> Course | None:
