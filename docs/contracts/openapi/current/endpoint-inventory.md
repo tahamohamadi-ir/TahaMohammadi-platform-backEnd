@@ -79,6 +79,8 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/research/statements/{locale}/{slug}` | Get one published research statement by slug |
 | public | GET | `/api/research/topics/{locale}` | List published research topics for a locale (paginated) |
 | public | GET | `/api/research/topics/{locale}/{slug}` | Get one published research topic by slug |
+| public | GET | `/api/roadmaps/{locale}` | List published learning roadmaps for a locale (ROADMAP-V1) |
+| public | GET | `/api/roadmaps/{locale}/{slug}` | Get one published learning roadmap with links resolved for the locale |
 | public | GET | `/api/series/{locale}` | List published series for a locale |
 | public | GET | `/api/site` | Public site settings (primaryColor + current CV/resume downloads) |
 | public | GET | `/api/tags/{locale}` | List topic tags for a locale |
@@ -229,6 +231,10 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | POST | `/api/v1/admin/learning/lessons/{lesson_id}/sibling` | Create Lesson Sibling |
 | admin | GET | `/api/v1/admin/learning/lessons/{lesson_id}/translation` | Lesson Translation |
 | admin | POST | `/api/v1/admin/learning/parity` | Check Lesson Parity |
+| admin | GET | `/api/v1/admin/learning/roadmaps` | List Roadmaps |
+| admin | GET | `/api/v1/admin/learning/roadmaps/{slug}` | Get Roadmap |
+| admin | POST | `/api/v1/admin/learning/roadmaps/{slug}/publish` | Publish Roadmap |
+| admin | POST | `/api/v1/admin/learning/roadmaps/{slug}/unpublish` | Unpublish Roadmap |
 | admin | GET | `/api/v1/admin/media` | List media. |
 | admin | POST | `/api/v1/admin/media` | Upload media (multipart). |
 | admin | GET | `/api/v1/admin/media/licenses` | Reference list of licenses ordered by name (backs the AF select box). |

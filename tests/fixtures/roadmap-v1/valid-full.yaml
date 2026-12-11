@@ -1,0 +1,57 @@
+roadmap: 1
+slug: valid-full
+kind: role
+domain: ai
+position: 5
+locales: [fa, en]
+reference:
+  - title: "Some public roadmap"
+    url: https://example.org/roadmap
+    note: "Used as a checklist only."
+fa:
+  title: نقشهٔ کامل
+  summary: همهٔ فیلدها
+  audience: دانشجو
+en:
+  title: Full roadmap
+  summary: Every field
+  audience: Students
+stages:
+  - id: base
+    fa: { title: پایه }
+    en: { title: Base }
+    nodes:
+      - id: maths
+        fa: { label: ریاضی, summary: توضیح }
+        en: { label: Maths, summary: Explanation }
+        links:
+          - roadmap: valid-minimal
+          - chapter: calculus/ch1
+      - id: extra
+        importance: optional
+        requires: [maths]
+        fa: { label: اضافه }
+        en: { label: Extra }
+        resources:
+          - url: https://example.org/book
+            kind: book
+            lang: en
+            free: true
+            title: "A free book"
+  - id: tools
+    fa: { title: ابزار }
+    en: { title: Tools }
+    nodes:
+      - id: torch
+        importance: choice
+        choice: framework
+        requires: [maths]
+        fa: { label: پای‌تورچ }
+        en: { label: PyTorch }
+        links:
+          - lesson: calculus/limits-intro
+      - id: jax
+        importance: choice
+        choice: framework
+        fa: { label: جکس }
+        en: { label: JAX }

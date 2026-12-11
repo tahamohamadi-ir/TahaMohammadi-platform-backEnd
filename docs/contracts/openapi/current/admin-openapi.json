@@ -5991,6 +5991,207 @@
         "title": "ReviewChecksIn",
         "type": "object"
       },
+      "RoadmapAdminDetailOut": {
+        "properties": {
+          "document": {
+            "additionalProperties": true,
+            "title": "Document",
+            "type": "object"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "linkReport": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Linkreport",
+            "type": "array"
+          },
+          "locales": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locales",
+            "type": "array"
+          },
+          "nodeCount": {
+            "title": "Nodecount",
+            "type": "integer"
+          },
+          "preview": {
+            "additionalProperties": true,
+            "title": "Preview",
+            "type": "object"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syncedat"
+          },
+          "titleEn": {
+            "title": "Titleen",
+            "type": "string"
+          },
+          "titleFa": {
+            "title": "Titlefa",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "warningCount": {
+            "title": "Warningcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "domain",
+          "status",
+          "version",
+          "locales",
+          "titleFa",
+          "titleEn",
+          "nodeCount",
+          "warningCount",
+          "source",
+          "syncedAt",
+          "publishedAt",
+          "document",
+          "linkReport",
+          "preview"
+        ],
+        "title": "RoadmapAdminDetailOut",
+        "type": "object"
+      },
+      "RoadmapAdminOut": {
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "locales": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locales",
+            "type": "array"
+          },
+          "nodeCount": {
+            "title": "Nodecount",
+            "type": "integer"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "syncedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syncedat"
+          },
+          "titleEn": {
+            "title": "Titleen",
+            "type": "string"
+          },
+          "titleFa": {
+            "title": "Titlefa",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "warningCount": {
+            "title": "Warningcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "domain",
+          "status",
+          "version",
+          "locales",
+          "titleFa",
+          "titleEn",
+          "nodeCount",
+          "warningCount",
+          "source",
+          "syncedAt",
+          "publishedAt"
+        ],
+        "title": "RoadmapAdminOut",
+        "type": "object"
+      },
       "SectionLayoutOut": {
         "properties": {
           "label": {
@@ -11489,6 +11690,128 @@
           }
         },
         "summary": "Check Lesson Parity",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/roadmaps": {
+      "get": {
+        "operationId": "apps_api_admin_roadmaps_list_roadmaps",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoadmapAdminOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Roadmaps",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/roadmaps/{slug}": {
+      "get": {
+        "operationId": "apps_api_admin_roadmaps_get_roadmap",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapAdminDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get Roadmap",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/roadmaps/{slug}/publish": {
+      "post": {
+        "operationId": "apps_api_admin_roadmaps_publish_roadmap",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Publish Roadmap",
+        "tags": [
+          "learning"
+        ]
+      }
+    },
+    "/api/v1/admin/learning/roadmaps/{slug}/unpublish": {
+      "post": {
+        "operationId": "apps_api_admin_roadmaps_unpublish_roadmap",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapAdminOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Unpublish Roadmap",
         "tags": [
           "learning"
         ]

@@ -11,7 +11,7 @@ from apps.api.internal_metering import (
     internal_credits_reserve,
     internal_credits_settle,
 )
-from apps.api.learning_repo_sync import learning_bundle_sync
+from apps.api.learning_repo_sync import learning_bundle_sync, learning_roadmap_sync
 from apps.content.admin_api import admin_profile_create_sibling, admin_profile_detail
 from apps.content.public_api import public_profile_detail, public_profile_list
 from apps.health.views import health
@@ -81,6 +81,7 @@ urlpatterns = [
         name="admin_profile_create_sibling",
     ),
     path("api/learning/bundle-sync", learning_bundle_sync, name="learning_bundle_sync"),
+    path("api/learning/roadmap-sync", learning_roadmap_sync, name="learning_roadmap_sync"),
     path("api/", api.urls),
     path("rebuild-trigger/", rebuild_trigger, name="rebuild_trigger"),
 ]
