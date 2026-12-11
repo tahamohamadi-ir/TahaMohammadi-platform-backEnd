@@ -21,6 +21,12 @@ LIMITS: dict[str, tuple[int, int]] = {
     "verify_resend": (3, 3600),
     "email_change": (3, 3600),
     "progress_write": (120, 600),
+    "avatar_upload": (5, 3600),
+    "promo_redeem": (10, 3600),
+    "promo_redeem_ip": (20, 3600),
+    "promo_validate": (30, 600),
+    "reward_redeem": (10, 3600),
+    "public_member_profile": (60, 60),
 }
 
 

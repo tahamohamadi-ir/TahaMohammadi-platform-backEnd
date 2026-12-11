@@ -5,6 +5,12 @@ from django.urls import include, path
 from apps.api.admin_api import admin_api
 from apps.api.admin_spa import serve_admin_ui
 from apps.api.api import api
+from apps.api.internal_metering import (
+    internal_access_evaluate,
+    internal_credits_release,
+    internal_credits_reserve,
+    internal_credits_settle,
+)
 from apps.api.learning_repo_sync import learning_bundle_sync
 from apps.content.admin_api import admin_profile_create_sibling, admin_profile_detail
 from apps.content.public_api import public_profile_detail, public_profile_list
@@ -29,6 +35,26 @@ urlpatterns = [
         "api/v1/internal/publication-jobs/<uuid:job_id>/result",
         internal_publication_job_result,
         name="publication_job_internal_result",
+    ),
+    path(
+        "api/v1/internal/access/evaluate",
+        internal_access_evaluate,
+        name="internal_access_evaluate",
+    ),
+    path(
+        "api/v1/internal/credits/reserve",
+        internal_credits_reserve,
+        name="internal_credits_reserve",
+    ),
+    path(
+        "api/v1/internal/credits/settle",
+        internal_credits_settle,
+        name="internal_credits_settle",
+    ),
+    path(
+        "api/v1/internal/credits/release",
+        internal_credits_release,
+        name="internal_credits_release",
     ),
     # Custom React admin SPA (ADR-0026, ADM-1 cutover). More specific staff
     # paths under /staff/ — not under /admin/ — so the SPA catch-all stays simple.

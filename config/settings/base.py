@@ -34,6 +34,9 @@ INSTALLED_APPS = [
     "apps.siteconfig",
     "apps.analytics",
     "apps.membership",
+    "apps.access",
+    "apps.credits",
+    "apps.growth",
     "django_otp",
     "django_otp.plugins.otp_totp",
 ]
@@ -178,4 +181,5 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@tahamohamadi.ir")
 # Recipient override for contact messages; falls back to SiteSettings.contact_email.
+INTERNAL_SERVICE_KEYS = os.environ.get("INTERNAL_SERVICE_KEYS", "")
 CONTACT_FORM_TO = os.environ.get("CONTACT_FORM_TO", "")

@@ -4,14 +4,19 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 
 | Surface | Method | Path | Summary |
 |---|---|---|---|
+| public | POST | `/api/account/access/check` | Batch-check access decisions |
+| public | DELETE | `/api/account/avatar` | Remove the member's avatar |
+| public | POST | `/api/account/avatar` | Upload and sanitize a member avatar |
 | public | POST | `/api/account/close` | Close and anonymize the member's own account |
 | public | GET | `/api/account/csrf` | Set the CSRF cookie for member requests |
 | public | POST | `/api/account/email` | Ask to move the account to a new address |
 | public | POST | `/api/account/email/confirm` | Confirm a new email address |
+| public | GET | `/api/account/entitlements` | Member's groups and entitlements |
 | public | GET | `/api/account/export` | Everything the platform holds about the member |
 | public | POST | `/api/account/learning/claim-sync` | Claim an anonymous progress code |
 | public | POST | `/api/account/learning/enroll` | Enroll in a published course |
 | public | GET | `/api/account/learning/enrollments` | The member's course enrollments |
+| public | GET | `/api/account/learning/progress-detail` | Per-course completed lessons, quiz scores and continue link |
 | public | POST | `/api/account/learning/unenroll` | Archive a course enrollment |
 | public | POST | `/api/account/login` | Sign a member in |
 | public | POST | `/api/account/logout` | Sign a member out |
@@ -22,9 +27,17 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | POST | `/api/account/password/reset/confirm` | Set a new password from a link |
 | public | GET | `/api/account/progress` | Read the member's learning document |
 | public | PUT | `/api/account/progress` | Replace the member's learning document |
+| public | GET | `/api/account/promos/mine` | Personal promo codes owned by member |
+| public | POST | `/api/account/promos/redeem` | Redeem a voucher, invite or grant code |
+| public | POST | `/api/account/promos/validate` | Preview a discount code |
+| public | GET | `/api/account/referrals` | Member referral code, links and stats |
 | public | POST | `/api/account/register` | Register a member account |
+| public | GET | `/api/account/rewards` | Reward points wallet, rules, catalog & history |
+| public | POST | `/api/account/rewards/{slug}/redeem` | Redeem a reward catalog item with verified points |
 | public | POST | `/api/account/verification/resend` | Re-send the verification mail |
 | public | POST | `/api/account/verify-email` | Confirm a member email address |
+| public | GET | `/api/account/wallet` | Member credit wallet and active valuations |
+| public | GET | `/api/account/wallet/ledger` | Paginated credit ledger |
 | public | GET | `/api/article-redirects/{locale}` | List article slug redirects for a locale |
 | public | GET | `/api/articles/{locale}` | List published articles for a locale (paginated) |
 | public | GET | `/api/articles/{locale}/{slug}` | Get one published article by slug |
@@ -51,6 +64,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | DELETE | `/api/learning/sync/{code}` | Delete synced learning progress (Learning v2 P6-06) |
 | public | GET | `/api/learning/sync/{code}` | Read synced learning progress (Learning v2 P6-06) |
 | public | PUT | `/api/learning/sync/{code}` | Replace synced learning progress if rev matches (Learning v2 P6-06) |
+| public | GET | `/api/members/{handle}` | Opt-in public member profile |
 | public | GET | `/api/profiles/{locale}` | List published profile pages for a locale |
 | public | GET | `/api/profiles/{locale}/{slug}` | Get one published profile page by slug |
 | public | GET | `/api/projects/{locale}` | List published projects shown on /projects/ (paginated) |
@@ -83,6 +97,16 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/v1/series/{locale}/{slug}` | Get one published series by slug with ordered article items |
 | public | GET | `/api/v1/site/{locale}` | Published localized site settings for a locale (fail-closed, no fallback). |
 | public | GET | `/api/v1/site/{locale}/journey` | Published career timeline for a locale (fail-closed, no fallback). |
+| admin | GET | `/api/v1/admin/access/groups` | List member groups / cohorts |
+| admin | POST | `/api/v1/admin/access/groups` | Create a member group / cohort |
+| admin | DELETE | `/api/v1/admin/access/groups/{group_id}` | Delete a member group |
+| admin | PATCH | `/api/v1/admin/access/groups/{group_id}` | Update a member group |
+| admin | POST | `/api/v1/admin/access/groups/{group_id}/entitlements` | Grant an entitlement to a whole group |
+| admin | GET | `/api/v1/admin/access/policies` | List access policies |
+| admin | POST | `/api/v1/admin/access/policies` | Create or upsert an access policy |
+| admin | DELETE | `/api/v1/admin/access/policies/{policy_id}` | Delete an access policy |
+| admin | PATCH | `/api/v1/admin/access/policies/{policy_id}` | Update an access policy |
+| admin | GET | `/api/v1/admin/access/tree` | Course/chapter/lesson access inheritance tree |
 | admin | GET | `/api/v1/admin/analytics` | Retrieve first-party received events report |
 | admin | GET | `/api/v1/admin/approval-queue` | Owner approval queue from the imported seed records. |
 | admin | GET | `/api/v1/admin/atlas/canonical-candidates` | Canonical Candidates |
@@ -154,6 +178,13 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/revisions/{revision_id}/restore` | Restore a revision as draft (never overwrites live published). |
 | admin | POST | `/api/v1/admin/content/{entity}/{id}/transition` | Transition content lifecycle state. |
 | admin | GET | `/api/v1/admin/courses/{course_id}/enrollments` | Who is enrolled in one course |
+| admin | GET | `/api/v1/admin/credits/ledger` | Global credit ledger |
+| admin | GET | `/api/v1/admin/credits/rate-cards` | List feature rate cards |
+| admin | POST | `/api/v1/admin/credits/rate-cards` | Create a feature rate card |
+| admin | DELETE | `/api/v1/admin/credits/rate-cards/{card_id}` | Delete a feature rate card |
+| admin | PATCH | `/api/v1/admin/credits/rate-cards/{card_id}` | Update a feature rate card |
+| admin | GET | `/api/v1/admin/credits/valuations` | List credit valuations |
+| admin | POST | `/api/v1/admin/credits/valuations` | Create a new credit valuation |
 | admin | GET | `/api/v1/admin/dashboard/summary` | Action-oriented content counts. |
 | admin | GET | `/api/v1/admin/featured` | List featured items. |
 | admin | POST | `/api/v1/admin/featured` | Create a featured item. |
@@ -212,18 +243,50 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/members/{member_id}` | One member account in full |
 | admin | PATCH | `/api/v1/admin/members/{member_id}` | Update a member's state or staff notes |
 | admin | POST | `/api/v1/admin/members/{member_id}/anonymize` | Close and anonymize a member |
+| admin | POST | `/api/v1/admin/members/{member_id}/credits/adjust` | Manually credit or debit a member wallet |
 | admin | POST | `/api/v1/admin/members/{member_id}/enrollments` | Enroll a member in a course by hand |
+| admin | GET | `/api/v1/admin/members/{member_id}/entitlements` | List a member's entitlements |
+| admin | POST | `/api/v1/admin/members/{member_id}/entitlements` | Grant an entitlement to a member |
+| admin | DELETE | `/api/v1/admin/members/{member_id}/entitlements/{entitlement_id}` | Revoke a member's entitlement |
+| admin | POST | `/api/v1/admin/members/{member_id}/groups` | Add a member to a cohort group |
+| admin | DELETE | `/api/v1/admin/members/{member_id}/groups/{group_id}` | Remove a member from a cohort group |
+| admin | GET | `/api/v1/admin/members/{member_id}/learning-detail` | Per-course completed lessons and quiz scores for one member |
 | admin | POST | `/api/v1/admin/members/{member_id}/memberships` | Grant or change an area role |
 | admin | DELETE | `/api/v1/admin/members/{member_id}/memberships/{area}` | Revoke an area role |
+| admin | GET | `/api/v1/admin/members/{member_id}/points` | Member points, referral & rewards |
+| admin | POST | `/api/v1/admin/members/{member_id}/points/adjust` | Manually adjust a member's reward points |
 | admin | GET | `/api/v1/admin/members/{member_id}/progress` | The member's stored learning document |
 | admin | POST | `/api/v1/admin/members/{member_id}/verification/resend` | Re-send the verification mail |
+| admin | POST | `/api/v1/admin/members/{member_id}/verify` | Manually verify a member's email address |
+| admin | GET | `/api/v1/admin/members/{member_id}/wallet` | Member wallet summary and recent credit ledger |
 | admin | GET | `/api/v1/admin/overview/content-health` | Content health counts. |
 | admin | GET | `/api/v1/admin/overview/translation-queue` | Per-slug translation queue. |
+| admin | GET | `/api/v1/admin/plans` | List subscription/access plans |
+| admin | POST | `/api/v1/admin/plans` | Create a plan |
+| admin | DELETE | `/api/v1/admin/plans/{plan_id}` | Delete a plan |
+| admin | PATCH | `/api/v1/admin/plans/{plan_id}` | Update a plan |
+| admin | GET | `/api/v1/admin/promotions/codes` | List promo, invite & discount codes |
+| admin | POST | `/api/v1/admin/promotions/codes` | Create one promo code |
+| admin | POST | `/api/v1/admin/promotions/codes/bulk` | Bulk-generate promo or invite codes |
+| admin | DELETE | `/api/v1/admin/promotions/codes/{promo_id}` | Deactivate or delete an unused promo code |
+| admin | PATCH | `/api/v1/admin/promotions/codes/{promo_id}` | Update a promo code |
+| admin | GET | `/api/v1/admin/promotions/codes/{promo_id}/redemptions` | Redemption history for one promo code |
+| admin | GET | `/api/v1/admin/promotions/referral-config` | Get referral program config |
+| admin | PUT | `/api/v1/admin/promotions/referral-config` | Update referral program config |
+| admin | GET | `/api/v1/admin/promotions/referrals` | List referral events |
+| admin | POST | `/api/v1/admin/promotions/referrals/{event_id}/reject` | Reject a suspicious referral event |
 | admin | GET | `/api/v1/admin/publication-jobs` | List publication jobs (paged, filterable by state and locale) |
 | admin | POST | `/api/v1/admin/publication-jobs/cancel-queued` | Cancel every queued publication job (optionally one locale) |
 | admin | GET | `/api/v1/admin/publication-jobs/{job_id}` | Get one publication job by UUID |
 | admin | POST | `/api/v1/admin/publication-jobs/{job_id}/cancel` | Cancel one queued publication job |
 | admin | POST | `/api/v1/admin/publication-jobs/{job_id}/retry` | Idempotently retry a publication job with If-Match and Idempotency-Key |
+| admin | GET | `/api/v1/admin/rewards/catalog` | List reward catalog items |
+| admin | POST | `/api/v1/admin/rewards/catalog` | Create a reward catalog item |
+| admin | DELETE | `/api/v1/admin/rewards/catalog/{item_id}` | Deactivate or delete a reward catalog item |
+| admin | PATCH | `/api/v1/admin/rewards/catalog/{item_id}` | Update a reward catalog item |
+| admin | GET | `/api/v1/admin/rewards/redemptions` | Global reward redemption history |
+| admin | GET | `/api/v1/admin/rewards/rules` | List server-verified point rules |
+| admin | PUT | `/api/v1/admin/rewards/rules` | Update server-verified point rules |
 | admin | GET | `/api/v1/admin/site` | Get site settings. |
 | admin | PUT | `/api/v1/admin/site` | Update site settings (optimistic locking). |
 | admin | GET | `/api/v1/admin/site/{locale}` | Get localized site settings for admin (draft state). |

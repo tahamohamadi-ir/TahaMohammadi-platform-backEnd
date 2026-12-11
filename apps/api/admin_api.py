@@ -356,3 +356,16 @@ admin_api.add_router("/atlas", atlas_router)
 from apps.api.admin_members import members_router  # noqa: E402
 
 admin_api.add_router("", members_router)
+
+# ADR-0013: fine-grained access policies, plans, cohorts and entitlements.
+from apps.api.admin_access import admin_access_router  # noqa: E402
+
+admin_api.add_router("", admin_access_router)
+
+from apps.api.admin_credits import admin_credits_router  # noqa: E402
+
+admin_api.add_router("", admin_credits_router)
+
+from apps.api.admin_growth import admin_growth_router  # noqa: E402
+
+admin_api.add_router("", admin_growth_router)
