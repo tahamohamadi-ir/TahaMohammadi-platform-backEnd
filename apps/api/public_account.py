@@ -10,8 +10,8 @@ Two rules in this module are security contract, not style:
 - The login endpoint sets ``member_session = True``. The staff guards refuse any
   session carrying that flag, so this path can never reach ``/api/v1/admin/`` or
   ``/staff/`` even with a staff user's own password.
-- Registration and password reset answer identically for a known and an unknown
-  address, so neither endpoint reveals who has an account.
+- Password reset answers identically for a known and an unknown address.
+- Registration rejects duplicate emails explicitly with ``409 EMAIL_TAKEN``.
 """
 
 from __future__ import annotations
@@ -166,6 +166,8 @@ def account_out(account: Account) -> dict:
         "avatarUrl": avatar_url,
         "state": account.state,
         "emailVerified": account.email_verified,
+        "phoneNumber": account.phone_number,
+        "phoneVerified": account.phone_verified,
         "publicProfile": account.public_profile,
         "marketingOptIn": account.marketing_opt_in,
         "createdAt": account.created_at.isoformat(),
@@ -252,20 +254,18 @@ def account_register(request):
         )
     except services.ServiceError as exc:
         return _service_error(exc)
-    if account is not None and token is not None:
-        try:
-            mailer.send(
-                "verify_email",
-                account.user.email,
-                locale=account.locale,
-                link=services.account_link("verify", token, account.locale),
-            )
-        except mailer.EmailUnavailable:
-            # The reader was told nothing was created, so nothing is.
-            services.discard_registration(account)
-            return _error(503, "EMAIL_UNAVAILABLE", "Account mail could not be sent.")
-        _audit(request, "member.register", account.pk, 202)
-    # Identical answer whether or not the address was already registered.
+    try:
+        mailer.send(
+            "verify_email",
+            account.user.email,
+            locale=account.locale,
+            link=services.account_link("verify", token, account.locale),
+        )
+    except mailer.EmailUnavailable:
+        # The reader was told nothing was created, so nothing is.
+        services.discard_registration(account)
+        return _error(503, "EMAIL_UNAVAILABLE", "Account mail could not be sent.")
+    _audit(request, "member.register", account.pk, 202)
     return _json({"status": "pending"}, 202)
 
 

@@ -58,6 +58,8 @@ class TokenPurpose(models.TextChoices):
     VERIFY_EMAIL = "verify_email", "Verify email"
     RESET_PASSWORD = "reset_password", "Reset password"
     CHANGE_EMAIL = "change_email", "Change email"
+    VERIFY_PHONE = "verify_phone", "Verify phone OTP"
+    LOGIN_OTP = "login_otp", "Login via phone OTP"
 
 
 class EnrollmentState(models.TextChoices):
@@ -130,6 +132,14 @@ class Account(models.Model):
     consent_version = models.CharField(max_length=20, blank=True)
     consented_at = models.DateTimeField(null=True, blank=True)
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    phone_number = models.CharField(
+        max_length=20,
+        null=True,
+        blank=True,
+        unique=True,
+        help_text="Optional E.164 mobile number for SMS/OTP auth (e.g. +989123456789).",
+    )
+    phone_verified_at = models.DateTimeField(null=True, blank=True)
     staff_notes = models.TextField(
         blank=True, help_text="Visible to staff only; never served to the member."
     )
@@ -155,6 +165,10 @@ class Account(models.Model):
     @property
     def email_verified(self) -> bool:
         return self.email_verified_at is not None
+
+    @property
+    def phone_verified(self) -> bool:
+        return self.phone_verified_at is not None
 
     @property
     def can_sign_in(self) -> bool:

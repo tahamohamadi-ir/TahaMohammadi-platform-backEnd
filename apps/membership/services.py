@@ -86,13 +86,11 @@ def register(
     consent: bool,
     referral_code: str = "",
     invite_code: str = "",
-) -> tuple[Account | None, str | None]:
-    """Create a pending account, or recognise an address that already has one.
+) -> tuple[Account, str]:
+    """Create a pending account and issue an email-verification token.
 
-    Returns ``(account, verification_token)``. For an address that already
-    exists it returns ``(None, None)`` after mailing a password-reset link to
-    the real owner, so the caller's answer is identical either way and the
-    endpoint never reveals who is registered.
+    Raises ``ServiceError("EMAIL_TAKEN", ...)`` when an account or user row
+    with the same email address already exists.
     """
     from apps.growth.services import (
         GrowthError,
@@ -108,10 +106,11 @@ def register(
         raise ServiceError(exc.code, exc.message) from None
 
     email = email.strip().lower()
-    existing = User.objects.filter(email__iexact=email).select_related("account").first()
-    if existing is not None:
-        _mail_existing_account(existing, locale)
-        return None, None
+    if User.objects.filter(email__iexact=email).exists():
+        raise ServiceError(
+            "EMAIL_TAKEN",
+            "An account with this email already exists.",
+        )
 
     with transaction.atomic():
         user = User.objects.create_user(

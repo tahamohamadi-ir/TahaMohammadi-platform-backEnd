@@ -136,16 +136,26 @@ def test_register_creates_pending_account_with_learning_membership(api, db):
     assert "example.test/fa/account/verify/?token=" in mail.outbox[0].body
 
 
-def test_register_answer_is_identical_for_an_address_that_already_exists(api, member):
-    first = register(api, email="new@example.com")
-    cache.clear()
+def test_register_rejects_duplicate_email_with_409_email_taken(api, member):
+    mail.outbox.clear()
     second = register(api, email=member.user.email)
-
-    assert (first.status_code, first.content) == (second.status_code, second.content)
-    # The second attempt made no account and told the real owner instead.
+    assert second.status_code == 409
+    assert second.json()["code"] == "EMAIL_TAKEN"
     assert User.objects.filter(email="reader@example.com").count() == 1
-    assert mail.outbox[-1].to == ["reader@example.com"]
-    assert "account/reset/?token=" in mail.outbox[-1].body
+    assert len(mail.outbox) == 0
+
+    # Staff email is also rejected explicitly rather than returning a silent 202.
+    cache.clear()
+    User.objects.create_user(
+        username="staff-owner",
+        email="owner@example.com",
+        password=STRONG,
+        is_staff=True,
+    )
+    staff_attempt = register(api, email="OWNER@example.com")
+    assert staff_attempt.status_code == 409
+    assert staff_attempt.json()["code"] == "EMAIL_TAKEN"
+    assert len(mail.outbox) == 0
 
 
 def test_register_refuses_a_weak_password_without_creating_anything(api, db):
