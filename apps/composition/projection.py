@@ -430,7 +430,9 @@ def public_story_document(
             entity_key="composition",
             object_id=page.pk,
         )
-        .order_by("-published_at", "-id")
+        # Newest publication wins. Publish paths date story snapshots differently
+        # (editor: now, lesson publish: first publication), so dates cannot order them.
+        .order_by("-id")
         .first()
     )
 
