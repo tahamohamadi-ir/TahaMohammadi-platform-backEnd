@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import timedelta
 from pathlib import Path
@@ -127,8 +128,20 @@ def _publish(slug: str = "maths-for-ai") -> None:
 
 
 def test_fixtures_match_the_contract_copy():
-    for path in sorted(CONTRACT.iterdir()):
-        assert (FIX / path.name).read_bytes() == path.read_bytes(), path.name
+    # Standalone CI does not check out the sibling coordination repository.
+    # This manifest pins the canonical contract corpus in either checkout.
+    manifest = HERE / "fixtures" / "roadmap-v1.sha256"
+    expected = dict(
+        (name, digest)
+        for digest, name in (line.split("  ", 1) for line in manifest.read_text().splitlines())
+    )
+    actual = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in FIX.iterdir()}
+    assert actual == expected
+    if CONTRACT.is_dir():
+        canonical = {
+            p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in CONTRACT.iterdir()
+        }
+        assert canonical == expected
 
 
 def test_every_fixture_gives_its_codes():
