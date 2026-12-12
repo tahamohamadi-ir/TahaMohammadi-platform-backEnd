@@ -5,7 +5,8 @@ The accepted artifact hashes, path counts, and versions below are locked by
 2026-09-02 (G-E/G-G), 2026-09-04 (BACKEND-210), 2026-09-04b (BACKEND-211) and
 2026-09-06 (product-v2 packets + A01/A09 additive reconciliation) and
 2026-12-04 (ADR-0012 member accounts) and 2026-12-05 (graph version
-duplicate) and 2026-12-06 (bulk publish, own password change) and 2026-12-11 (learning roadmaps) addenda —
+duplicate) and 2026-12-06 (bulk publish, own password change)
+and 2026-12-11 (learning roadmaps) addenda —
 provenance ``scaffold-accepted``. Any content change to the exported snapshots
 without regenerating ``PROVENANCE.json`` and creating a new acceptance record
 fails these tests and reopens PS-05.
