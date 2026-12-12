@@ -4322,6 +4322,372 @@
         "title": "ResearchTopicListOut",
         "type": "object"
       },
+      "RoadmapDetailOut": {
+        "properties": {
+          "alternateAvailable": {
+            "title": "Alternateavailable",
+            "type": "boolean"
+          },
+          "audience": {
+            "default": "",
+            "title": "Audience",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "nodeCount": {
+            "title": "Nodecount",
+            "type": "integer"
+          },
+          "onSiteCount": {
+            "title": "Onsitecount",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "reference": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapReferenceOut"
+            },
+            "title": "Reference",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stageCount": {
+            "title": "Stagecount",
+            "type": "integer"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapStageOut"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "domain",
+          "position",
+          "version",
+          "title",
+          "alternateAvailable",
+          "stageCount",
+          "nodeCount",
+          "onSiteCount",
+          "stages"
+        ],
+        "title": "RoadmapDetailOut",
+        "type": "object"
+      },
+      "RoadmapLinkOut": {
+        "properties": {
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lessonKeys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lessonkeys",
+            "type": "array"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "title",
+          "published"
+        ],
+        "title": "RoadmapLinkOut",
+        "type": "object"
+      },
+      "RoadmapListOut": {
+        "properties": {
+          "alternateAvailable": {
+            "title": "Alternateavailable",
+            "type": "boolean"
+          },
+          "audience": {
+            "default": "",
+            "title": "Audience",
+            "type": "string"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "nodeCount": {
+            "title": "Nodecount",
+            "type": "integer"
+          },
+          "onSiteCount": {
+            "title": "Onsitecount",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stageCount": {
+            "title": "Stagecount",
+            "type": "integer"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "domain",
+          "position",
+          "version",
+          "title",
+          "alternateAvailable",
+          "stageCount",
+          "nodeCount",
+          "onSiteCount"
+        ],
+        "title": "RoadmapListOut",
+        "type": "object"
+      },
+      "RoadmapNodeOut": {
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "contentState": {
+            "title": "Contentstate",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "importance": {
+            "title": "Importance",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "requires": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapResourceOut"
+            },
+            "title": "Resources",
+            "type": "array"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "importance",
+          "label",
+          "contentState"
+        ],
+        "title": "RoadmapNodeOut",
+        "type": "object"
+      },
+      "RoadmapReferenceOut": {
+        "properties": {
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "RoadmapReferenceOut",
+        "type": "object"
+      },
+      "RoadmapResourceOut": {
+        "properties": {
+          "free": {
+            "title": "Free",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lang": {
+            "title": "Lang",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "kind",
+          "lang",
+          "free",
+          "title"
+        ],
+        "title": "RoadmapResourceOut",
+        "type": "object"
+      },
+      "RoadmapStageOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapNodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "nodes"
+        ],
+        "title": "RoadmapStageOut",
+        "type": "object"
+      },
       "ScreenshotOut": {
         "description": "Public screenshot metadata with optional active Media URL.",
         "properties": {
@@ -7312,6 +7678,77 @@
           }
         },
         "summary": "Get one published research topic by slug"
+      }
+    },
+    "/api/roadmaps/{locale}": {
+      "get": {
+        "operationId": "apps_api_api_list_roadmaps",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RoadmapListOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List published learning roadmaps for a locale (ROADMAP-V1)"
+      }
+    },
+    "/api/roadmaps/{locale}/{slug}": {
+      "get": {
+        "operationId": "apps_api_api_get_roadmap",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadmapDetailOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get one published learning roadmap with links resolved for the locale"
       }
     },
     "/api/series/{locale}": {

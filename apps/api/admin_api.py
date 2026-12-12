@@ -338,6 +338,11 @@ from apps.api.admin_learning import learning_router  # noqa: E402
 
 admin_api.add_router("/learning", learning_router)
 
+# ROADMAP-V1: learning roadmaps (list, preview, publish).
+from apps.api.admin_roadmaps import roadmap_router  # noqa: E402
+
+admin_api.add_router("/learning/roadmaps", roadmap_router)
+
 # PU-20-events: aggregate analytics reporting router.
 from apps.analytics.api import analytics_admin_router  # noqa: E402
 

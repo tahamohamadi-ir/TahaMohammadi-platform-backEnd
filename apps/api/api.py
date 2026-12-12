@@ -2124,6 +2124,97 @@ def get_teaching_course(request, locale: str, slug: str) -> Course:
     return get_course(request, locale, slug)
 
 
+class RoadmapLinkOut(Schema):
+    kind: str
+    ref: str
+    title: str
+    href: str | None = None
+    published: bool
+    lessonKeys: list[str] = Field(default_factory=list)
+
+
+class RoadmapResourceOut(Schema):
+    url: str
+    kind: str
+    lang: str
+    free: bool
+    title: str
+
+
+class RoadmapNodeOut(Schema):
+    id: str
+    importance: str
+    choice: str | None = None
+    label: str
+    summary: str = ""
+    requires: list[str] = Field(default_factory=list)
+    contentState: str
+    links: list[RoadmapLinkOut] = Field(default_factory=list)
+    resources: list[RoadmapResourceOut] = Field(default_factory=list)
+
+
+class RoadmapStageOut(Schema):
+    id: str
+    title: str
+    nodes: list[RoadmapNodeOut]
+
+
+class RoadmapReferenceOut(Schema):
+    title: str
+    url: str
+    note: str = ""
+
+
+class RoadmapListOut(Schema):
+    slug: str
+    kind: str
+    domain: str
+    position: int
+    version: int
+    title: str
+    summary: str = ""
+    audience: str = ""
+    alternateAvailable: bool
+    stageCount: int
+    nodeCount: int
+    onSiteCount: int
+    updatedAt: str | None = None
+
+
+class RoadmapDetailOut(RoadmapListOut):
+    reference: list[RoadmapReferenceOut] = Field(default_factory=list)
+    stages: list[RoadmapStageOut]
+
+
+@api.get(
+    "/roadmaps/{locale}",
+    response=list[RoadmapListOut],
+    summary="List published learning roadmaps for a locale (ROADMAP-V1)",
+)
+def list_roadmaps(request, locale: str) -> list[dict]:
+    from apps.content.roadmaps import public_list
+
+    if locale not in ("fa", "en"):
+        raise HttpError(404, "unknown locale")
+    return public_list(locale)
+
+
+@api.get(
+    "/roadmaps/{locale}/{slug}",
+    response=RoadmapDetailOut,
+    summary="Get one published learning roadmap with links resolved for the locale",
+)
+def get_roadmap(request, locale: str, slug: str) -> dict:
+    from apps.content.roadmaps import public_detail
+
+    if locale not in ("fa", "en"):
+        raise HttpError(404, "unknown locale")
+    item = public_detail(locale, slug)
+    if item is None:
+        raise HttpError(404, "roadmap not found")
+    return item
+
+
 class GameBadgeOut(Schema):
     slug: str
     title: str

@@ -1,0 +1,22 @@
+roadmap: 1
+slug: err-unknown-requires
+kind: subject
+domain: math
+fa:
+  title: نقشهٔ نمونه
+  summary: خلاصهٔ کوتاه
+en:
+  title: Sample roadmap
+  summary: A short summary
+stages:
+  - id: one
+    fa: { title: یک }
+    en: { title: One }
+    nodes:
+      - id: a
+        fa: { label: گره }
+        en: { label: Node }
+        links:
+          - course: calculus
+        requires: [ghost]
+

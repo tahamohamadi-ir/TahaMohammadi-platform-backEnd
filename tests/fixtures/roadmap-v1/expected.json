@@ -1,0 +1,40 @@
+{
+  "valid-minimal.yaml": [],
+  "valid-full.yaml": [],
+  "err-yaml.yaml": [
+    "RM_YAML"
+  ],
+  "err-field.yaml": [
+    "RM_FIELD"
+  ],
+  "err-locale.yaml": [
+    "RM_LOCALE"
+  ],
+  "err-dup-id.yaml": [
+    "RM_DUP_ID"
+  ],
+  "err-unknown-requires.yaml": [
+    "RM_UNKNOWN_REQUIRES"
+  ],
+  "err-forward-requires.yaml": [
+    "RM_FORWARD_REQUIRES"
+  ],
+  "err-cycle.yaml": [
+    "RM_CYCLE"
+  ],
+  "err-choice.yaml": [
+    "RM_CHOICE"
+  ],
+  "err-link.yaml": [
+    "RM_LINK"
+  ],
+  "err-url.yaml": [
+    "RM_URL"
+  ],
+  "err-too-long.yaml": [
+    "RM_TOO_LONG"
+  ],
+  "err-roadmap-self.yaml": [
+    "RM_ROADMAP_CYCLE"
+  ]
+}

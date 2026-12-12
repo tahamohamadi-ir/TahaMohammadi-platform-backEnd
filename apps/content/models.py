@@ -1826,6 +1826,47 @@ class Lesson(LocalizedContentMixin, ContentPublicationMetadataMixin, LifecycleMi
         return [line.strip() for line in (self.objectives or "").splitlines() if line.strip()]
 
 
+class RoadmapKind(models.TextChoices):
+    """What a learning roadmap answers (ROADMAP-V1)."""
+
+    SUBJECT = "subject", "Subject"
+    ROLE = "role", "Role or skill"
+
+
+class Roadmap(LifecycleMixin):
+    """Learning roadmap (ROADMAP-V1).
+
+    One locale-neutral row: the stages, nodes and links are the same in both
+    languages, so the validated document (``apps.content.roadmap_doc``) keeps
+    the text of every locale it lists. Written in the courses repo and synced;
+    the owner publishes it here. Links to courses and lessons are resolved when
+    the public API is read, against what is published in that locale.
+    """
+
+    slug = models.SlugField(max_length=120, unique=True)
+    kind = models.CharField(max_length=16, choices=RoadmapKind.choices)
+    domain = models.CharField(max_length=60, blank=True, default="")
+    position = models.IntegerField(default=100)
+    locales = models.JSONField(default=list, blank=True)
+    document = models.JSONField(default=dict, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    source = models.CharField(max_length=300, blank=True, default="")
+    synced_at = models.DateTimeField(null=True, blank=True)
+    link_report = models.JSONField(
+        default=list, blank=True, help_text="Link warnings from the last sync."
+    )
+
+    class Meta:
+        db_table = "content_roadmap"
+        ordering = ["position", "slug"]
+
+    def __str__(self) -> str:
+        return self.slug
+
+    def text(self, locale: str) -> dict:
+        return dict(self.document.get(locale) or {})
+
+
 class CreativeWorkType(models.TextChoices):
     """Creative work category (P9-02)."""
 

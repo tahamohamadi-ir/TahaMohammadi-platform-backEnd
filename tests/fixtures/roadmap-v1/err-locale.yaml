@@ -1,0 +1,18 @@
+roadmap: 1
+slug: err-locale
+kind: subject
+domain: math
+fa:
+  title: نقشهٔ نمونه
+  summary: خلاصهٔ کوتاه
+stages:
+  - id: one
+    fa: { title: یک }
+    en: { title: One }
+    nodes:
+      - id: a
+        fa: { label: گره }
+        en: { label: Node }
+        links:
+          - course: calculus
+
