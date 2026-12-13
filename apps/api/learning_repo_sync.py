@@ -9,6 +9,7 @@ and ``dryRun=1`` come in the query string. See ``apps.content.learning_repo_sync
 from __future__ import annotations
 
 import hmac
+import json
 
 from django.conf import settings
 from django.http import JsonResponse
@@ -53,9 +54,23 @@ def learning_bundle_sync(request):
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         return _reply(400, {"ok": False, "message": "bundle must be UTF-8"})
+    metadata = None
+    if request.content_type == "application/json":
+        try:
+            envelope = json.loads(text)
+        except (ValueError, RecursionError):
+            return _reply(400, {"ok": False, "message": "invalid JSON"})
+        if (
+            not isinstance(envelope, dict)
+            or not isinstance(envelope.get("bundle"), str)
+            or not isinstance(envelope.get("metadata"), dict)
+        ):
+            return _reply(422, {"ok": False, "message": "expected bundle and metadata"})
+        text, metadata = envelope["bundle"], envelope["metadata"]
     status, data = sync_course(
         slug,
         text,
+        metadata=metadata,
         source=request.GET.get("source", ""),
         dry_run=request.GET.get("dryRun") in ("1", "true"),
     )
