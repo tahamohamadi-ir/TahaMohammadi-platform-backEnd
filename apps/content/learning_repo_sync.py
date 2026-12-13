@@ -19,12 +19,48 @@ The course row (and its other-language twin) records where its text lives in
 from __future__ import annotations
 
 from django.db import transaction
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from apps.content.learning_import import commit_import, course_pair, plan_import, publish_lesson
 from apps.content.models import Course, Lesson
 
 
-def sync_course(slug: str, text: str, source: str = "", dry_run: bool = False) -> tuple[int, dict]:
+class _Fields(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+
+
+class _Localized(_Fields):
+    fa: str = Field(min_length=1, max_length=4000)
+    en: str = Field(min_length=1, max_length=4000)
+
+
+class _Source(_Fields):
+    title: str = Field(min_length=1, max_length=300)
+    authors: str = Field(default="", max_length=300)
+    edition: str = Field(default="", max_length=60)
+
+
+class _Metadata(_Fields):
+    slug: str
+    title: _Localized
+    description: _Localized
+    source: _Source
+    level: str
+
+    def fields(self, locale):
+        return {
+            "title": getattr(self.title, locale),
+            "description": getattr(self.description, locale),
+            "level": self.level,
+            "source_title": self.source.title,
+            "source_authors": self.source.authors,
+            "source_edition": self.source.edition,
+        }
+
+
+def sync_course(
+    slug: str, text: str, source: str = "", dry_run: bool = False, metadata: dict | None = None
+) -> tuple[int, dict]:
     """Return ``(http_status, report)``."""
     course = (
         Course.objects.filter(slug=slug, locale="fa").first()
@@ -35,6 +71,25 @@ def sync_course(slug: str, text: str, source: str = "", dry_run: bool = False) -
             "ok": False,
             "message": f"No course '{slug}'. Create it in the admin first.",
         }
+    manifest = None
+    if metadata is not None:
+        from apps.content.models import CourseLevel
+
+        try:
+            manifest = _Metadata.model_validate(metadata)
+            if (
+                manifest.slug != slug
+                or manifest.level not in CourseLevel.values
+                or max(len(manifest.title.fa), len(manifest.title.en)) > 200
+                or any(
+                    chr(0) in value
+                    for loc in ("fa", "en")
+                    for value in manifest.fields(loc).values()
+                )
+            ):
+                raise ValueError
+        except (ValidationError, ValueError):
+            return 422, {"ok": False, "message": "invalid course metadata or slug"}
     plan = plan_import(course, text, update_published=True)
     report = plan.report()
     lessons = [
@@ -70,6 +125,11 @@ def sync_course(slug: str, text: str, source: str = "", dry_run: bool = False) -
     out["newDrafts"] = sorted(
         s for (kind, s), a in plan.actions.items() if kind == "lesson" and a == "create"
     )
+    if manifest:
+        out["metadata"] = {
+            c.locale: sorted(k for k, v in manifest.fields(c.locale).items() if getattr(c, k) != v)
+            for c in courses
+        }
     if dry_run:
         out["changed"] = sorted(changed)
         return 200, out
@@ -88,6 +148,21 @@ def sync_course(slug: str, text: str, source: str = "", dry_run: bool = False) -
                 content_repo=source.strip()[:300]
             )
         rebuild = bool(republished or out["chapters"])
+        if manifest:
+            from apps.api.admin_content import _record_publication_snapshot
+
+            for row in Course.objects.select_for_update().filter(pk__in=[c.pk for c in courses]):
+                changes = {
+                    k: v for k, v in manifest.fields(row.locale).items() if getattr(row, k) != v
+                }
+                out["metadata"][row.locale] = sorted(changes)
+                if changes:
+                    for key, value in changes.items():
+                        setattr(row, key, value)
+                    row.save(update_fields=[*changes, "updated_at"])
+                    if row.status == "published":
+                        _record_publication_snapshot(row, "course", user=None)
+                        rebuild = True
         if rebuild:
             from apps.rebuild.github_dispatch import request_site_build_on_commit
 

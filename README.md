@@ -37,3 +37,7 @@ uv run pytest
 ```
 
 Read [AGENTS.md](AGENTS.md), [PROJECT-MANIFEST.md](PROJECT-MANIFEST.md), and [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) before changing behavior.
+
+## Repository course metadata
+
+The token-protected bundle-sync endpoint still accepts plain LMD. For atomic metadata sync send application/json with bundle (LMD string) and metadata (slug, FA/EN title and description, level, source with title and optional authors and edition). The manifest owns these six model fields per locale. Omitting authors or edition clears that value. dryRun=1 previews changes. Only already published courses refresh their snapshots. No new permission, public schema or database migration. Roll back the sender to plain LMD before reverting this receiver. Restore prior values by syncing a reviewed manifest.

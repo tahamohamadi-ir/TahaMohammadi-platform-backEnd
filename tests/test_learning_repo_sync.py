@@ -154,3 +154,44 @@ def test_admin_lesson_state_names_the_repo(course, admin_user):
     row = Lesson.objects.get(locale="en")
     data = client.get(f"/api/v1/admin/learning/lessons/{row.pk}/learning").json()
     assert data["contentRepo"] == SOURCE
+
+
+def test_manifest_sync_is_atomic_bilingual_and_repeatable(course, builds):
+    course.status = "published"
+    course.published_at = timezone.now()
+    course.save()
+    metadata = {
+        "slug": SLUG,
+        "title": {"fa": "جبر", "en": "Algebra"},
+        "description": {"fa": "شرح", "en": "Description"},
+        "source": {"title": "GFI and VFI", "authors": "Author", "edition": "8"},
+        "level": "intermediate",
+    }
+
+    def send(dry=0):
+        return Client().post(
+            f"{URL}?course={SLUG}&dryRun={dry}",
+            {"bundle": _text(), "metadata": metadata},
+            content_type="application/json",
+            HTTP_AUTHORIZATION=f"Bearer {TOKEN}",
+        )
+
+    assert send(1).status_code == 200
+    assert not Lesson.objects.exists()
+    course.refresh_from_db()
+    assert not course.source_title
+    metadata["slug"] = "wrong"
+    assert send().status_code == 422
+    metadata["slug"] = SLUG
+    assert not Lesson.objects.exists()
+    assert send().status_code == 200
+    course.refresh_from_db()
+    assert course.title == "جبر" and course.status == "published"
+    en = Course.objects.get(locale="en", slug=SLUG)
+    assert en.status == "draft" and en.title == "Algebra"
+    assert en.source_title == course.source_title == "GFI and VFI"
+    assert en.source_authors == "Author" and en.source_edition == "8"
+    assert not send().json()["rebuildRequested"]
+    metadata["description"]["fa"] = "توضیح تازه"
+    assert send().json()["rebuildRequested"]
+    assert builds
