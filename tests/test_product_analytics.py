@@ -142,6 +142,7 @@ def test_public_event_ingest_validation_rules():
     )
     assert res.status_code == 400
 
+
     # 3. Path with query parameters rejected
     res = client.post(
         "/api/v1/analytics/events",
@@ -186,6 +187,21 @@ def test_public_event_ingest_validation_rules():
         content_type="application/json",
     )
     assert res.status_code == 400
+
+
+@pytest.mark.parametrize("locale", ["fa", "en"])
+def test_public_event_ingest_accepts_roadmap_index_routes(locale):
+    client = Client()
+    page_path = f"/{locale}/roadmaps/"
+
+    response = client.post(
+        "/api/v1/analytics/events",
+        data={"event": "page_view", "pagePath": page_path, "locale": locale},
+        content_type="application/json",
+    )
+
+    assert response.status_code in (200, 202)
+    assert response.json() == {"status": "accepted"}
 
 
 def test_public_event_ingest_privacy_extra_fields_rejected():
