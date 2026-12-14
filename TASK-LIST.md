@@ -31,6 +31,12 @@ Parent groups and retired CA IDs are not assignments. Dependencies and exact fil
 | PU-23-invalidation | IMPLEMENTED_UNREVIEWED | `../Docs/05-delivery/concept-alignment-v2/product-packets/PU-23-invalidation.md` |
 | PU-20-events | IMPLEMENTED_UNREVIEWED | `../Docs/05-delivery/concept-alignment-v2/product-packets/PU-20-events.md` |
 
+## Local release fixes — 2026-12-13
+
+- [x] Make the Atlas inventory regression test write only to `tmp_path` and assert the emitted nodes and edge instead of the vacuous nonnegative row count.
+- [x] Register canonical roadmap index/detail paths for analytics page views, with both-locale index regression coverage. `ROADMAP-V1.md` documents these canonical routes.
+- [x] Align `learning.studyCourses` seed copy with the public-site contract in both locales (`Courses` / `درس‌ها`).
+
 ## Historical milestones
 
 Rows below preserve their original evidence and are not reverified by this documentation delivery.

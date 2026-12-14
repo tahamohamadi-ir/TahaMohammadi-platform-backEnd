@@ -97,6 +97,8 @@ _CANONICAL_FAMILY_PATTERNS = [
     r"education",
     r"education/" + _SEGMENT,
     r"education/" + _SEGMENT + r"/lessons/" + _SEGMENT,
+    r"roadmaps",
+    r"roadmaps/" + _SEGMENT,
     r"gallery",
     r"gallery/" + _SEGMENT,
     r"collections",
