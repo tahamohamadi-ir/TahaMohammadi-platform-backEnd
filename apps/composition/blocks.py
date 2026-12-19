@@ -659,6 +659,16 @@ PAGE_BLOCK_FIELD_SPECS: list[dict] = [
         ],
     },
     {
+        "type": "writing_list",
+        "required": [],
+        "fields": [
+            _t("heading", "عنوان بخش"),
+            _ta("lead", "توضیح کوتاه"),
+            {"key": "limit", "label": "حداکثر تعداد", "type": "number"},
+            *_MORE_FIELDS,
+        ],
+    },
+    {
         "type": "education_showcase",
         "required": ["heading"],
         "fields": [
@@ -670,16 +680,6 @@ PAGE_BLOCK_FIELD_SPECS: list[dict] = [
             _t("roadmapsLabel", "برچسب دکمهٔ نقشه‌های راه"),
             _t("roadmapsUrl", "پیوند صفحهٔ نقشه‌های راه"),
             {"key": "maxCourses", "label": "حداکثر تعداد دوره", "type": "number"},
-        ],
-    },
-    {
-        "type": "writing_list",
-        "required": [],
-        "fields": [
-            _t("heading", "عنوان بخش"),
-            _ta("lead", "توضیح کوتاه"),
-            {"key": "limit", "label": "حداکثر تعداد", "type": "number"},
-            *_MORE_FIELDS,
         ],
     },
     {

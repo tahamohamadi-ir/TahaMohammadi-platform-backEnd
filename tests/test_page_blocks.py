@@ -26,7 +26,8 @@ def test_page_catalog_has_fourteen_types():
     schema = composition_schema(KIND_PAGE)
     assert schema["kind"] == "page"
     assert [spec["type"] for spec in schema["blockTypes"]] == PAGE_BLOCK_TYPES
-    assert len(PAGE_BLOCK_TYPES) == 14
+    assert len(PAGE_BLOCK_TYPES) == 15
+    assert "education_showcase" in PAGE_BLOCK_TYPES
     assert all(spec["labelFa"] for spec in schema["blockTypes"])
 
 
