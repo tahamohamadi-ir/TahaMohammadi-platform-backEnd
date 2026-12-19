@@ -38,6 +38,12 @@ from apps.content.models import (
 )
 from apps.security.mfa import second_factor_satisfied
 from apps.security.models import AuditLog
+from apps.security.tokens import (
+    extract_bearer_token,
+    required_scope_for_request,
+    resolve_admin_token,
+    touch_admin_token,
+)
 
 # ---------------------------------------------------------------------------
 # Stable error-code registry (wire contract - declare once, never rename).
@@ -154,13 +160,46 @@ def _client_ip(request) -> str:
     return (request.META.get("REMOTE_ADDR") or "unknown")[:45]
 
 
+def _authenticate_bearer_token(request):
+    """Resolve and scope-check a ``tm_adm_`` Bearer token when supplied.
+
+    Returns the ``AdminApiToken`` instance when authenticated via Bearer header,
+    or ``None`` when the request uses normal session auth.
+    """
+    cached = getattr(request, "_admin_api_token", None)
+    if cached is not None:
+        return cached
+    raw = extract_bearer_token(request)
+    if raw is None:
+        return None
+    record = resolve_admin_token(raw)
+    if record is None:
+        raise AdminError(401, AUTH_REQUIRED, "Invalid or expired API token.")
+    needed = required_scope_for_request(request)
+    scopes = record.scopes if isinstance(record.scopes, list) else []
+    if needed not in scopes:
+        raise AdminError(
+            403,
+            FORBIDDEN,
+            f"API token lacks required scope '{needed}'.",
+        )
+    request._admin_api_token = record
+    request.user = record.user
+    touch_admin_token(record)
+    return record
+
+
 def _check_csrf(request) -> None:
     """Verify the same-origin CSRF token (ninja views are csrf_exempt at the
     Django middleware level, so we enforce CSRF explicitly for unsafe methods).
 
+    Bearer-authenticated ``AdminApiToken`` requests are stateless and not
+    subject to ambient-cookie CSRF, so they verify via token scope instead.
     Mirrors Django's CsrfViewMiddleware token check: unmask the header token and
     compare it constant-time with the csrftoken cookie.
     """
+    if _authenticate_bearer_token(request) is not None:
+        return
     header = request.META.get("HTTP_X_CSRFTOKEN", "")
     cookie = request.COOKIES.get("csrftoken", "")
     try:
@@ -174,12 +213,15 @@ def _check_csrf(request) -> None:
 def _require_staff_session(request) -> None:
     """Authenticated + staff guard (used by ``auth/me`` and login-less reads).
 
+    Accepts either a scoped ``AdminApiToken`` Bearer header or an admin session.
     ADR-0012 privilege boundary: a session created by the member login
     (``/api/account/login``) carries ``member_session`` and is refused here
     whatever the user's ``is_staff`` flag says. Staff privilege is reachable
-    only through the OTP-gated admin login, so the member path can never be
-    used to escalate.
+    only through the OTP-gated admin login (or an explicit staff API token),
+    so the member path can never be used to escalate.
     """
+    if _authenticate_bearer_token(request) is not None:
+        return
     if not request.user.is_authenticated:
         raise AdminError(401, AUTH_REQUIRED, "Authentication is required.")
     if getattr(request, "session", None) is not None and request.session.get("member_session"):
@@ -190,7 +232,9 @@ def _require_staff_session(request) -> None:
 
 def _require_admin_otp(request) -> None:
     """Authenticated + staff guard; also needs a verified code when two-step
-    sign-in is on for the account."""
+    sign-in is on for the account (unless authenticated via scoped API token)."""
+    if _authenticate_bearer_token(request) is not None:
+        return
     _require_staff_session(request)
     if not second_factor_satisfied(request.user):
         raise AdminError(403, OTP_REQUIRED, "A verified TOTP session is required.")
@@ -288,6 +332,9 @@ def _audit_log(
     request, *, action: str, model_name: str, object_id: str, detail: str
 ) -> None:
     """Single audit-row writer shared by every admin mutating endpoint."""
+    token = getattr(request, "_admin_api_token", None)
+    if token is not None:
+        detail = f"[token:{token.prefix}] {detail}" if detail else f"[token:{token.prefix}]"
     AuditLog.objects.create(
         user=request.user,
         action=action,

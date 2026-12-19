@@ -91,6 +91,9 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | POST | `/api/v1/analytics/events` | Ingest first-party anonymous aggregate event |
 | public | GET | `/api/v1/collections/{locale}` | List published collections for a locale (paginated) |
 | public | GET | `/api/v1/collections/{locale}/{slug}` | Get one published collection by slug with ordered items |
+| public | GET | `/api/v1/cv/{locale}` | List Public Resumes |
+| public | GET | `/api/v1/cv/{locale}/{variant}` | Get Public Resume |
+| public | GET | `/api/v1/cv/{locale}/{variant}/export` | Export Public Resume |
 | public | GET | `/api/v1/lessons/{locale}` | List published course lessons for a locale |
 | public | GET | `/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}` | Get one published course lesson with ordered neighbors |
 | public | GET | `/api/v1/pages/{locale}` | Published pages of a locale |
@@ -286,6 +289,9 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | admin | GET | `/api/v1/admin/publication-jobs/{job_id}` | Get one publication job by UUID |
 | admin | POST | `/api/v1/admin/publication-jobs/{job_id}/cancel` | Cancel one queued publication job |
 | admin | POST | `/api/v1/admin/publication-jobs/{job_id}/retry` | Idempotently retry a publication job with If-Match and Idempotency-Key |
+| admin | GET | `/api/v1/admin/resumes` | List structured resumes. |
+| admin | GET | `/api/v1/admin/resumes/{variant}/{locale}` | Fetch a structured resume document. |
+| admin | PUT | `/api/v1/admin/resumes/{variant}/{locale}` | Create or update a structured resume document. |
 | admin | GET | `/api/v1/admin/rewards/catalog` | List reward catalog items |
 | admin | POST | `/api/v1/admin/rewards/catalog` | Create a reward catalog item |
 | admin | DELETE | `/api/v1/admin/rewards/catalog/{item_id}` | Deactivate or delete a reward catalog item |

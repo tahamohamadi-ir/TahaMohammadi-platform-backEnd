@@ -3611,6 +3611,40 @@
         "title": "PublicMediaOut",
         "type": "object"
       },
+      "PublicResumeOut": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          },
+          "variant": {
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant",
+          "locale",
+          "title",
+          "updatedAt",
+          "data"
+        ],
+        "title": "PublicResumeOut",
+        "type": "object"
+      },
       "PublicSeoOut": {
         "description": "Publication metadata SEO projection with title/description/image.",
         "properties": {
@@ -8203,6 +8237,140 @@
           }
         },
         "summary": "Get one published collection by slug with ordered items"
+      }
+    },
+    "/api/v1/cv/{locale}": {
+      "get": {
+        "operationId": "apps_api_public_resume_list_public_resumes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PublicResumeOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "List Public Resumes"
+      }
+    },
+    "/api/v1/cv/{locale}/{variant}": {
+      "get": {
+        "operationId": "apps_api_public_resume_get_public_resume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "variant",
+            "required": true,
+            "schema": {
+              "title": "Variant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicResumeOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "summary": "Get Public Resume"
+      }
+    },
+    "/api/v1/cv/{locale}/{variant}/export": {
+      "get": {
+        "operationId": "apps_api_public_resume_export_public_resume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "variant",
+            "required": true,
+            "schema": {
+              "title": "Variant",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "html",
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "print",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "title": "Print",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Export Public Resume"
       }
     },
     "/api/v1/lessons/{locale}": {

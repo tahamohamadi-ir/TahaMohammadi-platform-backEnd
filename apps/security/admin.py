@@ -2,7 +2,20 @@
 
 from django.contrib import admin
 
-from apps.security.models import AuditLog
+from apps.security.models import AdminApiToken, AuditLog
+
+
+@admin.register(AdminApiToken)
+class AdminApiTokenAdmin(admin.ModelAdmin):
+    list_display = ("prefix", "name", "user", "scopes", "expires_at", "revoked_at", "last_used_at")
+    list_filter = ("revoked_at",)
+    search_fields = ("prefix", "name", "user__email")
+    readonly_fields = ("prefix", "token_hash", "created_at", "last_used_at")
+    exclude = ()
+
+    def has_add_permission(self, request):
+        # Issue tokens via ``manage.py create_admin_token`` so raw values aren't stored.
+        return False
 
 
 @admin.register(AuditLog)

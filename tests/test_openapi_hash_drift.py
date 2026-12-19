@@ -33,26 +33,26 @@ CONTRACTS_DIR = Path(__file__).resolve().parents[1] / "docs/contracts/openapi/cu
 # (computed over CRLF-encoded bytes at acceptance time).
 ACCEPTED = {
     "public-openapi.json": {
-        "sha256": "700effdd604b1b479fae6d1ec063411d711a0c6861b9766bd8ffbded13b7d70b",
-        "paths": 90,
+        "sha256": "64a83d4edb571b6d4643c1ddadfc691e0351edc23866b16f00bd40c2f0415a70",
+        "paths": 93,
         "version": "0.4.0",
     },
     "admin-openapi.json": {
-        "sha256": "1c2154f6a1dcae77b4deefcc65f76b8591634a38a96d3174ab6debc97ebb9437",
-        "paths": 152,
+        "sha256": "196313a7a34234e4a8e70e54a6622eb40afc1b816fe4b1a600ba88dadabe81b4",
+        "paths": 154,
         "version": "0.1.0",
     },
     "endpoint-inventory.md": {
-        "sha256": "56b443f7010449080b766f5dd3f4f3556497c782d3e52405dd8b5b7e2901e8da",
-        "operations": 303,
+        "sha256": "86163d1a468e217989556f98aab22b49d2bc36eb51dc860504bd194821328b9d",
+        "operations": 309,
     },
 }
 
 # Hashes of the same content with LF line endings (canonical repo form).
 CANONICAL_LF = {
-    "public-openapi.json": "ef8249249672a75c6e2f2f96a9f185f3b242fe3ae66a627985504e25333478eb",
-    "admin-openapi.json": "422de40e265c84ecb73fa05abba0b63972525bc198ce271ccdc39bb917a019d8",
-    "endpoint-inventory.md": "f9126ac5eb81f8a08f49587dcd28a85d1e8eb59d164ec95b40df8f2e6785c8f0",
+    "public-openapi.json": "18ffe3951c5b11d4de021cf417bf4d6a97206d180a9859ffa950ca0921ab37c7",
+    "admin-openapi.json": "a8c9405f2efabe336ac1027bff76c302a67d37d6f576e555a285cce838b91e48",
+    "endpoint-inventory.md": "3fe8dd47730fd1592b2cf3d2dae0200b9362de28a15b081c0f6333ee9205f281",
 }
 
 

@@ -273,6 +273,24 @@ def _filter_public_related_records(records, locale: str, enrich: bool = False) -
                 slug=str(getattr(target, "slug", "")),
                 summary=_card_summary(target),
             )
+            status_val = getattr(target, "status", None)
+            if isinstance(status_val, str) and status_val.strip():
+                record["status"] = status_val.strip()
+            year_val = getattr(target, "year", None)
+            if year_val is not None:
+                record["year"] = str(year_val)
+            else:
+                pub_at = getattr(target, "published_at", None)
+                if pub_at is not None and hasattr(pub_at, "year"):
+                    record["year"] = str(pub_at.year)
+            for img_attr in ("featured_image", "cover_image", "image"):
+                media_obj = getattr(target, img_attr, None)
+                if media_obj is not None and getattr(media_obj, "file", None):
+                    try:
+                        record["coverUrl"] = media_obj.file.url
+                    except Exception:  # noqa: BLE001 — omit broken media URL
+                        pass
+                    break
         filtered.append(record)
     return filtered
 
@@ -302,7 +320,7 @@ def _project_settings(
                     projected_item["body"] = sanitize_story_text(body)
                 items.append(projected_item)
             projected[key] = items
-        elif key == "records" and block_type in _RECORD_BLOCK_TYPES:
+        elif key in ("records", "spotlightBook") and block_type in _RECORD_BLOCK_TYPES:
             # Resolved below with exact-locale published policy; skip verbatim copy.
             continue
         elif key in ("body", "text", "caption", "source", "label") and isinstance(value, str):
@@ -314,6 +332,10 @@ def _project_settings(
         projected["records"] = _filter_public_related_records(
             settings.get("records"), locale, enrich=block_type != "related"
         )
+        if block_type == "publications_list" and "spotlightBook" in settings:
+            projected["spotlightBook"] = _filter_public_related_records(
+                settings.get("spotlightBook"), locale, enrich=True
+            )
 
     if block_type == "heading":
         text_val = str(settings.get("text") or "").strip()
