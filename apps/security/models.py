@@ -48,3 +48,47 @@ class RecoveryCode(models.Model):
     def __str__(self) -> str:
         state = "used" if self.used_at else "unused"
         return f"RecoveryCode({self.user_id}, {state})"
+
+
+ADMIN_API_TOKEN_SCOPES: tuple[str, ...] = (
+    "read",
+    "draft_write",
+    "media_upload",
+    "publish",
+)
+
+
+class AdminApiToken(models.Model):
+    """Scoped Bearer token for automated CMS tooling (MCP / CLI / harnesses).
+
+    Only the SHA-256 hash and a short display prefix are stored; the raw token
+    (``tm_adm_...``) is emitted once at creation time. Browser session, CSRF,
+    and TOTP enforcement remain completely unchanged.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_api_tokens",
+    )
+    name = models.CharField(max_length=120)
+    prefix = models.CharField(max_length=16, unique=True, db_index=True)
+    token_hash = models.CharField(max_length=64, unique=True)
+    scopes = models.JSONField(default=list)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "revoked_at"]),
+        ]
+        verbose_name = "Admin API token"
+        verbose_name_plural = "Admin API tokens"
+
+    def __str__(self) -> str:
+        state = "revoked" if self.revoked_at else "active"
+        return f"AdminApiToken({self.prefix}..., {self.name}, {state})"
+

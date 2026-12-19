@@ -2565,3 +2565,40 @@ class ContentSeedRecord(models.Model):
             and self.publication_state == "published"
             and self.visibility == "public"
         )
+
+
+class ResumeVariant(models.TextChoices):
+    ACADEMIC = "academic", "Academic CV"
+    INDUSTRY = "industry", "Industry Resume"
+
+
+class ResumeDocument(LifecycleMixin):
+    """Structured, data-driven CV / resume editable in Admin and exported on demand."""
+
+    variant = models.CharField(
+        max_length=32,
+        choices=ResumeVariant.choices,
+        default=ResumeVariant.ACADEMIC,
+    )
+    locale = models.CharField(
+        max_length=5,
+        choices=Locale.choices,
+        default=Locale.EN,
+    )
+    title = models.CharField(max_length=200)
+    data = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "content_resume_document"
+        ordering = ["variant", "locale"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["variant", "locale"],
+                name="unique_resume_variant_locale",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"ResumeDocument({self.variant}, {self.locale}, {self.status})"

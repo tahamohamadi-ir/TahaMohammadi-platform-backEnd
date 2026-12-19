@@ -273,3 +273,58 @@ def test_learning_import_body_is_capped():
         validate_operation(
             {"method": "POST", "path": "/learning/courses/3/import/commit", "body": big}
         )
+
+
+def test_bridge_accepts_book_talk_composition_and_webp_upload(tmp_path):
+    import hashlib
+
+    validate_operation({"method": "POST", "path": "/content/book", "body": {"title": "B"}})
+    validate_operation({"method": "POST", "path": "/content/talk", "body": {"title": "T"}})
+    validate_operation(
+        {
+            "method": "PUT",
+            "path": "/composition/12",
+            "ifMatch": "2026-12-01T00:00:00Z",
+            "body": {"status": "draft", "sections": []},
+        }
+    )
+    webp = tmp_path / "portrait.webp"
+    raw = b"RIFF\x24\x00\x00\x00WEBPVP8 " + b"\x00" * 16
+    webp.write_bytes(raw)
+    validate_operation(
+        {
+            "method": "POST",
+            "path": "/media",
+            "file": str(webp),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+            "title": "Portrait",
+            "altTextFa": "پرتره طه محمدی",
+            "altTextEn": "Portrait of Taha Mohammadi",
+        }
+    )
+
+
+def test_bridge_rejects_fake_image_bytes(tmp_path):
+    import hashlib
+
+    fake = tmp_path / "fake.png"
+    raw = b"not a png file"
+    fake.write_bytes(raw)
+    with pytest.raises(BridgeError):
+        validate_operation(
+            {
+                "method": "POST",
+                "path": "/media",
+                "file": str(fake),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "title": "Fake",
+            }
+        )
+
+
+def test_bridge_allows_explicit_localhost_and_bearer_token():
+    client = Bridge("http://127.0.0.1:8000", token="tm_adm_test_token_value")
+    assert client.origin == "http://127.0.0.1:8000"
+    assert client.token == "tm_adm_test_token_value"
+    with pytest.raises(BridgeError):
+        Bridge("https://tahamohamadi.ir", token="bad_prefix_token")

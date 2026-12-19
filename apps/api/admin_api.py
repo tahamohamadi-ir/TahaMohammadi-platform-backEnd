@@ -374,3 +374,7 @@ admin_api.add_router("", admin_credits_router)
 from apps.api.admin_growth import admin_growth_router  # noqa: E402
 
 admin_api.add_router("", admin_growth_router)
+
+from apps.api.admin_resume import admin_resume_router  # noqa: E402
+
+admin_api.add_router("/resumes", admin_resume_router)

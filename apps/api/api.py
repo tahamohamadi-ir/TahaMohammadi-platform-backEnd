@@ -3242,6 +3242,7 @@ from apps.api.public_contact import contact_router  # noqa: E402
 from apps.api.public_credits import public_credits_router  # noqa: E402
 from apps.api.public_growth import public_growth_router  # noqa: E402
 from apps.api.public_learning_sync import sync_router  # noqa: E402
+from apps.api.public_resume import public_resume_router  # noqa: E402
 from apps.api.record_resolver import record_resolver_router  # noqa: E402
 
 api.add_router("", contact_router)
@@ -3255,6 +3256,7 @@ api.add_router("", account_router)
 api.add_router("", public_access_router)
 api.add_router("", public_credits_router)
 api.add_router("", public_growth_router)
+api.add_router("", public_resume_router)
 api.exception_handler(AdminError)(_api_error_handler)
 
 

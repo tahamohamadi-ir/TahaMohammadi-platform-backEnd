@@ -479,7 +479,8 @@ def test_page_schema_lists_section_types(admin_api_client):
     res = admin_api_client.get("/api/v1/admin/composition/schema?kind=page")
     assert res.status_code == 200
     types = [spec["type"] for spec in res.json()["blockTypes"]]
-    assert len(types) == 14
+    assert len(types) == 15
+    assert "education_showcase" in types
     assert types[:2] == ["page_meta", "page_hero"]
 
 
@@ -541,3 +542,61 @@ def test_publishing_a_page_queues_a_rebuild(admin_api_client):
     assert res.status_code == 200
     assert PublicationJob.objects.count() == before + 1
     assert PublicationJob.objects.order_by("-id").first().affected_paths == ["/en/"]
+
+
+def test_v41_page_blocks_validate_and_project_spotlight(db):
+    from apps.composition.blocks import validate_block_settings
+
+    # education_showcase validates cleanly
+    validate_block_settings(
+        "education_showcase",
+        {
+            "heading": "Open Courses",
+            "lead": "Ten bilingual courses.",
+            "coursesLabel": "Explore courses",
+            "coursesUrl": "/en/education/",
+            "maxCourses": 6,
+        },
+        kind="page",
+    )
+
+    # page_hero supports identity bar, credentials, tertiary CTA, and linked views
+    validate_block_settings(
+        "page_hero",
+        {
+            "title": "From a question to an answer you can check.",
+            "identityName": "Taha Mohammadi",
+            "identityRole": "Applied AI Researcher · Software Engineer",
+            "tertiaryLabel": "Download CV",
+            "tertiaryUrl": "/en/cv/",
+            "credentials": [
+                {"label": "MSc AI · ICSS"},
+                {"label": "Open Courses", "url": "/en/education/"},
+            ],
+            "views": [
+                {
+                    "tab": "Persian SQL",
+                    "question": "Average sleep last week?",
+                    "sql": "SELECT AVG(hours) FROM sleep_log",
+                    "kind": "bars",
+                    "url": "/en/projects/pars-sql-vtd-edge/",
+                    "urlLabel": "Inspect project",
+                }
+            ],
+        },
+        kind="page",
+    )
+
+    # cta_band accepts up to 3 audience paths
+    validate_block_settings(
+        "cta_band",
+        {
+            "title": "Work together",
+            "paths": [
+                {"title": "PhD 2027", "label": "Academic CV", "url": "/en/cv/"},
+                {"title": "Engineering", "label": "Projects", "url": "/en/projects/"},
+                {"title": "Learning", "label": "Courses", "url": "/en/education/"},
+            ],
+        },
+        kind="page",
+    )
