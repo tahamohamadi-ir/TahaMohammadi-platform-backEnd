@@ -62,6 +62,7 @@ ARTICLE_LIST_FIELDS = {
     "updated_at",
     "topic_tags",
     "series",
+    "access",
 }
 # A07 reconciliation: ArticleDetailOut extends the list card with the body,
 # accessibility notes, optional story, and the reviewed I03 publication

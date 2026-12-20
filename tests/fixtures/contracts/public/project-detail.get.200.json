@@ -34,5 +34,13 @@
   "funding": [],
   "case_study": null,
   "diagrams": [],
-  "screenshots": []
+  "screenshots": [],
+  "access": {
+    "locked": false,
+    "accessMode": "public",
+    "deniedVisibility": "show_locked",
+    "previewMode": "summary",
+    "previewTruncated": false,
+    "reason": "public"
+  }
 }
