@@ -19,10 +19,22 @@ class TargetType(models.TextChoices):
     COURSE = "course", "Course"
     CHAPTER = "chapter", "Chapter"
     LESSON = "lesson", "Lesson"
+    PROJECT = "project", "Project"
+    BOOK = "book", "Book"
     ARTICLE = "article", "Article"
     TOOL = "tool", "Tool"
     SERVICE = "service", "Service"
     FEATURE = "feature", "Feature"
+
+
+class DeniedVisibility(models.TextChoices):
+    SHOW_LOCKED = "show_locked", "Show locked"
+    HIDE = "hide", "Hide completely"
+
+
+class EntitlementEffect(models.TextChoices):
+    ALLOW = "allow", "Allow"
+    DENY = "deny", "Deny"
 
 
 class AccessMode(models.TextChoices):
@@ -60,6 +72,13 @@ class AccessPolicy(models.Model):
     )
     preview_mode = models.CharField(
         max_length=24, choices=PreviewMode.choices, default=PreviewMode.SUMMARY
+    )
+    preview_blocks = models.PositiveSmallIntegerField(default=2)
+    denied_visibility = models.CharField(
+        max_length=16,
+        choices=DeniedVisibility.choices,
+        default=DeniedVisibility.SHOW_LOCKED,
+        db_index=True,
     )
     credit_cost = models.PositiveIntegerField(null=True, blank=True)
     required_plan_slugs = models.JSONField(default=list, blank=True)
@@ -192,6 +211,12 @@ class Entitlement(models.Model):
     scope_key = models.CharField(max_length=160)
     source = models.CharField(
         max_length=24, choices=EntitlementSource.choices, default=EntitlementSource.ADMIN
+    )
+    effect = models.CharField(
+        max_length=12,
+        choices=EntitlementEffect.choices,
+        default=EntitlementEffect.ALLOW,
+        db_index=True,
     )
     quota_total = models.PositiveIntegerField(null=True, blank=True)
     quota_used = models.PositiveIntegerField(default=0)

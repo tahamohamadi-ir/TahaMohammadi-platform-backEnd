@@ -25,6 +25,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | POST | `/api/account/password` | Change the member's own password |
 | public | POST | `/api/account/password/reset` | Ask for a password-reset link |
 | public | POST | `/api/account/password/reset/confirm` | Set a new password from a link |
+| public | GET | `/api/account/private-catalog` | Restricted items unlocked for the authenticated member |
 | public | GET | `/api/account/progress` | Read the member's learning document |
 | public | PUT | `/api/account/progress` | Replace the member's learning document |
 | public | GET | `/api/account/promos/mine` | Personal promo codes owned by member |
@@ -102,11 +103,16 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/v1/series/{locale}/{slug}` | Get one published series by slug with ordered article items |
 | public | GET | `/api/v1/site/{locale}` | Published localized site settings for a locale (fail-closed, no fallback). |
 | public | GET | `/api/v1/site/{locale}/journey` | Published career timeline for a locale (fail-closed, no fallback). |
+| admin | POST | `/api/v1/admin/access/bulk-entitlements` | Bulk grant or revoke allow/deny entitlements for accounts/groups across targets |
+| admin | POST | `/api/v1/admin/access/bulk-policy` | Bulk upsert access policy across multiple targets |
+| admin | GET | `/api/v1/admin/access/catalog` | Unified content access catalog across all gated content types |
 | admin | GET | `/api/v1/admin/access/groups` | List member groups / cohorts |
 | admin | POST | `/api/v1/admin/access/groups` | Create a member group / cohort |
 | admin | DELETE | `/api/v1/admin/access/groups/{group_id}` | Delete a member group |
 | admin | PATCH | `/api/v1/admin/access/groups/{group_id}` | Update a member group |
+| admin | GET | `/api/v1/admin/access/groups/{group_id}/detail` | Detailed view of a group with members and active entitlements |
 | admin | POST | `/api/v1/admin/access/groups/{group_id}/entitlements` | Grant an entitlement to a whole group |
+| admin | GET | `/api/v1/admin/access/items/{target_type}/{target_key}` | Inspect effective access policy and all direct/inherited entitlements for one item |
 | admin | GET | `/api/v1/admin/access/policies` | List access policies |
 | admin | POST | `/api/v1/admin/access/policies` | Create or upsert an access policy |
 | admin | DELETE | `/api/v1/admin/access/policies/{policy_id}` | Delete an access policy |

@@ -19,6 +19,17 @@ from ninja.errors import HttpError
 from ninja.errors import ValidationError as NinjaValidationError
 from ninja.pagination import PageNumberPagination, paginate
 
+from apps.access.content_filter import (
+    ContentAccessOut,
+    access_out,
+    attach_access,
+    check_detail_access,
+    filter_items_for_request,
+    mark_private_response,
+    truncate_markdown_blocks,
+    truncate_story_dict,
+)
+from apps.access.models import AccessMode, PreviewMode, TargetType
 from apps.api.admin_siteconfig import (
     LocalizedAudienceLinkOut,
     LocalizedFeaturedRecordOut,
@@ -217,6 +228,22 @@ class PublicMediaOut(Schema):
     size: int = 0
 
 
+def _obj_access_decision(obj):
+    return getattr(obj, "_access_decision", None)
+
+
+def _obj_is_locked(obj) -> bool:
+    dec = _obj_access_decision(obj)
+    return dec is not None and not dec.allowed
+
+
+def _obj_access_out(obj) -> ContentAccessOut | None:
+    dec = _obj_access_decision(obj)
+    if dec is None:
+        return None
+    return access_out(dec, preview_truncated=bool(getattr(obj, "_access_preview_truncated", False)))
+
+
 class ArticleListOut(Schema):
     """Public article list card (no full body)."""
 
@@ -231,6 +258,18 @@ class ArticleListOut(Schema):
     topic_tags: list[TopicTagOut] = Field(default_factory=list)
     series: list[SeriesOut] = Field(default_factory=list)
     featured_image: PublicMediaOut | None = None
+    access: ContentAccessOut | None = None
+
+    @staticmethod
+    def resolve_excerpt(obj: Article) -> str:
+        dec = _obj_access_decision(obj)
+        if dec is not None and not dec.allowed and dec.preview_mode == PreviewMode.NONE:
+            return ""
+        return str(obj.excerpt or "")
+
+    @staticmethod
+    def resolve_access(obj: Article) -> ContentAccessOut | None:
+        return _obj_access_out(obj)
 
     @staticmethod
     def resolve_topic_tags(obj: Article) -> list[TopicTag]:
@@ -455,6 +494,7 @@ class PublicPublicationMetadataMixinOut(Schema):
 
     seo: PublicSeoOut | None = None
     alternates: list[AlternateLocaleOut] = Field(default_factory=list)
+    access: ContentAccessOut | None = None
     relatedRecords: list[WorkRefOut] = Field(default_factory=list)
 
     @staticmethod
@@ -479,10 +519,29 @@ class ArticleDetailOut(ArticleListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_body(obj: Article) -> str:
+        dec = _obj_access_decision(obj)
+        if dec is not None and not dec.allowed:
+            if dec.preview_mode == PreviewMode.FIRST_N_BLOCKS:
+                truncated, was_truncated = truncate_markdown_blocks(
+                    str(obj.body or ""), dec.preview_blocks
+                )
+                if was_truncated:
+                    attach_access(obj, dec, preview_truncated=True)
+                return sanitize_public_richtext(truncated)
+            return ""
         return sanitize_public_richtext(str(obj.body or ""))
 
     @staticmethod
     def resolve_story(obj: Article) -> dict | None:
+        dec = _obj_access_decision(obj)
+        if dec is not None and not dec.allowed:
+            if dec.preview_mode == PreviewMode.FIRST_N_BLOCKS:
+                raw_story = public_story_document(getattr(obj, "story", None), obj.locale)
+                truncated, was_truncated = truncate_story_dict(raw_story, dec.preview_blocks)
+                if was_truncated:
+                    attach_access(obj, dec, preview_truncated=True)
+                return truncated
+            return None
         return public_story_document(getattr(obj, "story", None), obj.locale)
 
 
@@ -725,6 +784,7 @@ def get_profile(request, locale: str, slug: str) -> Profile:
 @paginate(PageNumberPagination, page_size=10)
 def list_articles(
     request,
+    response: HttpResponse,
     locale: str,
     tag: str | None = None,
     series: str | None = None,
@@ -751,7 +811,12 @@ def list_articles(
             Series.objects.public().filter(locale=locale, slug=series).values_list("pk", flat=True)
         )
         extras = [e for e in extras if set(e.series.values_list("pk", flat=True)) & series_ids]
-    return order_like(items + extras, "-published_at", "slug")
+    ordered = order_like(items + extras, "-published_at", "slug")
+    visible, _decisions, restricted = filter_items_for_request(
+        request, TargetType.ARTICLE, ordered, lambda a: a.slug
+    )
+    mark_private_response(request, response, restricted=restricted)
+    return visible
 
 
 @api.get(
@@ -759,7 +824,7 @@ def list_articles(
     response=ArticleDetailOut,
     summary="Get one published article by slug",
 )
-def get_article(request, locale: str, slug: str) -> Article:
+def get_article(request, response: HttpResponse, locale: str, slug: str) -> Article:
     # A04: fall back to the publication snapshot while the row is a draft.
     article = resolve_published_detail(
         Article,
@@ -772,6 +837,21 @@ def get_article(request, locale: str, slug: str) -> Article:
     )
     if article is None:
         raise HttpError(404, "article not found")
+    decision = check_detail_access(
+        request, TargetType.ARTICLE, article.slug, not_found_message="article not found"
+    )
+    preview_truncated = False
+    if not decision.allowed and decision.preview_mode == PreviewMode.FIRST_N_BLOCKS:
+        _, body_trunc = truncate_markdown_blocks(str(article.body or ""), decision.preview_blocks)
+        raw_story = public_story_document(getattr(article, "story", None), article.locale)
+        _, story_trunc = truncate_story_dict(raw_story, decision.preview_blocks)
+        preview_truncated = body_trunc or story_trunc
+    attach_access(article, decision, preview_truncated=preview_truncated)
+    mark_private_response(
+        request,
+        response,
+        restricted=(decision.access_mode != AccessMode.PUBLIC or not decision.allowed),
+    )
     return article
 
 
@@ -990,6 +1070,18 @@ class ProjectListOut(Schema):
     updated_at: datetime | None
     has_case_study: bool = False
     case_study_depth: str | None = None
+    access: ContentAccessOut | None = None
+
+    @staticmethod
+    def resolve_objective(obj: Project) -> str:
+        dec = _obj_access_decision(obj)
+        if dec is not None and not dec.allowed and dec.preview_mode == PreviewMode.NONE:
+            return ""
+        return str(obj.objective or "")
+
+    @staticmethod
+    def resolve_access(obj: Project) -> ContentAccessOut | None:
+        return _obj_access_out(obj)
 
     @staticmethod
     def resolve_has_case_study(obj: Project) -> bool:
@@ -1024,19 +1116,33 @@ class ProjectDetailOut(ProjectListOut, PublicPublicationMetadataMixinOut):
     screenshots: list[ScreenshotOut] = Field(default_factory=list)
 
     @staticmethod
+    def resolve_methods_summary(obj: Project) -> str:
+        if _obj_is_locked(obj):
+            return ""
+        return str(obj.methods_summary or "")
+
+    @staticmethod
     def resolve_story(obj: Project) -> dict | None:
+        if _obj_is_locked(obj):
+            return None
         return public_story_document(getattr(obj, "story", None), obj.locale)
 
     @staticmethod
     def resolve_code_url(obj: Project) -> str:
+        if _obj_is_locked(obj):
+            return ""
         return obj.public_code_url()
 
     @staticmethod
     def resolve_data_url(obj: Project) -> str:
+        if _obj_is_locked(obj):
+            return ""
         return obj.public_data_url()
 
     @staticmethod
     def resolve_demo_url(obj: Project) -> str:
+        if _obj_is_locked(obj):
+            return ""
         return obj.public_demo_url()
 
     @staticmethod
@@ -1075,6 +1181,8 @@ class ProjectDetailOut(ProjectListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_evidence(obj: Project) -> list[EvidenceOut]:
+        if _obj_is_locked(obj):
+            return []
         # A04: when materialized from a publication snapshot, serve frozen
         # approved relations instead of live draft managers.
         pcs = getattr(obj, "_published_project_case_study", None)
@@ -1159,6 +1267,8 @@ class ProjectDetailOut(ProjectListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_case_study(obj: Project):
+        if _obj_is_locked(obj):
+            return None
         pcs = getattr(obj, "_published_project_case_study", None)
         if isinstance(pcs, dict):
             details = pcs.get("details")
@@ -1189,6 +1299,8 @@ class ProjectDetailOut(ProjectListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_diagrams(obj: Project, context) -> list[DiagramOut]:
+        if _obj_is_locked(obj):
+            return []
         request = context.get("request") if context else None
         return [
             DiagramOut(
@@ -1209,6 +1321,8 @@ class ProjectDetailOut(ProjectListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_screenshots(obj: Project, context) -> list[ScreenshotOut]:
+        if _obj_is_locked(obj):
+            return []
         request = context.get("request") if context else None
         return [
             ScreenshotOut(
@@ -1328,6 +1442,11 @@ class BookListOut(Schema):
     access_state: str
     published_at: datetime | None
     updated_at: datetime | None
+    access: ContentAccessOut | None = None
+
+    @staticmethod
+    def resolve_access(obj: Book) -> ContentAccessOut | None:
+        return _obj_access_out(obj)
 
 
 class BookDetailOut(BookListOut, PublicPublicationMetadataMixinOut):
@@ -1338,7 +1457,22 @@ class BookDetailOut(BookListOut, PublicPublicationMetadataMixinOut):
     story: StoryDocumentOut | None = None
 
     @staticmethod
+    def resolve_description(obj: Book) -> str:
+        dec = _obj_access_decision(obj)
+        if dec is not None and not dec.allowed and dec.preview_mode == PreviewMode.NONE:
+            return ""
+        return str(obj.description or "")
+
+    @staticmethod
+    def resolve_url(obj: Book) -> str:
+        if _obj_is_locked(obj):
+            return ""
+        return str(obj.url or "")
+
+    @staticmethod
     def resolve_story(obj: Book) -> dict | None:
+        if _obj_is_locked(obj):
+            return None
         return public_story_document(getattr(obj, "story", None), obj.locale)
 
     @staticmethod
@@ -1456,6 +1590,11 @@ class CourseListOut(Schema):
     last_updated: date | None
     published_at: datetime | None
     updated_at: datetime | None
+    access: ContentAccessOut | None = None
+
+    @staticmethod
+    def resolve_access(obj: Course) -> ContentAccessOut | None:
+        return _obj_access_out(obj)
 
     @staticmethod
     def resolve_lesson_count(obj: Course) -> int:
@@ -1478,6 +1617,7 @@ class LessonCardOut(Schema):
     lessonKind: str = "lesson"
     minutes: int | None = None
     chapterSlug: str = ""
+    access: ContentAccessOut | None = None
 
 
 class ChapterOut(Schema):
@@ -1517,18 +1657,26 @@ def lesson_order_key(item) -> tuple:
     )
 
 
-def _lesson_card(item, course_slug: str) -> LessonCardOut:
+def _lesson_card(item, course_slug: str, *, decision=None) -> LessonCardOut:
     chapter = getattr(item, "chapter", None)
+    eff_dec = decision if decision is not None else _obj_access_decision(item)
     return LessonCardOut(
         locale=item.locale,
         slug=item.slug,
         title=item.title,
-        summary=item.summary or "",
+        summary=(
+            ""
+            if eff_dec is not None
+            and not eff_dec.allowed
+            and eff_dec.preview_mode == PreviewMode.NONE
+            else (item.summary or "")
+        ),
         courseSlug=course_slug,
         position=item.position,
         lessonKind=getattr(item, "lesson_kind", "") or "lesson",
         minutes=getattr(item, "minutes", None),
         chapterSlug=chapter.slug if chapter is not None else "",
+        access=access_out(eff_dec) if eff_dec is not None else None,
     )
 
 
@@ -1545,12 +1693,24 @@ def _published_course_lessons(course: Course) -> list:
     return sorted(lessons, key=lesson_order_key)
 
 
-def _course_outline(course: Course) -> list[dict]:
+def _course_outline(course: Course, request=None) -> list[dict]:
     """Chapters (in order) holding published lessons; chapterless lessons last."""
     cache = getattr(course, "_outline_cache", None)
-    if cache is not None:
+    if cache is not None and request is None:
         return cache
     lessons = _published_course_lessons(course)
+    if request is not None:
+        lessons, _decisions, _restricted = filter_items_for_request(
+            request,
+            TargetType.LESSON,
+            lessons,
+            lambda item: f"{course.slug}/{item.slug}",
+            chapter_key_fn=lambda item: (
+                f"{course.slug}/{item.chapter.slug}"
+                if getattr(item, "chapter", None) is not None
+                else None
+            ),
+        )
     chapters = list(Chapter.objects.filter(course_id=course.pk).order_by("position", "slug"))
     by_chapter: dict[int | None, list] = {}
     for lesson in lessons:
@@ -1604,7 +1764,7 @@ class CourseDetailOut(CourseListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_glossary(obj: Course) -> list[dict]:
-        if not getattr(obj, "pk", None):
+        if _obj_is_locked(obj) or not getattr(obj, "pk", None):
             return []
         return [
             {"slug": t.slug, "term": t.term, "term_alt": t.term_alt, "definition": t.definition}
@@ -1613,10 +1773,14 @@ class CourseDetailOut(CourseListOut, PublicPublicationMetadataMixinOut):
 
     @staticmethod
     def resolve_story(obj: Course) -> dict | None:
+        if _obj_is_locked(obj):
+            return None
         return public_story_document(getattr(obj, "story", None), obj.locale)
 
     @staticmethod
     def resolve_body(obj: Course) -> str:
+        if _obj_is_locked(obj):
+            return ""
         return sanitize_public_richtext(str(obj.body or ""))
 
     @staticmethod
@@ -1658,6 +1822,7 @@ class LessonDetailOut(Schema):
     next: WorkRefOut | None = None
     seo: PublicSeoOut | None = None
     alternates: list[AlternateLocaleOut] = Field(default_factory=list)
+    access: ContentAccessOut | None = None
 
 
 class GalleryImageOut(Schema):
@@ -1827,7 +1992,7 @@ def get_research_statement(request, locale: str, slug: str) -> ResearchStatement
     summary="List published projects shown on /projects/ (paginated)",
 )
 @paginate(PageNumberPagination, page_size=10)
-def list_projects(request, locale: str, has_case_study: bool = False):
+def list_projects(request, response: HttpResponse, locale: str, has_case_study: bool = False):
     # A04: still-published (snapshot-backed) records stay listed.
     qs = (
         Project.objects.public()
@@ -1848,7 +2013,12 @@ def list_projects(request, locale: str, has_case_study: bool = False):
             if not has_cs:
                 continue
         items.append(extra)
-    return order_like(items, "-published_at", "slug")
+    ordered = order_like(items, "-published_at", "slug")
+    visible, _decisions, restricted = filter_items_for_request(
+        request, TargetType.PROJECT, ordered, lambda p: p.slug
+    )
+    mark_private_response(request, response, restricted=restricted)
+    return visible
 
 
 @api.get(
@@ -1856,10 +2026,19 @@ def list_projects(request, locale: str, has_case_study: bool = False):
     response=ProjectDetailOut,
     summary="Get one published project listed on /projects/ by slug",
 )
-def get_project(request, locale: str, slug: str) -> Project:
+def get_project(request, response: HttpResponse, locale: str, slug: str) -> Project:
     project = _get_public_project(locale, slug)
     if not project.show_on_projects:
         raise HttpError(404, "project not found")
+    decision = check_detail_access(
+        request, TargetType.PROJECT, project.slug, not_found_message="project not found"
+    )
+    attach_access(project, decision)
+    mark_private_response(
+        request,
+        response,
+        restricted=(decision.access_mode != AccessMode.PUBLIC or not decision.allowed),
+    )
     return project
 
 
@@ -1869,7 +2048,7 @@ def get_project(request, locale: str, slug: str) -> Project:
     summary="List published projects for a locale (paginated)",
 )
 @paginate(PageNumberPagination, page_size=10)
-def list_research_projects(request, locale: str):
+def list_research_projects(request, response: HttpResponse, locale: str):
     # A04: still-published (snapshot-backed) records stay listed.
     items = list(
         Project.objects.public()
@@ -1878,7 +2057,12 @@ def list_research_projects(request, locale: str):
         .order_by("-published_at", "slug")
     )
     items.extend(published_list_extras(Project, "project", locale, {o.pk for o in items}))
-    return order_like(items, "-published_at", "slug")
+    ordered = order_like(items, "-published_at", "slug")
+    visible, _decisions, restricted = filter_items_for_request(
+        request, TargetType.PROJECT, ordered, lambda p: p.slug
+    )
+    mark_private_response(request, response, restricted=restricted)
+    return visible
 
 
 @api.get(
@@ -1886,8 +2070,18 @@ def list_research_projects(request, locale: str):
     response=ProjectDetailOut,
     summary="Get one published project by slug",
 )
-def get_research_project(request, locale: str, slug: str) -> Project:
-    return _get_public_project(locale, slug)
+def get_research_project(request, response: HttpResponse, locale: str, slug: str) -> Project:
+    project = _get_public_project(locale, slug)
+    decision = check_detail_access(
+        request, TargetType.PROJECT, project.slug, not_found_message="project not found"
+    )
+    attach_access(project, decision)
+    mark_private_response(
+        request,
+        response,
+        restricted=(decision.access_mode != AccessMode.PUBLIC or not decision.allowed),
+    )
+    return project
 
 
 @api.get(
@@ -1950,11 +2144,16 @@ def get_publication(request, locale: str, slug: str) -> Publication:
     summary="List published books for a locale (paginated)",
 )
 @paginate(PageNumberPagination, page_size=10)
-def list_books(request, locale: str):
+def list_books(request, response: HttpResponse, locale: str):
     # A04: still-published (snapshot-backed) records stay listed.
     items = list(Book.objects.public().filter(locale=locale).order_by("-publication_date", "slug"))
     items.extend(published_list_extras(Book, "book", locale, {o.pk for o in items}))
-    return order_like(items, "-publication_date", "slug")
+    ordered = order_like(items, "-publication_date", "slug")
+    visible, _decisions, restricted = filter_items_for_request(
+        request, TargetType.BOOK, ordered, lambda b: b.slug
+    )
+    mark_private_response(request, response, restricted=restricted)
+    return visible
 
 
 @api.get(
@@ -1962,7 +2161,7 @@ def list_books(request, locale: str):
     response=BookDetailOut,
     summary="Get one published book by slug",
 )
-def get_book(request, locale: str, slug: str) -> Book:
+def get_book(request, response: HttpResponse, locale: str, slug: str) -> Book:
     # A04: fall back to the publication snapshot while the row is a draft.
     book = resolve_published_detail(
         Book,
@@ -1973,6 +2172,15 @@ def get_book(request, locale: str, slug: str) -> Book:
     )
     if book is None:
         raise HttpError(404, "book not found")
+    decision = check_detail_access(
+        request, TargetType.BOOK, book.slug, not_found_message="book not found"
+    )
+    attach_access(book, decision)
+    mark_private_response(
+        request,
+        response,
+        restricted=(decision.access_mode != AccessMode.PUBLIC or not decision.allowed),
+    )
     return book
 
 
@@ -2075,11 +2283,16 @@ def download_file(request, locale: str, slug: str):
     summary="List published courses for a locale (paginated)",
 )
 @paginate(PageNumberPagination, page_size=10)
-def list_courses(request, locale: str):
+def list_courses(request, response: HttpResponse, locale: str):
     # A04: still-published (snapshot-backed) records stay listed.
     items = list(Course.objects.public().filter(locale=locale).order_by("slug"))
     items.extend(published_list_extras(Course, "course", locale, {o.pk for o in items}))
-    return order_like(items, "slug")
+    ordered = order_like(items, "slug")
+    visible, _decisions, restricted = filter_items_for_request(
+        request, TargetType.COURSE, ordered, lambda c: c.slug
+    )
+    mark_private_response(request, response, restricted=restricted)
+    return visible
 
 
 @api.get(
@@ -2087,7 +2300,7 @@ def list_courses(request, locale: str):
     response=CourseDetailOut,
     summary="Get one published course by slug",
 )
-def get_course(request, locale: str, slug: str) -> Course:
+def get_course(request, response: HttpResponse, locale: str, slug: str) -> Course:
     # A04: fall back to the publication snapshot while the row is a draft.
     course = resolve_published_detail(
         Course,
@@ -2098,6 +2311,31 @@ def get_course(request, locale: str, slug: str) -> Course:
     )
     if course is None:
         raise HttpError(404, "course not found")
+    decision = check_detail_access(
+        request, TargetType.COURSE, course.slug, not_found_message="course not found"
+    )
+    attach_access(course, decision)
+    # Pre-filter lesson outline for this caller so hidden lessons never leak.
+    outline = _course_outline(course, request=request)
+    try:
+        course._outline_cache = outline
+    except AttributeError:
+        pass
+    has_restricted_lesson = any(
+        card.access is not None
+        and (card.access.accessMode != AccessMode.PUBLIC or card.access.locked)
+        for ch in outline
+        for card in ch.get("lessons", [])
+    )
+    mark_private_response(
+        request,
+        response,
+        restricted=(
+            decision.access_mode != AccessMode.PUBLIC
+            or not decision.allowed
+            or has_restricted_lesson
+        ),
+    )
     return course
 
 
@@ -2108,11 +2346,8 @@ def get_course(request, locale: str, slug: str) -> Course:
     summary="List published teaching courses for a locale (alias of /courses/)",
 )
 @paginate(PageNumberPagination, page_size=10)
-def list_teaching(request, locale: str):
-    # A04: still-published (snapshot-backed) records stay listed.
-    items = list(Course.objects.public().filter(locale=locale).order_by("slug"))
-    items.extend(published_list_extras(Course, "course", locale, {o.pk for o in items}))
-    return order_like(items, "slug")
+def list_teaching(request, response: HttpResponse, locale: str):
+    return list_courses(request, response, locale)
 
 
 @api.get(
@@ -2120,8 +2355,8 @@ def list_teaching(request, locale: str):
     response=CourseDetailOut,
     summary="Get one published teaching course by slug (alias)",
 )
-def get_teaching_course(request, locale: str, slug: str) -> Course:
-    return get_course(request, locale, slug)
+def get_teaching_course(request, response: HttpResponse, locale: str, slug: str) -> Course:
+    return get_course(request, response, locale, slug)
 
 
 class RoadmapLinkOut(Schema):
@@ -2272,7 +2507,9 @@ def get_learning_game(request, locale: str) -> dict:
     response=LessonListOut,
     summary="List published course lessons for a locale",
 )
-def list_lessons(request, locale: str, course: str | None = None) -> LessonListOut:
+def list_lessons(
+    request, response: HttpResponse, locale: str, course: str | None = None
+) -> LessonListOut:
     """List published lessons for a course ordered by position, id.
 
     Guard: Both parent course and lesson must be published in the requested locale.
@@ -2284,6 +2521,14 @@ def list_lessons(request, locale: str, course: str | None = None) -> LessonListO
     # A04: the published parent keeps serving while it is a draft.
     parent_course = resolve_published_detail(Course, "course", locale, course)
     if parent_course is None:
+        return LessonListOut(count=0, items=[])
+
+    try:
+        course_dec = check_detail_access(
+            request, TargetType.COURSE, parent_course.slug, not_found_message="Course not found"
+        )
+    except HttpError:
+        mark_private_response(request, response, restricted=True)
         return LessonListOut(count=0, items=[])
 
     lessons = list(
@@ -2298,7 +2543,32 @@ def list_lessons(request, locale: str, course: str | None = None) -> LessonListO
             continue
         lessons.append(extra)
     lessons = sorted(lessons, key=lesson_order_key)
-    items = [_lesson_card(item, parent_course.slug) for item in lessons]
+    visible, decisions, restricted = filter_items_for_request(
+        request,
+        TargetType.LESSON,
+        lessons,
+        lambda item: f"{parent_course.slug}/{item.slug}",
+        chapter_key_fn=lambda item: (
+            f"{parent_course.slug}/{item.chapter.slug}"
+            if getattr(item, "chapter", None) is not None
+            else None
+        ),
+    )
+    items = [
+        _lesson_card(
+            item,
+            parent_course.slug,
+            decision=decisions.get(f"{parent_course.slug}/{item.slug}"),
+        )
+        for item in visible
+    ]
+    mark_private_response(
+        request,
+        response,
+        restricted=(
+            restricted or course_dec.access_mode != AccessMode.PUBLIC or not course_dec.allowed
+        ),
+    )
     return LessonListOut(count=len(items), items=items)
 
 
@@ -2307,17 +2577,23 @@ def list_lessons(request, locale: str, course: str | None = None) -> LessonListO
     response=LessonDetailOut,
     summary="Get one published course lesson with ordered neighbors",
 )
-def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) -> LessonDetailOut:
+def get_lesson_detail(
+    request, response: HttpResponse, locale: str, courseSlug: str, lessonSlug: str
+) -> LessonDetailOut:
     """Get published lesson detail with previous/next neighbors.
 
     Guards:
     - Parent course must exist and be published in locale (or 404).
     - Lesson must exist and be published in locale and belong to course (or 404).
-    - Draft lessons are excluded from neighbors.
+    - Draft lessons and unauthorized hidden lessons are excluded from neighbors.
     """
     parent_course = resolve_published_detail(Course, "course", locale, courseSlug)
     if parent_course is None:
         raise HttpError(404, "Course not found")
+
+    check_detail_access(
+        request, TargetType.COURSE, parent_course.slug, not_found_message="Course not found"
+    )
 
     # A04: the published lesson keeps serving while it is a draft.
     lesson = resolve_published_detail(
@@ -2327,10 +2603,23 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
         lessonSlug,
         base_qs=Lesson.objects.public()
         .filter(course_id=parent_course.pk)
-        .select_related("course", "story", "social_image"),
+        .select_related("course", "story", "social_image", "chapter"),
     )
     if lesson is None or getattr(lesson, "course_id", None) != parent_course.pk:
         raise HttpError(404, "Lesson not found")
+
+    chapter_key = (
+        f"{parent_course.slug}/{lesson.chapter.slug}"
+        if getattr(lesson, "chapter", None) is not None
+        else None
+    )
+    decision = check_detail_access(
+        request,
+        TargetType.LESSON,
+        f"{parent_course.slug}/{lesson.slug}",
+        chapter_key=chapter_key,
+        not_found_message="Lesson not found",
+    )
 
     published_siblings = list(
         Lesson.objects.public()
@@ -2345,8 +2634,19 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
             continue
         published_siblings.append(extra)
     published_siblings = sorted(published_siblings, key=lesson_order_key)
+    visible_siblings, _sib_decisions, sib_restricted = filter_items_for_request(
+        request,
+        TargetType.LESSON,
+        published_siblings,
+        lambda item: f"{parent_course.slug}/{item.slug}",
+        chapter_key_fn=lambda item: (
+            f"{parent_course.slug}/{item.chapter.slug}"
+            if getattr(item, "chapter", None) is not None
+            else None
+        ),
+    )
     current_idx = -1
-    for idx, sib in enumerate(published_siblings):
+    for idx, sib in enumerate(visible_siblings):
         if sib.pk == lesson.pk:
             current_idx = idx
             break
@@ -2354,7 +2654,7 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
     prev_ref = None
     next_ref = None
     if current_idx > 0:
-        prev_item = published_siblings[current_idx - 1]
+        prev_item = visible_siblings[current_idx - 1]
         prev_ref = WorkRefOut(
             family="lesson",
             id=str(prev_item.pk),
@@ -2365,8 +2665,8 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
             routeFamily="education",
             courseSlug=parent_course.slug,
         )
-    if current_idx >= 0 and current_idx < len(published_siblings) - 1:
-        next_item = published_siblings[current_idx + 1]
+    if current_idx >= 0 and current_idx < len(visible_siblings) - 1:
+        next_item = visible_siblings[current_idx + 1]
         next_ref = WorkRefOut(
             family="lesson",
             id=str(next_item.pk),
@@ -2378,26 +2678,62 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
             courseSlug=parent_course.slug,
         )
 
-    story_doc = public_story_document(getattr(lesson, "story", None), lesson.locale)
-    resources = _resolve_public_related_records(lesson)
+    preview_truncated = False
+    if decision.allowed:
+        story_doc = public_story_document(getattr(lesson, "story", None), lesson.locale)
+        summary_text = lesson.summary or ""
+        objectives_list = [
+            line.strip()
+            for line in (getattr(lesson, "objectives", "") or "").splitlines()
+            if line.strip()
+        ]
+        resources = _resolve_public_related_records(lesson)
+    elif decision.preview_mode == PreviewMode.FIRST_N_BLOCKS:
+        raw_story = public_story_document(getattr(lesson, "story", None), lesson.locale)
+        story_doc, preview_truncated = truncate_story_dict(raw_story, decision.preview_blocks)
+        summary_text = lesson.summary or ""
+        objectives_list = [
+            line.strip()
+            for line in (getattr(lesson, "objectives", "") or "").splitlines()
+            if line.strip()
+        ]
+        resources = []
+    elif decision.preview_mode == PreviewMode.NONE:
+        story_doc = None
+        summary_text = ""
+        objectives_list = []
+        resources = []
+    else:
+        story_doc = None
+        summary_text = lesson.summary or ""
+        objectives_list = [
+            line.strip()
+            for line in (getattr(lesson, "objectives", "") or "").splitlines()
+            if line.strip()
+        ]
+        resources = []
+
     seo = _resolve_public_seo(lesson, context={"request": request})
     alternates = _resolve_public_alternates(lesson)
+    mark_private_response(
+        request,
+        response,
+        restricted=(
+            sib_restricted or decision.access_mode != AccessMode.PUBLIC or not decision.allowed
+        ),
+    )
 
     return LessonDetailOut(
         locale=lesson.locale,
         slug=lesson.slug,
         title=lesson.title,
-        summary=lesson.summary or "",
+        summary=summary_text,
         courseSlug=parent_course.slug,
         position=lesson.position,
         lessonKind=getattr(lesson, "lesson_kind", "") or "lesson",
         minutes=getattr(lesson, "minutes", None),
         sourceRef=getattr(lesson, "source_ref", "") or "",
-        objectives=[
-            line.strip()
-            for line in (getattr(lesson, "objectives", "") or "").splitlines()
-            if line.strip()
-        ],
+        objectives=objectives_list,
         concepts=[str(c) for c in (getattr(lesson, "concepts", None) or []) if isinstance(c, str)],
         requires=sorted(
             Lesson.objects.public()
@@ -2419,6 +2755,7 @@ def get_lesson_detail(request, locale: str, courseSlug: str, lessonSlug: str) ->
         next=next_ref,
         seo=seo,
         alternates=alternates,
+        access=access_out(decision, preview_truncated=preview_truncated),
     )
 
 
@@ -2489,6 +2826,7 @@ class CollectionCardOut(Schema):
     cover: dict | None = None
     seo: PublicSeoOut | None = None
     alternates: list[AlternateLocaleOut] = Field(default_factory=list)
+    access: ContentAccessOut | None = None
 
 
 class CollectionListOut(Schema):
@@ -2656,6 +2994,7 @@ class SeriesDetailOut(Schema):
     items: list[WorkRefOut] = Field(default_factory=list)
     seo: PublicSeoOut | None = None
     alternates: list[AlternateLocaleOut] = Field(default_factory=list)
+    access: ContentAccessOut | None = None
 
 
 @api.get(

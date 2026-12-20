@@ -7391,6 +7391,51 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/access/bulk-entitlements": {
+      "post": {
+        "operationId": "apps_api_admin_access_bulk_entitlements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Bulk grant or revoke allow/deny entitlements for accounts/groups across targets",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/bulk-policy": {
+      "post": {
+        "operationId": "apps_api_admin_access_bulk_upsert_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Bulk upsert access policy across multiple targets",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/catalog": {
+      "get": {
+        "operationId": "apps_api_admin_access_access_catalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Unified content access catalog across all gated content types",
+        "tags": [
+          "access"
+        ]
+      }
+    },
     "/api/v1/admin/access/groups": {
       "get": {
         "operationId": "apps_api_admin_access_list_groups",
@@ -7476,6 +7521,31 @@
         ]
       }
     },
+    "/api/v1/admin/access/groups/{group_id}/detail": {
+      "get": {
+        "operationId": "apps_api_admin_access_group_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Detailed view of a group with members and active entitlements",
+        "tags": [
+          "access"
+        ]
+      }
+    },
     "/api/v1/admin/access/groups/{group_id}/entitlements": {
       "post": {
         "operationId": "apps_api_admin_access_grant_group_entitlement",
@@ -7505,6 +7575,40 @@
           }
         },
         "summary": "Grant an entitlement to a whole group",
+        "tags": [
+          "access"
+        ]
+      }
+    },
+    "/api/v1/admin/access/items/{target_type}/{target_key}": {
+      "get": {
+        "operationId": "apps_api_admin_access_inspect_access_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_type",
+            "required": true,
+            "schema": {
+              "title": "Target Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "target_key",
+            "required": true,
+            "schema": {
+              "title": "Target Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Inspect effective access policy and all direct/inherited entitlements for one item",
         "tags": [
           "access"
         ]

@@ -28,7 +28,15 @@
           "published_at": "2026-01-10T12:00:00Z"
         }
       ],
-      "featured_image": null
+      "featured_image": null,
+      "access": {
+        "locked": false,
+        "accessMode": "public",
+        "deniedVisibility": "show_locked",
+        "previewMode": "summary",
+        "previewTruncated": false,
+        "reason": "public"
+      }
     }
   ],
   "count": 1

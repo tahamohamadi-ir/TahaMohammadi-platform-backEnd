@@ -36,5 +36,13 @@
   "featured_image": null,
   "body": "<p>Hello published</p>",
   "accessibility_notes": "",
-  "story": null
+  "story": null,
+  "access": {
+    "locked": false,
+    "accessMode": "public",
+    "deniedVisibility": "show_locked",
+    "previewMode": "summary",
+    "previewTruncated": false,
+    "reason": "public"
+  }
 }
