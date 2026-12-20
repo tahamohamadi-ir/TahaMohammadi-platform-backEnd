@@ -666,3 +666,37 @@ def test_featured_exactly_one_active(admin_api_client):
     assert FeaturedItem.objects.filter(is_active=True).count() == 1
     assert FeaturedItem.objects.get(pk=first.json()["id"]).is_active is False
 
+
+def test_settings_put_select_for_update_scopes_lock_to_self(admin_api_client, monkeypatch):
+    """PUT /api/v1/admin/site must scope FOR UPDATE to the base table.
+
+    ``SiteSettings`` joins nullable ``current_cv_media`` and ``current_resume_media``
+    via ``select_related``; PostgreSQL rejects bare ``SELECT ... FOR UPDATE`` on the
+    nullable side of an outer join with ``NotSupportedError``.
+    """
+    from django.db.models.query import QuerySet
+
+    locks: list[tuple[str, tuple[str, ...] | list[str]]] = []
+    original_select_for_update = QuerySet.select_for_update
+
+    def spy_select_for_update(self, *args, **kwargs):
+        locks.append((self.model.__name__, kwargs.get("of", ())))
+        return original_select_for_update(self, *args, **kwargs)
+
+    monkeypatch.setattr(QuerySet, "select_for_update", spy_select_for_update)
+
+    got = admin_api_client.get("/api/v1/admin/site")
+    assert got.status_code == 200
+
+    put = _put_json(
+        admin_api_client,
+        "/api/v1/admin/site",
+        {"brandName": got.json()["brandName"]},
+        got.json()["updatedAt"],
+    )
+    assert put.status_code == 200
+
+    site_settings_locks = [of for model_name, of in locks if model_name == "SiteSettings"]
+    assert site_settings_locks
+    assert all(tuple(of) == ("self",) for of in site_settings_locks)
+
