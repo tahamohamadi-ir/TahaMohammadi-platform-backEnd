@@ -5,15 +5,24 @@ from __future__ import annotations
 import datetime
 import json
 
+from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from ninja import Router
 
-from apps.access.evaluator import evaluate_access, grant_entitlement
+from apps.access.evaluator import (
+    AccessTarget,
+    candidate_chain,
+    evaluate_access,
+    evaluate_many,
+    grant_entitlement,
+)
 from apps.access.models import (
     AccessMode,
     AccessPolicy,
+    DeniedVisibility,
     Entitlement,
+    EntitlementEffect,
     EntitlementSource,
     MemberGroup,
     MemberGroupMembership,
@@ -29,7 +38,7 @@ from apps.api.admin_common import (
     _check_csrf,
     _require_admin_otp,
 )
-from apps.content.models import Course, Lesson
+from apps.content.models import Article, Book, Chapter, Course, Lesson, Project
 from apps.membership.models import Account
 
 admin_access_router = Router(tags=["access"])
@@ -68,6 +77,8 @@ def _policy_out(row: AccessPolicy) -> dict:
         "targetKey": row.target_key,
         "accessMode": row.access_mode,
         "previewMode": row.preview_mode,
+        "previewBlocks": row.preview_blocks,
+        "deniedVisibility": row.denied_visibility,
         "creditCost": row.credit_cost,
         "requiredPlanSlugs": list(row.required_plan_slugs or []),
         "isActive": row.is_active,
@@ -120,6 +131,7 @@ def _entitlement_out(row: Entitlement) -> dict:
         "scopeType": row.scope_type,
         "scopeKey": row.scope_key,
         "source": row.source,
+        "effect": row.effect,
         "quotaTotal": row.quota_total,
         "quotaUsed": row.quota_used,
         "quotaRemaining": row.quota_remaining,
@@ -153,6 +165,20 @@ def list_policies(request):
     return {"items": [_policy_out(row) for row in qs]}
 
 
+def _parse_preview_blocks(raw: object, default: int = 2) -> int:
+    if raw is None or raw == "":
+        return default
+    try:
+        val = int(raw)
+    except (TypeError, ValueError):
+        raise AdminError(
+            400, VALIDATION, "previewBlocks must be an integer between 1 and 20."
+        ) from None
+    if val < 1 or val > 20:
+        raise AdminError(400, VALIDATION, "previewBlocks must be an integer between 1 and 20.")
+    return val
+
+
 @admin_access_router.post(
     "/access/policies",
     response={200: dict},
@@ -166,6 +192,8 @@ def upsert_policy(request):
     t_key = str(payload.get("targetKey") or "").strip()
     mode = str(payload.get("accessMode") or AccessMode.PUBLIC).strip()
     preview = str(payload.get("previewMode") or PreviewMode.SUMMARY).strip()
+    denied_vis = str(payload.get("deniedVisibility") or DeniedVisibility.SHOW_LOCKED).strip()
+    preview_blocks = _parse_preview_blocks(payload.get("previewBlocks"), default=2)
 
     if t_type not in TargetType.values:
         raise AdminError(400, VALIDATION, "Unknown targetType.", {"targetType": ["invalid"]})
@@ -175,6 +203,10 @@ def upsert_policy(request):
         raise AdminError(400, VALIDATION, "Unknown accessMode.", {"accessMode": ["invalid"]})
     if preview not in PreviewMode.values:
         raise AdminError(400, VALIDATION, "Unknown previewMode.", {"previewMode": ["invalid"]})
+    if denied_vis not in DeniedVisibility.values:
+        raise AdminError(
+            400, VALIDATION, "Unknown deniedVisibility.", {"deniedVisibility": ["invalid"]}
+        )
 
     credit_cost = payload.get("creditCost")
     if credit_cost is not None:
@@ -197,6 +229,8 @@ def upsert_policy(request):
         defaults={
             "access_mode": mode,
             "preview_mode": preview,
+            "preview_blocks": preview_blocks,
+            "denied_visibility": denied_vis,
             "credit_cost": credit_cost,
             "required_plan_slugs": [str(s).strip() for s in required_plans if str(s).strip()],
             "is_active": payload.get("isActive", True) is True,
@@ -231,6 +265,15 @@ def update_policy(request, policy_id: int):
         if preview not in PreviewMode.values:
             raise AdminError(400, VALIDATION, "Unknown previewMode.")
         row.preview_mode = preview
+    if "previewBlocks" in payload:
+        row.preview_blocks = _parse_preview_blocks(
+            payload["previewBlocks"], default=row.preview_blocks
+        )
+    if "deniedVisibility" in payload:
+        denied_vis = str(payload["deniedVisibility"] or "")
+        if denied_vis not in DeniedVisibility.values:
+            raise AdminError(400, VALIDATION, "Unknown deniedVisibility.")
+        row.denied_visibility = denied_vis
     if "creditCost" in payload:
         row.credit_cost = payload["creditCost"]
     if "requiredPlanSlugs" in payload:
@@ -283,8 +326,7 @@ def access_tree(request):
     course_slug_filter = (request.GET.get("courseSlug") or "").strip()
 
     policies = {
-        (p.target_type, p.target_key): p
-        for p in AccessPolicy.objects.filter(is_active=True)
+        (p.target_type, p.target_key): p for p in AccessPolicy.objects.filter(is_active=True)
     }
 
     courses_qs = Course.objects.all().order_by("slug", "locale")
@@ -483,8 +525,7 @@ def list_groups(request):
             {
                 **_group_out(g, member_count=g.member_count),
                 "entitlements": [
-                    _entitlement_out(e)
-                    for e in g.entitlements.select_related("plan", "group")
+                    _entitlement_out(e) for e in g.entitlements.select_related("plan", "group")
                 ],
             }
             for g in groups
@@ -640,6 +681,9 @@ def _create_entitlement_from_payload(
 
     expires_at = _parse_iso_dt(payload.get("expiresAt"), "expiresAt")
     reason = str(payload.get("reason") or "").strip()
+    effect = str(payload.get("effect") or EntitlementEffect.ALLOW).strip()
+    if effect not in EntitlementEffect.values:
+        raise AdminError(400, VALIDATION, "Invalid effect.", {"effect": ["invalid"]})
 
     return grant_entitlement(
         account=account,
@@ -648,6 +692,7 @@ def _create_entitlement_from_payload(
         scope_type=scope_type,
         scope_key=scope_key,
         source=EntitlementSource.ADMIN,
+        effect=effect,
         quota_total=quota_total,
         duration_days=duration_days,
         expires_at=expires_at,
@@ -673,9 +718,7 @@ def list_member_entitlements(request, member_id: int):
     if group_ids:
         owner_q |= Q(group_id__in=group_ids)
     rows = (
-        Entitlement.objects.filter(owner_q)
-        .select_related("plan", "group")
-        .order_by("-created_at")
+        Entitlement.objects.filter(owner_q).select_related("plan", "group").order_by("-created_at")
     )
     return {
         "groups": [
@@ -736,3 +779,518 @@ def revoke_member_entitlement(request, member_id: int, entitlement_id: int):
         detail=f"DELETE {request.path} -> 204",
     )
     return 204, None
+
+
+# ---------------------------------------------------------------------------
+# Unified Access Catalog, Item Inspector, Group Detail & Bulk Operations
+# ---------------------------------------------------------------------------
+
+
+def _pair_titles(rows, key_fn):
+    """Merge fa/en titles keyed by locale-independent targetKey."""
+    merged: dict[str, dict] = {}
+    for row in rows:
+        key = key_fn(row)
+        entry = merged.setdefault(key, {"titleFa": "", "titleEn": "", "obj": row})
+        if row.locale == "fa":
+            entry["titleFa"] = row.title
+            entry["obj"] = row
+        elif row.locale == "en":
+            entry["titleEn"] = row.title
+    return merged
+
+
+@admin_access_router.get(
+    "/access/catalog",
+    summary="Unified content access catalog across all gated content types",
+)
+def access_catalog(request):
+    _require_admin_otp(request)
+    type_filter = (request.GET.get("type") or "").strip().lower()
+    query = (request.GET.get("q") or "").strip().lower()
+
+    policies = {
+        (p.target_type, p.target_key): p for p in AccessPolicy.objects.filter(is_active=True)
+    }
+    now = timezone.now()
+    active_ents = list(
+        Entitlement.objects.filter(revoked_at__isnull=True, starts_at__lte=now).filter(
+            Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+        )
+    )
+    counts_by_scope: dict[tuple[str, str], dict[str, int]] = {}
+    for ent in active_ents:
+        bucket = counts_by_scope.setdefault(
+            (ent.scope_type, ent.scope_key), {"allow": 0, "deny": 0}
+        )
+        if ent.effect == EntitlementEffect.DENY:
+            bucket["deny"] += 1
+        else:
+            bucket["allow"] += 1
+
+    raw_items: list[dict] = []
+
+    if not type_filter or type_filter in ("course", "courses"):
+        for slug, info in _pair_titles(
+            Course.objects.all().order_by("slug", "locale"), lambda r: r.slug
+        ).items():
+            raw_items.append(
+                {
+                    "targetType": TargetType.COURSE,
+                    "targetKey": slug,
+                    "parentKey": "",
+                    "chapterKey": None,
+                    "titleFa": info["titleFa"] or info["titleEn"],
+                    "titleEn": info["titleEn"] or info["titleFa"],
+                }
+            )
+
+    if not type_filter or type_filter in ("chapter", "chapters"):
+        for chap in Chapter.objects.select_related("course").order_by(
+            "course__slug", "position", "slug"
+        ):
+            key = f"{chap.course.slug}/{chap.slug}"
+            raw_items.append(
+                {
+                    "targetType": TargetType.CHAPTER,
+                    "targetKey": key,
+                    "parentKey": chap.course.slug,
+                    "chapterKey": None,
+                    "titleFa": chap.title if chap.course.locale == "fa" else "",
+                    "titleEn": chap.title if chap.course.locale == "en" else "",
+                }
+            )
+
+    if not type_filter or type_filter in ("lesson", "lessons"):
+        seen_lessons: dict[str, dict] = {}
+        for lesson in Lesson.objects.select_related("course", "chapter").order_by(
+            "course__slug", "position", "id"
+        ):
+            key = f"{lesson.course.slug}/{lesson.slug}"
+            ch_key = f"{lesson.course.slug}/{lesson.chapter.slug}" if lesson.chapter_id else None
+            entry = seen_lessons.setdefault(
+                key,
+                {
+                    "targetType": TargetType.LESSON,
+                    "targetKey": key,
+                    "parentKey": lesson.course.slug,
+                    "chapterKey": ch_key,
+                    "titleFa": "",
+                    "titleEn": "",
+                },
+            )
+            if lesson.locale == "fa":
+                entry["titleFa"] = lesson.title
+            elif lesson.locale == "en":
+                entry["titleEn"] = lesson.title
+            if ch_key and not entry["chapterKey"]:
+                entry["chapterKey"] = ch_key
+        for entry in seen_lessons.values():
+            entry["titleFa"] = entry["titleFa"] or entry["titleEn"]
+            entry["titleEn"] = entry["titleEn"] or entry["titleFa"]
+            raw_items.append(entry)
+
+    if not type_filter or type_filter in ("project", "projects"):
+        for slug, info in _pair_titles(
+            Project.objects.all().order_by("slug", "locale"), lambda r: r.slug
+        ).items():
+            raw_items.append(
+                {
+                    "targetType": TargetType.PROJECT,
+                    "targetKey": slug,
+                    "parentKey": "",
+                    "chapterKey": None,
+                    "titleFa": info["titleFa"] or info["titleEn"],
+                    "titleEn": info["titleEn"] or info["titleFa"],
+                }
+            )
+
+    if not type_filter or type_filter in ("book", "books"):
+        for slug, info in _pair_titles(
+            Book.objects.all().order_by("slug", "locale"), lambda r: r.slug
+        ).items():
+            raw_items.append(
+                {
+                    "targetType": TargetType.BOOK,
+                    "targetKey": slug,
+                    "parentKey": "",
+                    "chapterKey": None,
+                    "titleFa": info["titleFa"] or info["titleEn"],
+                    "titleEn": info["titleEn"] or info["titleFa"],
+                }
+            )
+
+    if not type_filter or type_filter in ("article", "articles"):
+        for slug, info in _pair_titles(
+            Article.objects.all().order_by("slug", "locale"), lambda r: r.slug
+        ).items():
+            raw_items.append(
+                {
+                    "targetType": TargetType.ARTICLE,
+                    "targetKey": slug,
+                    "parentKey": "",
+                    "chapterKey": None,
+                    "titleFa": info["titleFa"] or info["titleEn"],
+                    "titleEn": info["titleEn"] or info["titleFa"],
+                }
+            )
+
+    if query:
+        raw_items = [
+            it
+            for it in raw_items
+            if query in it["targetKey"].lower()
+            or query in it["titleFa"].lower()
+            or query in it["titleEn"].lower()
+        ]
+
+    # Dedupe chapters across locales
+    deduped: list[dict] = []
+    chap_seen: dict[str, dict] = {}
+    for it in raw_items:
+        if it["targetType"] == TargetType.CHAPTER:
+            prev = chap_seen.get(it["targetKey"])
+            if prev is not None:
+                prev["titleFa"] = prev["titleFa"] or it["titleFa"]
+                prev["titleEn"] = prev["titleEn"] or it["titleEn"]
+                continue
+            it["titleFa"] = it["titleFa"] or it["titleEn"]
+            it["titleEn"] = it["titleEn"] or it["titleFa"]
+            chap_seen[it["targetKey"]] = it
+        deduped.append(it)
+
+    decisions = evaluate_many(
+        None,
+        [
+            AccessTarget(it["targetType"], it["targetKey"], chapter_key=it["chapterKey"])
+            for it in deduped
+        ],
+    )
+    out = []
+    for it, dec in zip(deduped, decisions, strict=True):
+        direct_pol = policies.get((it["targetType"], it["targetKey"]))
+        counts = counts_by_scope.get((it["targetType"], it["targetKey"]), {"allow": 0, "deny": 0})
+        out.append(
+            {
+                "targetType": it["targetType"],
+                "targetKey": it["targetKey"],
+                "parentKey": it["parentKey"],
+                "titleFa": it["titleFa"] or it["titleEn"] or it["targetKey"],
+                "titleEn": it["titleEn"] or it["titleFa"] or it["targetKey"],
+                "effectiveAccessMode": dec.access_mode,
+                "effectiveDeniedVisibility": dec.denied_visibility,
+                "effectivePreviewMode": dec.preview_mode,
+                "effectivePreviewBlocks": dec.preview_blocks,
+                "inheritedFrom": dec.inherited_from,
+                "directPolicy": _policy_out(direct_pol) if direct_pol else None,
+                "allowCount": counts["allow"],
+                "denyCount": counts["deny"],
+            }
+        )
+    return {"items": out}
+
+
+@admin_access_router.get(
+    "/access/items/{target_type}/{path:target_key}",
+    summary="Inspect effective access policy and all direct/inherited entitlements for one item",
+)
+def inspect_access_item(request, target_type: str, target_key: str):
+    _require_admin_otp(request)
+    if target_type not in TargetType.values:
+        raise AdminError(400, VALIDATION, "Unknown targetType.")
+    chapter_key = (request.GET.get("chapterKey") or "").strip() or None
+    chain = candidate_chain(target_type, target_key, chapter_key=chapter_key)
+    dec = evaluate_access(None, target_type, target_key, chapter_key=chapter_key)
+    direct_pol = AccessPolicy.objects.filter(target_type=target_type, target_key=target_key).first()
+
+    scope_q = Q()
+    for c_type, c_key in chain:
+        scope_q |= Q(scope_type=c_type, scope_key__in=(c_key, "*"))
+
+    now = timezone.now()
+    rows = list(
+        Entitlement.objects.filter(scope_q, revoked_at__isnull=True, starts_at__lte=now)
+        .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+        .select_related("account", "account__user", "group", "plan")
+        .order_by("scope_type", "effect", "-created_at")
+    )
+
+    grants = []
+    for row in rows:
+        owner_type = "account" if row.account_id is not None else "group"
+        owner_id = row.account_id if row.account_id is not None else row.group_id
+        owner_label = (
+            (row.account.display_name or row.account.user.email or row.account.user.username)
+            if row.account_id is not None
+            else (row.group.name_fa or row.group.name_en or row.group.slug)
+        )
+        grants.append(
+            {
+                "id": row.pk,
+                "ownerType": owner_type,
+                "ownerId": owner_id,
+                "ownerLabel": owner_label,
+                "effect": row.effect,
+                "scopeType": row.scope_type,
+                "scopeKey": row.scope_key,
+                "inherited": not (row.scope_type == target_type and row.scope_key == target_key),
+                "expiresAt": row.expires_at.isoformat() if row.expires_at else None,
+                "reason": row.reason,
+            }
+        )
+
+    return {
+        "targetType": target_type,
+        "targetKey": target_key,
+        "effectiveDecision": dec.to_dict(),
+        "inheritanceChain": [{"targetType": t, "targetKey": k} for t, k in chain],
+        "directPolicy": _policy_out(direct_pol) if direct_pol else None,
+        "entitlements": grants,
+    }
+
+
+@admin_access_router.post(
+    "/access/bulk-policy",
+    summary="Bulk upsert access policy across multiple targets",
+)
+def bulk_upsert_policy(request):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    payload = _json_body(request)
+    targets = payload.get("targets")
+    if not isinstance(targets, list) or not targets or len(targets) > 100:
+        raise AdminError(400, VALIDATION, "targets must be a non-empty list of at most 100 items.")
+    mode = str(payload.get("accessMode") or AccessMode.PUBLIC).strip()
+    denied_vis = str(payload.get("deniedVisibility") or DeniedVisibility.SHOW_LOCKED).strip()
+    preview = str(payload.get("previewMode") or PreviewMode.SUMMARY).strip()
+    preview_blocks = _parse_preview_blocks(payload.get("previewBlocks"), default=2)
+    note = str(payload.get("note") or "")[:240]
+
+    if mode not in AccessMode.values:
+        raise AdminError(400, VALIDATION, "Unknown accessMode.")
+    if denied_vis not in DeniedVisibility.values:
+        raise AdminError(400, VALIDATION, "Unknown deniedVisibility.")
+    if preview not in PreviewMode.values:
+        raise AdminError(400, VALIDATION, "Unknown previewMode.")
+
+    updated: list[dict] = []
+    with transaction.atomic():
+        for entry in targets:
+            if not isinstance(entry, dict):
+                raise AdminError(400, VALIDATION, "Each target must be an object.")
+            t_type = str(entry.get("targetType") or "").strip()
+            t_key = str(entry.get("targetKey") or "").strip()
+            if t_type not in TargetType.values or not t_key or len(t_key) > 160:
+                raise AdminError(400, VALIDATION, f"Invalid target: {t_type}:{t_key}")
+            row, _created = AccessPolicy.objects.update_or_create(
+                target_type=t_type,
+                target_key=t_key,
+                defaults={
+                    "access_mode": mode,
+                    "denied_visibility": denied_vis,
+                    "preview_mode": preview,
+                    "preview_blocks": preview_blocks,
+                    "is_active": True,
+                    "note": note,
+                },
+            )
+            updated.append(_policy_out(row))
+
+    _audit_log(
+        request,
+        action="access.policy_bulk_upsert",
+        model_name="access.accesspolicy",
+        object_id=f"count:{len(updated)}",
+        detail=f"POST {request.path} -> 200 ({len(updated)} targets -> {mode}/{denied_vis})",
+    )
+    return {"policies": updated, "count": len(updated)}
+
+
+@admin_access_router.post(
+    "/access/bulk-entitlements",
+    summary="Bulk grant or revoke allow/deny entitlements for accounts/groups across targets",
+)
+def bulk_entitlements(request):
+    _require_admin_otp(request)
+    _check_csrf(request)
+    payload = _json_body(request)
+    action = str(payload.get("action") or "grant").strip().lower()
+    if action not in ("grant", "revoke"):
+        raise AdminError(400, VALIDATION, "action must be 'grant' or 'revoke'.")
+    effect = str(payload.get("effect") or EntitlementEffect.ALLOW).strip()
+    if effect not in EntitlementEffect.values:
+        raise AdminError(400, VALIDATION, "Invalid effect.")
+
+    account_ids = payload.get("accountIds") or []
+    group_ids = payload.get("groupIds") or []
+    targets = payload.get("targets") or []
+    if (
+        not isinstance(account_ids, list)
+        or not isinstance(group_ids, list)
+        or not isinstance(targets, list)
+    ):
+        raise AdminError(400, VALIDATION, "accountIds, groupIds, and targets must be lists.")
+    if not targets or (not account_ids and not group_ids):
+        raise AdminError(
+            400, VALIDATION, "At least one target and one account or group are required."
+        )
+    total_ops = (len(account_ids) + len(group_ids)) * len(targets)
+    if total_ops > 200:
+        raise AdminError(
+            400, VALIDATION, "Bulk operation exceeds maximum of 200 grants/revocations."
+        )
+
+    expires_at = _parse_iso_dt(payload.get("expiresAt"), "expiresAt")
+    reason = str(payload.get("reason") or "")[:240]
+
+    validated_targets: list[tuple[str, str]] = []
+    for entry in targets:
+        if not isinstance(entry, dict):
+            raise AdminError(400, VALIDATION, "Each target must be an object.")
+        t_type = str(entry.get("targetType") or "").strip()
+        t_key = str(entry.get("targetKey") or "").strip()
+        if t_type not in {*TargetType.values, "plan"} or not t_key:
+            raise AdminError(400, VALIDATION, f"Invalid target: {t_type}:{t_key}")
+        validated_targets.append((t_type, t_key))
+
+    accounts = (
+        list(Account.objects.filter(pk__in=[int(i) for i in account_ids])) if account_ids else []
+    )
+    groups = (
+        list(MemberGroup.objects.filter(pk__in=[int(i) for i in group_ids])) if group_ids else []
+    )
+    now = timezone.now()
+    created_count = 0
+    skipped_count = 0
+    revoked_count = 0
+
+    with transaction.atomic():
+        for t_type, t_key in validated_targets:
+            for acc in accounts:
+                if action == "grant":
+                    exists = (
+                        Entitlement.objects.filter(
+                            account=acc,
+                            scope_type=t_type,
+                            scope_key=t_key,
+                            effect=effect,
+                            revoked_at__isnull=True,
+                        )
+                        .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+                        .exists()
+                    )
+                    if exists:
+                        skipped_count += 1
+                        continue
+                    grant_entitlement(
+                        account=acc,
+                        scope_type=t_type,
+                        scope_key=t_key,
+                        effect=effect,
+                        source=EntitlementSource.ADMIN,
+                        expires_at=expires_at,
+                        granted_by=request.user,
+                        reason=reason,
+                    )
+                    created_count += 1
+                else:
+                    qs = Entitlement.objects.filter(
+                        account=acc,
+                        scope_type=t_type,
+                        scope_key=t_key,
+                        revoked_at__isnull=True,
+                    )
+                    if payload.get("effect") in EntitlementEffect.values:
+                        qs = qs.filter(effect=effect)
+                    revoked_count += qs.update(revoked_at=now, updated_at=now)
+            for grp in groups:
+                if action == "grant":
+                    exists = (
+                        Entitlement.objects.filter(
+                            group=grp,
+                            scope_type=t_type,
+                            scope_key=t_key,
+                            effect=effect,
+                            revoked_at__isnull=True,
+                        )
+                        .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+                        .exists()
+                    )
+                    if exists:
+                        skipped_count += 1
+                        continue
+                    grant_entitlement(
+                        group=grp,
+                        scope_type=t_type,
+                        scope_key=t_key,
+                        effect=effect,
+                        source=EntitlementSource.ADMIN,
+                        expires_at=expires_at,
+                        granted_by=request.user,
+                        reason=reason,
+                    )
+                    created_count += 1
+                else:
+                    qs = Entitlement.objects.filter(
+                        group=grp,
+                        scope_type=t_type,
+                        scope_key=t_key,
+                        revoked_at__isnull=True,
+                    )
+                    if payload.get("effect") in EntitlementEffect.values:
+                        qs = qs.filter(effect=effect)
+                    revoked_count += qs.update(revoked_at=now, updated_at=now)
+
+    _audit_log(
+        request,
+        action=f"access.entitlement_bulk_{action}",
+        model_name="access.entitlement",
+        object_id=f"ops:{total_ops}",
+        detail=(
+            f"POST {request.path} -> 200 "
+            f"(created={created_count}, skipped={skipped_count}, revoked={revoked_count})"
+        ),
+    )
+    return {
+        "action": action,
+        "created": created_count,
+        "skipped": skipped_count,
+        "revoked": revoked_count,
+    }
+
+
+@admin_access_router.get(
+    "/access/groups/{int:group_id}/detail",
+    summary="Detailed view of a group with members and active entitlements",
+)
+def group_detail(request, group_id: int):
+    _require_admin_otp(request)
+    group = MemberGroup.objects.filter(pk=group_id).first()
+    if group is None:
+        raise AdminError(404, NOT_FOUND, "No such group.")
+    memberships = list(
+        MemberGroupMembership.objects.filter(group=group)
+        .select_related("account", "account__user")
+        .order_by("account__user__email")
+    )
+    now = timezone.now()
+    entitlements = list(
+        Entitlement.objects.filter(group=group, revoked_at__isnull=True, starts_at__lte=now)
+        .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+        .select_related("plan", "group")
+        .order_by("-created_at")
+    )
+    return {
+        "group": _group_out(group, member_count=len(memberships)),
+        "members": [
+            {
+                "accountId": m.account_id,
+                "email": m.account.user.email,
+                "displayName": m.account.display_name,
+                "role": m.role,
+                "joinedAt": m.joined_at.isoformat(),
+            }
+            for m in memberships
+        ],
+        "entitlements": [_entitlement_out(e) for e in entitlements],
+    }

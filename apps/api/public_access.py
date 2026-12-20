@@ -11,8 +11,15 @@ from ninja import Router
 
 from apps.access.evaluator import AccessTarget, evaluate_many
 from apps.access.guards import resolve_request_account
-from apps.access.models import Entitlement, MemberGroupMembership
+from apps.access.models import (
+    AccessMode,
+    DeniedVisibility,
+    Entitlement,
+    MemberGroupMembership,
+    TargetType,
+)
 from apps.api.admin_common import AdminError
+from apps.content.models import Article, Book, Course, Lesson, Project
 from apps.membership.models import Account, AccountState
 
 public_access_router = Router()
@@ -89,9 +96,7 @@ def account_entitlements(request: HttpRequest):
     if group_ids:
         owner_q |= Q(group_id__in=group_ids)
     entitlements = list(
-        Entitlement.objects.filter(owner_q)
-        .select_related("plan", "group")
-        .order_by("-created_at")
+        Entitlement.objects.filter(owner_q).select_related("plan", "group").order_by("-created_at")
     )
     return _json(
         {
@@ -140,3 +145,162 @@ def account_access_check(request: HttpRequest):
     user = None if is_member_session else getattr(request, "user", None)
     decisions = evaluate_many(account, targets, user=user)
     return _json({"decisions": [d.to_dict() for d in decisions]})
+
+
+@public_access_router.get(
+    "/account/private-catalog",
+    summary="Restricted items unlocked for the authenticated member",
+)
+def account_private_catalog(
+    request: HttpRequest, locale: str = "fa", types: str = "project,book,article,course,lesson"
+):
+    account = _require_member(request)
+    is_member_session = bool(
+        getattr(request, "session", None) is not None and request.session.get("member_session")
+    )
+    user = None if is_member_session else getattr(request, "user", None)
+    safe_locale = locale if locale in ("fa", "en") else "fa"
+    requested = {t.strip() for t in (types or "").split(",") if t.strip()}
+    allowed_types = {
+        TargetType.PROJECT,
+        TargetType.BOOK,
+        TargetType.ARTICLE,
+        TargetType.COURSE,
+        TargetType.LESSON,
+    }
+    selected = requested & allowed_types if requested else allowed_types
+
+    candidates: list[tuple[AccessTarget, dict]] = []
+
+    if TargetType.PROJECT in selected:
+        for proj in (
+            Project.objects.public().filter(locale=safe_locale).order_by("-published_at", "slug")
+        ):
+            candidates.append(
+                (
+                    AccessTarget(TargetType.PROJECT, proj.slug),
+                    {
+                        "type": TargetType.PROJECT,
+                        "slug": proj.slug,
+                        "courseSlug": "",
+                        "title": proj.title,
+                        "summary": proj.objective or "",
+                        "href": f"/{safe_locale}/projects/{proj.slug}/",
+                        "coverUrl": "",
+                    },
+                )
+            )
+    if TargetType.BOOK in selected:
+        for book in (
+            Book.objects.public()
+            .filter(locale=safe_locale)
+            .select_related("cover_media")
+            .order_by("-publication_date", "slug")
+        ):
+            candidates.append(
+                (
+                    AccessTarget(TargetType.BOOK, book.slug),
+                    {
+                        "type": TargetType.BOOK,
+                        "slug": book.slug,
+                        "courseSlug": "",
+                        "title": book.title,
+                        "summary": book.description or "",
+                        "href": f"/{safe_locale}/blog/?book={book.slug}",
+                        "coverUrl": "",
+                    },
+                )
+            )
+    if TargetType.ARTICLE in selected:
+        for art in (
+            Article.objects.public().filter(locale=safe_locale).order_by("-published_at", "slug")
+        ):
+            candidates.append(
+                (
+                    AccessTarget(TargetType.ARTICLE, art.slug),
+                    {
+                        "type": TargetType.ARTICLE,
+                        "slug": art.slug,
+                        "courseSlug": "",
+                        "title": art.title,
+                        "summary": art.excerpt or "",
+                        "href": f"/{safe_locale}/blog/{art.slug}/",
+                        "coverUrl": "",
+                    },
+                )
+            )
+    if TargetType.COURSE in selected:
+        for course in Course.objects.public().filter(locale=safe_locale).order_by("slug"):
+            candidates.append(
+                (
+                    AccessTarget(TargetType.COURSE, course.slug),
+                    {
+                        "type": TargetType.COURSE,
+                        "slug": course.slug,
+                        "courseSlug": course.slug,
+                        "title": course.title,
+                        "summary": course.description or "",
+                        "href": f"/{safe_locale}/education/{course.slug}/",
+                        "coverUrl": "",
+                    },
+                )
+            )
+    if TargetType.LESSON in selected:
+        for lesson in (
+            Lesson.objects.public()
+            .filter(locale=safe_locale, course__locale=safe_locale)
+            .select_related("course", "chapter")
+            .order_by("course__slug", "position", "id")
+        ):
+            c_slug = lesson.course.slug
+            ch_key = f"{c_slug}/{lesson.chapter.slug}" if lesson.chapter_id else None
+            candidates.append(
+                (
+                    AccessTarget(TargetType.LESSON, f"{c_slug}/{lesson.slug}", chapter_key=ch_key),
+                    {
+                        "type": TargetType.LESSON,
+                        "slug": lesson.slug,
+                        "courseSlug": c_slug,
+                        "title": lesson.title,
+                        "summary": lesson.summary or "",
+                        "href": f"/{safe_locale}/education/{c_slug}/lessons/{lesson.slug}/",
+                        "coverUrl": "",
+                    },
+                )
+            )
+
+    if not candidates:
+        return _json({"locale": safe_locale, "unlockedHidden": [], "unlockedLocked": []})
+
+    decisions = evaluate_many(account, [t for t, _ in candidates], user=user)
+    unlocked_hidden: list[dict] = []
+    unlocked_locked: list[dict] = []
+    for (target, card), dec in zip(candidates, decisions, strict=True):
+        if dec.access_mode == AccessMode.PUBLIC or not dec.allowed:
+            continue
+        if dec.denied_visibility == DeniedVisibility.HIDE:
+            item_out = dict(card)
+            item_out["access"] = {
+                "locked": False,
+                "accessMode": dec.access_mode,
+                "deniedVisibility": dec.denied_visibility,
+                "previewMode": dec.preview_mode,
+                "previewTruncated": False,
+                "reason": dec.reason,
+            }
+            unlocked_hidden.append(item_out)
+        else:
+            unlocked_locked.append(
+                {
+                    "targetType": target.target_type,
+                    "targetKey": target.target_key,
+                }
+            )
+
+    return _json(
+        {
+            "locale": safe_locale,
+            "unlockedHidden": unlocked_hidden,
+            "unlockedLocked": unlocked_locked,
+        }
+    )

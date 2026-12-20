@@ -39,6 +39,16 @@
       "ArticleDetailOut": {
         "description": "Public article detail including sanitized rich-text body and optional story.",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "accessibility_notes": {
             "title": "Accessibility Notes",
             "type": "string"
@@ -172,6 +182,16 @@
       "ArticleListOut": {
         "description": "Public article list card (no full body).",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "excerpt": {
             "title": "Excerpt",
             "type": "string"
@@ -284,6 +304,16 @@
       },
       "BookDetailOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "access_state": {
             "title": "Access State",
             "type": "string"
@@ -432,6 +462,16 @@
       },
       "BookListOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "access_state": {
             "title": "Access State",
             "type": "string"
@@ -651,6 +691,16 @@
       },
       "CollectionCardOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -741,6 +791,16 @@
       },
       "CollectionDetailOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -866,8 +926,55 @@
         "title": "CollectionListOut",
         "type": "object"
       },
+      "ContentAccessOut": {
+        "description": "Per-item access metadata returned by public content APIs.",
+        "properties": {
+          "accessMode": {
+            "default": "public",
+            "title": "Accessmode",
+            "type": "string"
+          },
+          "deniedVisibility": {
+            "default": "show_locked",
+            "title": "Deniedvisibility",
+            "type": "string"
+          },
+          "locked": {
+            "default": false,
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "previewMode": {
+            "default": "summary",
+            "title": "Previewmode",
+            "type": "string"
+          },
+          "previewTruncated": {
+            "default": false,
+            "title": "Previewtruncated",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": "public",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "title": "ContentAccessOut",
+        "type": "object"
+      },
       "CourseDetailOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "accessibility_notes": {
             "title": "Accessibility Notes",
             "type": "string"
@@ -1080,6 +1187,16 @@
       },
       "CourseListOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "availability": {
             "title": "Availability",
             "type": "string"
@@ -1212,6 +1329,16 @@
       },
       "CreativeWorkDetailOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "access_state": {
             "title": "Access State",
             "type": "string"
@@ -1509,6 +1636,16 @@
       },
       "DownloadDetailOut": {
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "access_state": {
             "title": "Access State",
             "type": "string"
@@ -2357,6 +2494,16 @@
       "LessonCardOut": {
         "description": "Public lesson card projection for course lesson list (§I05).",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "chapterSlug": {
             "default": "",
             "title": "Chapterslug",
@@ -2417,6 +2564,16 @@
       "LessonDetailOut": {
         "description": "Independent course lesson detail projection with ordered neighbors (§I05).",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -3150,6 +3307,16 @@
       "ProjectDetailOut": {
         "description": "Public project detail with redacted evidence/collaborators/funding/URLs.",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -3390,6 +3557,16 @@
       "ProjectListOut": {
         "description": "Public project list card with explicit availability/license.",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "case_study_depth": {
             "anyOf": [
               {
@@ -3739,6 +3916,16 @@
             "title": "Academic Stage",
             "type": "string"
           },
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "access_state": {
             "title": "Access State",
             "type": "string"
@@ -4077,6 +4264,16 @@
       "ResearchStatementOut": {
         "description": "Public research statement (sanitized rich text + optional active PDF).",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -4176,6 +4373,16 @@
       "ResearchTopicDetailOut": {
         "description": "Public research topic detail with related public projects/publications.",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -4759,6 +4966,16 @@
       "SeriesDetailOut": {
         "description": "Public series detail projection with ordered article items and story.",
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "alternates": {
             "items": {
               "$ref": "#/components/schemas/AlternateLocaleOut"
@@ -5012,6 +5229,16 @@
           "abstract": {
             "title": "Abstract",
             "type": "string"
+          },
+          "access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentAccessOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "access_state": {
             "title": "Access State",
@@ -5610,6 +5837,39 @@
           }
         },
         "summary": "Set a new password from a link"
+      }
+    },
+    "/api/account/private-catalog": {
+      "get": {
+        "operationId": "apps_api_public_access_account_private_catalog",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "fa",
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "types",
+            "required": false,
+            "schema": {
+              "default": "project,book,article,course,lesson",
+              "title": "Types",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Restricted items unlocked for the authenticated member"
       }
     },
     "/api/account/progress": {
@@ -8421,7 +8681,7 @@
     },
     "/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}": {
       "get": {
-        "description": "Get published lesson detail with previous/next neighbors.\n\nGuards:\n- Parent course must exist and be published in locale (or 404).\n- Lesson must exist and be published in locale and belong to course (or 404).\n- Draft lessons are excluded from neighbors.",
+        "description": "Get published lesson detail with previous/next neighbors.\n\nGuards:\n- Parent course must exist and be published in locale (or 404).\n- Lesson must exist and be published in locale and belong to course (or 404).\n- Draft lessons and unauthorized hidden lessons are excluded from neighbors.",
         "operationId": "apps_api_api_get_lesson_detail",
         "parameters": [
           {

@@ -12,7 +12,9 @@ from django.utils import timezone
 from apps.access.models import (
     AccessMode,
     AccessPolicy,
+    DeniedVisibility,
     Entitlement,
+    EntitlementEffect,
     EntitlementSource,
     MemberGroupMembership,
     Plan,
@@ -42,6 +44,8 @@ class AccessDecision:
     matching_plan_slugs: list[str]
     matched_entitlement_id: int | None
     quota_remaining: int | None
+    denied_visibility: str = DeniedVisibility.SHOW_LOCKED
+    preview_blocks: int = 2
 
     def to_dict(self) -> dict:
         return {
@@ -52,6 +56,8 @@ class AccessDecision:
             "reason": self.reason,
             "inheritedFrom": self.inherited_from,
             "previewMode": self.preview_mode,
+            "previewBlocks": self.preview_blocks,
+            "deniedVisibility": self.denied_visibility,
             "creditCost": self.credit_cost,
             "matchingPlanSlugs": list(self.matching_plan_slugs),
             "matchedEntitlementId": self.matched_entitlement_id,
@@ -82,6 +88,10 @@ def candidate_chain(
         chain.append((TargetType.SECTION, "learning"))
     elif target_type == TargetType.COURSE:
         chain.append((TargetType.SECTION, "learning"))
+    elif target_type == TargetType.PROJECT:
+        chain.append((TargetType.SECTION, "projects"))
+    elif target_type == TargetType.BOOK:
+        chain.append((TargetType.SECTION, "books"))
     elif target_type == TargetType.ARTICLE:
         chain.append((TargetType.SECTION, "writing"))
     elif target_type == TargetType.FEATURE:
@@ -91,15 +101,54 @@ def candidate_chain(
     return chain
 
 
+def _scope_match_rank(
+    scope_type: str,
+    scope_key: str,
+    chain: list[tuple[str, str]],
+) -> tuple[int, int] | None:
+    """Return ``(chain_index, key_exact)`` where lower values win specificity."""
+    for idx, (candidate_type, candidate_key) in enumerate(chain):
+        if scope_type == candidate_type:
+            if scope_key == candidate_key:
+                return (idx, 0)
+            if scope_key == "*":
+                return (idx, 1)
+    return None
+
+
 def _scope_matches(
     scope_type: str,
     scope_key: str,
     chain: list[tuple[str, str]],
 ) -> bool:
-    for candidate_type, candidate_key in chain:
-        if scope_type == candidate_type and scope_key in (candidate_key, "*"):
-            return True
-    return False
+    return _scope_match_rank(scope_type, scope_key, chain) is not None
+
+
+def _entitlement_match_rank(
+    entitlement: Entitlement,
+    chain: list[tuple[str, str]],
+    required_plans: set[str],
+    plans_by_slug: dict[str, Plan],
+) -> tuple[int, int] | None:
+    if entitlement.scope_type == "plan":
+        plan = entitlement.plan or plans_by_slug.get(entitlement.scope_key)
+        if plan is None or not plan.is_active:
+            return None
+        best: tuple[int, int] | None = None
+        if required_plans and plan.slug in required_plans:
+            best = (0, 1)
+        for scope in plan.included_scopes or []:
+            if not isinstance(scope, dict):
+                continue
+            s_type = str(scope.get("targetType") or scope.get("target_type") or "")
+            s_key = str(scope.get("targetKey") or scope.get("target_key") or "")
+            if s_type and s_key:
+                rank = _scope_match_rank(s_type, s_key, chain)
+                if rank is not None and (best is None or rank < best):
+                    best = rank
+        return best
+
+    return _scope_match_rank(entitlement.scope_type, entitlement.scope_key, chain)
 
 
 def _entitlement_matches(
@@ -108,22 +157,9 @@ def _entitlement_matches(
     required_plans: set[str],
     plans_by_slug: dict[str, Plan],
 ) -> bool:
-    if entitlement.scope_type == "plan":
-        plan = entitlement.plan or plans_by_slug.get(entitlement.scope_key)
-        if plan is None or not plan.is_active:
-            return False
-        if required_plans and plan.slug in required_plans:
-            return True
-        for scope in plan.included_scopes or []:
-            if not isinstance(scope, dict):
-                continue
-            s_type = str(scope.get("targetType") or scope.get("target_type") or "")
-            s_key = str(scope.get("targetKey") or scope.get("target_key") or "")
-            if s_type and s_key and _scope_matches(s_type, s_key, chain):
-                return True
-        return False
-
-    return _scope_matches(entitlement.scope_type, entitlement.scope_key, chain)
+    return (
+        _entitlement_match_rank(entitlement, chain, required_plans, plans_by_slug) is not None
+    )
 
 
 def _load_active_entitlements(account: Account) -> tuple[list[Entitlement], dict[str, Plan]]:
@@ -180,6 +216,14 @@ def _decide_one(
             inherited_from = "self" if idx == 0 else pair[0]
             break
 
+    denied_visibility = (
+        policy.denied_visibility if policy else DeniedVisibility.SHOW_LOCKED
+    )
+    preview_blocks = policy.preview_blocks if policy else 2
+    required_plans = (
+        {str(s) for s in (policy.required_plan_slugs or []) if s} if policy else set()
+    )
+
     if is_staff:
         return AccessDecision(
             target_type=target.target_type,
@@ -190,9 +234,47 @@ def _decide_one(
             inherited_from=inherited_from,
             preview_mode=policy.preview_mode if policy else PreviewMode.SUMMARY,
             credit_cost=policy.credit_cost if policy else None,
-            matching_plan_slugs=list(policy.required_plan_slugs or []) if policy else [],
+            matching_plan_slugs=sorted(required_plans),
             matched_entitlement_id=None,
             quota_remaining=None,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
+        )
+
+    # Evaluate explicit entitlements with specificity precedence so a user-level
+    # deny on a child (e.g. lesson) overrides a group-level allow on a parent (e.g. course).
+    best_ent: tuple[tuple[int, int, int, int], Entitlement] | None = None
+    exhausted_match = False
+    if account is not None and account.state == AccountState.ACTIVE:
+        for ent in entitlements:
+            rank = _entitlement_match_rank(ent, chain, required_plans, plans_by_slug)
+            if rank is None:
+                continue
+            is_allow = 0 if ent.effect == EntitlementEffect.DENY else 1
+            if is_allow == 1 and ent.quota_total is not None and ent.quota_used >= ent.quota_total:
+                exhausted_match = True
+                continue
+            is_group = 0 if ent.account_id is not None else 1
+            score = (rank[0], rank[1], is_group, is_allow)
+            if best_ent is None or score < best_ent[0]:
+                best_ent = (score, ent)
+
+    if best_ent is not None and best_ent[1].effect == EntitlementEffect.DENY:
+        deny_ent = best_ent[1]
+        return AccessDecision(
+            target_type=target.target_type,
+            target_key=target.target_key,
+            allowed=False,
+            access_mode=policy.access_mode if policy else AccessMode.ENTITLED,
+            reason="explicit_deny",
+            inherited_from=inherited_from,
+            preview_mode=policy.preview_mode if policy else PreviewMode.SUMMARY,
+            credit_cost=None,
+            matching_plan_slugs=sorted(required_plans),
+            matched_entitlement_id=deny_ent.pk,
+            quota_remaining=None,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
 
     if policy is None or policy.access_mode == AccessMode.PUBLIC:
@@ -208,9 +290,9 @@ def _decide_one(
             matching_plan_slugs=[],
             matched_entitlement_id=None,
             quota_remaining=None,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
-
-    required_plans = {str(s) for s in (policy.required_plan_slugs or []) if s}
 
     if policy.access_mode == AccessMode.STAFF_ONLY:
         return AccessDecision(
@@ -225,6 +307,8 @@ def _decide_one(
             matching_plan_slugs=[],
             matched_entitlement_id=None,
             quota_remaining=None,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
 
     if account is None or account.state != AccountState.ACTIVE:
@@ -240,6 +324,8 @@ def _decide_one(
             matching_plan_slugs=sorted(required_plans),
             matched_entitlement_id=None,
             quota_remaining=None,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
 
     if policy.access_mode == AccessMode.AUTHENTICATED:
@@ -255,16 +341,12 @@ def _decide_one(
             matching_plan_slugs=[],
             matched_entitlement_id=None,
             quota_remaining=None,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
 
-    # Check matching entitlements (direct or via group/plan).
-    exhausted_match = False
-    for ent in entitlements:
-        if not _entitlement_matches(ent, chain, required_plans, plans_by_slug):
-            continue
-        if ent.quota_total is not None and ent.quota_used >= ent.quota_total:
-            exhausted_match = True
-            continue
+    if best_ent is not None and best_ent[1].effect == EntitlementEffect.ALLOW:
+        ent = best_ent[1]
         return AccessDecision(
             target_type=target.target_type,
             target_key=target.target_key,
@@ -277,6 +359,8 @@ def _decide_one(
             matching_plan_slugs=sorted(required_plans),
             matched_entitlement_id=ent.pk,
             quota_remaining=ent.quota_remaining,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
 
     if exhausted_match:
@@ -292,6 +376,8 @@ def _decide_one(
             matching_plan_slugs=sorted(required_plans),
             matched_entitlement_id=None,
             quota_remaining=0,
+            denied_visibility=denied_visibility,
+            preview_blocks=preview_blocks,
         )
 
     deny_reason = (
@@ -311,6 +397,8 @@ def _decide_one(
         matching_plan_slugs=sorted(required_plans),
         matched_entitlement_id=None,
         quota_remaining=None,
+        denied_visibility=denied_visibility,
+        preview_blocks=preview_blocks,
     )
 
 
@@ -409,6 +497,7 @@ def grant_entitlement(
     scope_type: str,
     scope_key: str,
     source: str = EntitlementSource.ADMIN,
+    effect: str = EntitlementEffect.ALLOW,
     quota_total: int | None = None,
     duration_days: int | None = None,
     expires_at=None,
@@ -419,6 +508,8 @@ def grant_entitlement(
     """Create a validated Entitlement for an account or a group."""
     if (account is None) == (group is None):
         raise ValueError("Provide exactly one of account or group.")
+    if effect not in EntitlementEffect.values:
+        raise ValueError(f"Invalid effect: {effect!r}")
     now = timezone.now()
     if expires_at is None and duration_days is not None:
         expires_at = now + timezone.timedelta(days=int(duration_days))
@@ -432,6 +523,7 @@ def grant_entitlement(
         scope_type=scope_type,
         scope_key=scope_key,
         source=source,
+        effect=effect,
         quota_total=quota_total,
         starts_at=now,
         expires_at=expires_at,
