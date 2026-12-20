@@ -651,7 +651,7 @@ def site_settings_put(request, payload: SiteSettingsUpdateIn):
     )
     with transaction.atomic():
         item = (
-            SiteSettings.objects.select_for_update()
+            SiteSettings.objects.select_for_update(of=("self",))
             .select_related("current_cv_media", "current_resume_media")
             .first()
         )
