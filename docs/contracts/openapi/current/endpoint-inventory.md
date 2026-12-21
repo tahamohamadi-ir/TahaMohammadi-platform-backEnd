@@ -65,6 +65,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | DELETE | `/api/learning/sync/{code}` | Delete synced learning progress (Learning v2 P6-06) |
 | public | GET | `/api/learning/sync/{code}` | Read synced learning progress (Learning v2 P6-06) |
 | public | PUT | `/api/learning/sync/{code}` | Replace synced learning progress if rev matches (Learning v2 P6-06) |
+| public | GET | `/api/media/{media_id}/download` | Download an active media file with ADR-0014 owner access checks |
 | public | GET | `/api/members/{handle}` | Opt-in public member profile |
 | public | GET | `/api/profiles/{locale}` | List published profile pages for a locale |
 | public | GET | `/api/profiles/{locale}/{slug}` | Get one published profile page by slug |
@@ -96,6 +97,7 @@ Status: source-generated-unaccepted. Do not implement against this file until th
 | public | GET | `/api/v1/cv/{locale}/{variant}` | Get Public Resume |
 | public | GET | `/api/v1/cv/{locale}/{variant}/export` | Export Public Resume |
 | public | GET | `/api/v1/lessons/{locale}` | List published course lessons for a locale |
+| public | GET | `/api/v1/lessons/{locale}/bulk` | Return all visible course lessons in one batched request (Wave 2A) |
 | public | GET | `/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}` | Get one published course lesson with ordered neighbors |
 | public | GET | `/api/v1/pages/{locale}` | Published pages of a locale |
 | public | GET | `/api/v1/pages/{locale}/{slug}` | One published page as ordered sections |

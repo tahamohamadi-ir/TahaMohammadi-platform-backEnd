@@ -270,6 +270,76 @@ TOOLS: list[dict[str, Any]] = [
             ["locale", "ifMatch", "confirm"],
         ),
     },
+    {
+        "name": "cms_access_catalog",
+        "description": "List unified ADR-0014 content access catalog with effective policies.",
+        "inputSchema": _obj_schema(
+            {
+                "type": {"type": "string"},
+                "q": {"type": "string"},
+            }
+        ),
+    },
+    {
+        "name": "cms_access_inspect",
+        "description": "Inspect effective policy and direct/inherited grants for one item.",
+        "inputSchema": _obj_schema(
+            {"targetType": {"type": "string"}, "targetKey": {"type": "string"}},
+            ["targetType", "targetKey"],
+        ),
+    },
+    {
+        "name": "cms_access_set_policy",
+        "description": "Set access mode, denied visibility (show_locked/hide), and preview mode.",
+        "inputSchema": _obj_schema(
+            {
+                "targetType": {"type": "string"},
+                "targetKey": {"type": "string"},
+                "accessMode": {"type": "string"},
+                "deniedVisibility": {"type": "string", "enum": ["show_locked", "hide"]},
+                "previewMode": {
+                    "type": "string",
+                    "enum": ["none", "summary", "first_n_blocks"],
+                },
+                "previewBlocks": {"type": "integer", "minimum": 1, "maximum": 20},
+                "note": {"type": "string"},
+            },
+            ["targetType", "targetKey", "accessMode"],
+        ),
+    },
+    {
+        "name": "cms_access_bulk_policy",
+        "description": "Apply access policy across multiple content items atomically.",
+        "inputSchema": _obj_schema(
+            {
+                "targets": {"type": "array", "items": {"type": "object"}},
+                "accessMode": {"type": "string"},
+                "deniedVisibility": {"type": "string", "enum": ["show_locked", "hide"]},
+                "previewMode": {
+                    "type": "string",
+                    "enum": ["none", "summary", "first_n_blocks"],
+                },
+                "previewBlocks": {"type": "integer", "minimum": 1, "maximum": 20},
+                "note": {"type": "string"},
+            },
+            ["targets", "accessMode"],
+        ),
+    },
+    {
+        "name": "cms_access_bulk_entitlements",
+        "description": "Bulk grant or revoke allow/deny entitlements for accounts or groups.",
+        "inputSchema": _obj_schema(
+            {
+                "action": {"type": "string", "enum": ["grant", "revoke"]},
+                "effect": {"type": "string", "enum": ["allow", "deny"]},
+                "targets": {"type": "array", "items": {"type": "object"}},
+                "accountIds": {"type": "array", "items": {"type": "integer"}},
+                "groupIds": {"type": "array", "items": {"type": "integer"}},
+                "reason": {"type": "string"},
+            },
+            ["action", "targets"],
+        ),
+    },
 ]
 
 
@@ -345,6 +415,37 @@ def _dispatch_tool(client: CmsClient, name: str, args: dict[str, Any]) -> Any:
         ),
         "cms_publish_site_settings": lambda: client.publish_site_settings(
             args["locale"], if_match=args["ifMatch"], confirm=args.get("confirm", False)
+        ),
+        "cms_access_catalog": lambda: client.access_catalog(
+            type_filter=args.get("type"), q=args.get("q")
+        ),
+        "cms_access_inspect": lambda: client.access_inspect_item(
+            args["targetType"], args["targetKey"]
+        ),
+        "cms_access_set_policy": lambda: client.access_set_policy(
+            args["targetType"],
+            args["targetKey"],
+            access_mode=args["accessMode"],
+            denied_visibility=args.get("deniedVisibility", "show_locked"),
+            preview_mode=args.get("previewMode", "summary"),
+            preview_blocks=args.get("previewBlocks", 2),
+            note=args.get("note", ""),
+        ),
+        "cms_access_bulk_policy": lambda: client.access_bulk_policy(
+            args["targets"],
+            access_mode=args["accessMode"],
+            denied_visibility=args.get("deniedVisibility", "show_locked"),
+            preview_mode=args.get("previewMode", "summary"),
+            preview_blocks=args.get("previewBlocks", 2),
+            note=args.get("note", ""),
+        ),
+        "cms_access_bulk_entitlements": lambda: client.access_bulk_entitlements(
+            action=args["action"],
+            effect=args.get("effect", "allow"),
+            targets=args["targets"],
+            account_ids=args.get("accountIds"),
+            group_ids=args.get("groupIds"),
+            reason=args.get("reason", ""),
         ),
     }
     if name not in handlers:

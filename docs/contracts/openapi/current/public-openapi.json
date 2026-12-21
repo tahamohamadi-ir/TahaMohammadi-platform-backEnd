@@ -2491,6 +2491,28 @@
         "title": "LearningGameOut",
         "type": "object"
       },
+      "LessonBulkOut": {
+        "description": "All visible lessons for a course in a single batched response (Wave 2A).",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LessonDetailOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "items"
+        ],
+        "title": "LessonBulkOut",
+        "type": "object"
+      },
       "LessonCardOut": {
         "description": "Public lesson card projection for course lesson list (§I05).",
         "properties": {
@@ -7325,6 +7347,28 @@
         "summary": "Replace synced learning progress if rev matches (Learning v2 P6-06)"
       }
     },
+    "/api/media/{media_id}/download": {
+      "get": {
+        "operationId": "apps_api_api_download_protected_media",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "title": "Media Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Download an active media file with ADR-0014 owner access checks"
+      }
+    },
     "/api/members/{handle}": {
       "get": {
         "operationId": "apps_api_public_account_public_member_profile",
@@ -8677,6 +8721,51 @@
           }
         },
         "summary": "List published course lessons for a locale"
+      }
+    },
+    "/api/v1/lessons/{locale}/bulk": {
+      "get": {
+        "operationId": "apps_api_api_list_lessons_bulk",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "locale",
+            "required": true,
+            "schema": {
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "course",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonBulkOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Return all visible course lessons in one batched request (Wave 2A)"
       }
     },
     "/api/v1/lessons/{locale}/{courseSlug}/{lessonSlug}": {

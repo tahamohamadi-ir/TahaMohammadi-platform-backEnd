@@ -319,3 +319,98 @@ class CmsClient:
             if_match=if_match,
             apply=True,
         )
+
+    def access_catalog(
+        self,
+        *,
+        type_filter: str | None = None,
+        q: str | None = None,
+    ) -> Any:
+        self.ensure_auth()
+        params: dict[str, Any] = {}
+        if type_filter:
+            params["type"] = type_filter
+        if q:
+            params["q"] = q
+        return self.bridge.request("GET", "/access/catalog", query=params or None)
+
+    def access_inspect_item(self, target_type: str, target_key: str) -> Any:
+        self.ensure_auth()
+        return self.bridge.request("GET", f"/access/items/{target_type}/{target_key}")
+
+    def access_set_policy(
+        self,
+        target_type: str,
+        target_key: str,
+        *,
+        access_mode: str,
+        denied_visibility: str = "show_locked",
+        preview_mode: str = "summary",
+        preview_blocks: int = 2,
+        note: str = "",
+    ) -> Any:
+        self.ensure_auth()
+        return self.bridge.request(
+            "POST",
+            "/access/policies",
+            body={
+                "targetType": target_type,
+                "targetKey": target_key,
+                "accessMode": access_mode,
+                "deniedVisibility": denied_visibility,
+                "previewMode": preview_mode,
+                "previewBlocks": int(preview_blocks),
+                "note": note,
+            },
+            apply=True,
+        )
+
+    def access_bulk_policy(
+        self,
+        targets: list[dict[str, str]],
+        *,
+        access_mode: str,
+        denied_visibility: str = "show_locked",
+        preview_mode: str = "summary",
+        preview_blocks: int = 2,
+        note: str = "",
+    ) -> Any:
+        self.ensure_auth()
+        return self.bridge.request(
+            "POST",
+            "/access/bulk-policy",
+            body={
+                "targets": targets,
+                "accessMode": access_mode,
+                "deniedVisibility": denied_visibility,
+                "previewMode": preview_mode,
+                "previewBlocks": int(preview_blocks),
+                "note": note,
+            },
+            apply=True,
+        )
+
+    def access_bulk_entitlements(
+        self,
+        *,
+        action: str,
+        targets: list[dict[str, str]],
+        effect: str = "allow",
+        account_ids: list[int] | None = None,
+        group_ids: list[int] | None = None,
+        reason: str = "",
+    ) -> Any:
+        self.ensure_auth()
+        return self.bridge.request(
+            "POST",
+            "/access/bulk-entitlements",
+            body={
+                "action": action,
+                "effect": effect,
+                "targets": targets,
+                "accountIds": account_ids or [],
+                "groupIds": group_ids or [],
+                "reason": reason,
+            },
+            apply=True,
+        )
