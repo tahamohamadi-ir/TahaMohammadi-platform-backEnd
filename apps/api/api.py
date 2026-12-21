@@ -37,6 +37,11 @@ from apps.api.admin_siteconfig import (
     LocalizedSceneOut,
     LocalizedSiteSeoOut,
 )
+from apps.api.public_domains.lesson_helpers import (
+    build_lesson_detail_payload,
+    load_bulk_lessons,
+)
+from apps.api.public_domains.protected_media import serve_protected_media
 from apps.api.record_resolver import (
     _ID_RE,
     MAX_ID,
@@ -1825,6 +1830,13 @@ class LessonDetailOut(Schema):
     access: ContentAccessOut | None = None
 
 
+class LessonBulkOut(Schema):
+    """All visible lessons for a course in a single batched response (Wave 2A)."""
+
+    count: int
+    items: list[LessonDetailOut]
+
+
 class GalleryImageOut(Schema):
     url: str
     alt: str
@@ -2573,6 +2585,49 @@ def list_lessons(
 
 
 @api.get(
+    "/media/{int:media_id}/download",
+    summary="Download an active media file with ADR-0014 owner access checks",
+)
+def download_protected_media(request, media_id: int):
+    return serve_protected_media(request, media_id)
+
+
+@api.get(
+    "/v1/lessons/{locale}/bulk",
+    response=LessonBulkOut,
+    summary="Return all visible course lessons in one batched request (Wave 2A)",
+)
+def list_lessons_bulk(
+    request, response: HttpResponse, locale: str, course: str | None = None
+) -> LessonBulkOut:
+    return load_bulk_lessons(
+        request,
+        response,
+        locale,
+        course or "",
+        schemas={
+            "LessonBulkOut": LessonBulkOut,
+            "LessonDetailOut": LessonDetailOut,
+            "WorkRefOut": WorkRefOut,
+            "ChapterRefOut": ChapterRefOut,
+        },
+        resolvers={
+            "related": _resolve_public_related_records,
+            "seo": _resolve_public_seo,
+            "alternates": _resolve_public_alternates,
+            "requires": lambda lsn, pc: sorted(
+                Lesson.objects.public()
+                .filter(required_by=lsn.pk, course_id=pc.pk, locale=lsn.locale)
+                .values_list("slug", flat=True)
+            ),
+        },
+        order_key_fn=lesson_order_key,
+        resolve_published_detail_fn=resolve_published_detail,
+        published_list_extras_fn=published_list_extras,
+    )
+
+
+@api.get(
     "/v1/lessons/{locale}/{courseSlug}/{lessonSlug}",
     response=LessonDetailOut,
     summary="Get one published course lesson with ordered neighbors",
@@ -2645,76 +2700,7 @@ def get_lesson_detail(
             else None
         ),
     )
-    current_idx = -1
-    for idx, sib in enumerate(visible_siblings):
-        if sib.pk == lesson.pk:
-            current_idx = idx
-            break
 
-    prev_ref = None
-    next_ref = None
-    if current_idx > 0:
-        prev_item = visible_siblings[current_idx - 1]
-        prev_ref = WorkRefOut(
-            family="lesson",
-            id=str(prev_item.pk),
-            locale=prev_item.locale,
-            slug=prev_item.slug,
-            title=prev_item.title,
-            summary=(prev_item.summary or prev_item.title or "").strip(),
-            routeFamily="education",
-            courseSlug=parent_course.slug,
-        )
-    if current_idx >= 0 and current_idx < len(visible_siblings) - 1:
-        next_item = visible_siblings[current_idx + 1]
-        next_ref = WorkRefOut(
-            family="lesson",
-            id=str(next_item.pk),
-            locale=next_item.locale,
-            slug=next_item.slug,
-            title=next_item.title,
-            summary=(next_item.summary or next_item.title or "").strip(),
-            routeFamily="education",
-            courseSlug=parent_course.slug,
-        )
-
-    preview_truncated = False
-    if decision.allowed:
-        story_doc = public_story_document(getattr(lesson, "story", None), lesson.locale)
-        summary_text = lesson.summary or ""
-        objectives_list = [
-            line.strip()
-            for line in (getattr(lesson, "objectives", "") or "").splitlines()
-            if line.strip()
-        ]
-        resources = _resolve_public_related_records(lesson)
-    elif decision.preview_mode == PreviewMode.FIRST_N_BLOCKS:
-        raw_story = public_story_document(getattr(lesson, "story", None), lesson.locale)
-        story_doc, preview_truncated = truncate_story_dict(raw_story, decision.preview_blocks)
-        summary_text = lesson.summary or ""
-        objectives_list = [
-            line.strip()
-            for line in (getattr(lesson, "objectives", "") or "").splitlines()
-            if line.strip()
-        ]
-        resources = []
-    elif decision.preview_mode == PreviewMode.NONE:
-        story_doc = None
-        summary_text = ""
-        objectives_list = []
-        resources = []
-    else:
-        story_doc = None
-        summary_text = lesson.summary or ""
-        objectives_list = [
-            line.strip()
-            for line in (getattr(lesson, "objectives", "") or "").splitlines()
-            if line.strip()
-        ]
-        resources = []
-
-    seo = _resolve_public_seo(lesson, context={"request": request})
-    alternates = _resolve_public_alternates(lesson)
     mark_private_response(
         request,
         response,
@@ -2723,39 +2709,27 @@ def get_lesson_detail(
         ),
     )
 
-    return LessonDetailOut(
-        locale=lesson.locale,
-        slug=lesson.slug,
-        title=lesson.title,
-        summary=summary_text,
-        courseSlug=parent_course.slug,
-        position=lesson.position,
-        lessonKind=getattr(lesson, "lesson_kind", "") or "lesson",
-        minutes=getattr(lesson, "minutes", None),
-        sourceRef=getattr(lesson, "source_ref", "") or "",
-        objectives=objectives_list,
-        concepts=[str(c) for c in (getattr(lesson, "concepts", None) or []) if isinstance(c, str)],
-        requires=sorted(
-            Lesson.objects.public()
-            .filter(required_by=lesson.pk, course_id=parent_course.pk, locale=lesson.locale)
-            .values_list("slug", flat=True)
-        ),
-        chapter=(
-            ChapterRefOut(
-                slug=lesson.chapter.slug,
-                title=lesson.chapter.title,
-                position=lesson.chapter.position,
-            )
-            if getattr(lesson, "chapter", None) is not None
-            else None
-        ),
-        story=story_doc,
-        resources=resources,
-        previous=prev_ref,
-        next=next_ref,
-        seo=seo,
-        alternates=alternates,
-        access=access_out(decision, preview_truncated=preview_truncated),
+    return build_lesson_detail_payload(
+        request,
+        parent_course,
+        lesson,
+        visible_siblings,
+        decision,
+        schemas={
+            "LessonDetailOut": LessonDetailOut,
+            "WorkRefOut": WorkRefOut,
+            "ChapterRefOut": ChapterRefOut,
+        },
+        resolvers={
+            "related": _resolve_public_related_records,
+            "seo": _resolve_public_seo,
+            "alternates": _resolve_public_alternates,
+            "requires": lambda lsn, pc: sorted(
+                Lesson.objects.public()
+                .filter(required_by=lsn.pk, course_id=pc.pk, locale=lsn.locale)
+                .values_list("slug", flat=True)
+            ),
+        },
     )
 
 
