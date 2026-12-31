@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `AdminApiToken` scopes are now an explicit route map. Member, access, plan, credit,
+  promotion and reward changes need the new `members_admin` scope; bulk publish,
+  activation, publication jobs, media edits and any edit of a published or scheduled
+  row need `publish`; `/auth/*` and unlisted routes refuse tokens. Before this,
+  `draft_write` covered all of them. Existing tokens keep their stored scopes. No
+  migration.
+- Fixed `GET /api/teaching/{locale}` answering 500.
 - The site-build request now starts `deploy-production.yml` (`workflow_dispatch`)
   instead of sending `repository_dispatch`, so `SITE_BUILD_DISPATCH_TOKEN` needs
   only "Actions: write" on the public-site repository, not code write access.

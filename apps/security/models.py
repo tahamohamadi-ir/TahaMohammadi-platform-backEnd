@@ -55,6 +55,7 @@ ADMIN_API_TOKEN_SCOPES: tuple[str, ...] = (
     "draft_write",
     "media_upload",
     "publish",
+    "members_admin",
 )
 
 

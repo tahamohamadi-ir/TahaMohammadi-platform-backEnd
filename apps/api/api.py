@@ -2289,13 +2289,7 @@ def download_file(request, locale: str, slug: str):
     return response
 
 
-@api.get(
-    "/courses/{locale}",
-    response=list[CourseListOut],
-    summary="List published courses for a locale (paginated)",
-)
-@paginate(PageNumberPagination, page_size=10)
-def list_courses(request, response: HttpResponse, locale: str):
+def _visible_courses(request, response: HttpResponse, locale: str) -> list[Course]:
     # A04: still-published (snapshot-backed) records stay listed.
     items = list(Course.objects.public().filter(locale=locale).order_by("slug"))
     items.extend(published_list_extras(Course, "course", locale, {o.pk for o in items}))
@@ -2305,6 +2299,16 @@ def list_courses(request, response: HttpResponse, locale: str):
     )
     mark_private_response(request, response, restricted=restricted)
     return visible
+
+
+@api.get(
+    "/courses/{locale}",
+    response=list[CourseListOut],
+    summary="List published courses for a locale (paginated)",
+)
+@paginate(PageNumberPagination, page_size=10)
+def list_courses(request, response: HttpResponse, locale: str):
+    return _visible_courses(request, response, locale)
 
 
 @api.get(
@@ -2359,7 +2363,8 @@ def get_course(request, response: HttpResponse, locale: str, slug: str) -> Cours
 )
 @paginate(PageNumberPagination, page_size=10)
 def list_teaching(request, response: HttpResponse, locale: str):
-    return list_courses(request, response, locale)
+    # Not ``list_courses``: ``@paginate`` replaces its signature.
+    return _visible_courses(request, response, locale)
 
 
 @api.get(
