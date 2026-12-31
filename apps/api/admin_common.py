@@ -13,6 +13,8 @@ strings are wire contract and must never be renamed.
 
 from __future__ import annotations
 
+import json
+import re
 import secrets
 from datetime import UTC, datetime
 
@@ -33,6 +35,7 @@ from apps.content.models import (
     Publication,
     ResearchStatement,
     ResearchTopic,
+    ResumeDocument,
     Series,
     Talk,
 )
@@ -160,6 +163,48 @@ def _client_ip(request) -> str:
     return (request.META.get("REMOTE_ADDR") or "unknown")[:45]
 
 
+_CONTENT_ROW_PATH = re.compile(
+    r"/api/v1/admin/content/(?P<entity>[a-z_-]+)/(?P<pk>\d+)"
+    r"(?P<sub>/case-study|/diagrams/\d+|/screenshots/\d+)?/?"
+)
+_RESUME_PATH = re.compile(r"/api/v1/admin/resumes/(?P<variant>[a-z]+)/(?P<locale>[a-z]+)/?")
+_LIVE_STATUSES = ("published", "scheduled")
+
+
+def _targets_live_row(request) -> bool:
+    """True when a draft-level write would change what the public site shows.
+
+    Saving a published content row re-publishes it, and a case-study save edits
+    it in place, so both need ``publish``. Sending ``status: draft`` moves the
+    row back to draft while its last publication keeps serving, so that stays a
+    draft write. A resume has no such copy: any save takes the live one offline.
+    """
+    if match := _RESUME_PATH.fullmatch(request.path):
+        return ResumeDocument.objects.filter(
+            variant=match["variant"], locale=match["locale"], status__in=_LIVE_STATUSES
+        ).exists()
+    match = _CONTENT_ROW_PATH.fullmatch(request.path)
+    if match is None:
+        return False
+    # Imported here: admin_content imports this module.
+    from apps.api.admin_content import ENTITY_MODELS
+
+    model = ENTITY_MODELS.get(match["entity"])
+    if model is None:
+        return False
+    if not match["sub"] and _json_status(request) in ("draft", "review"):
+        return False
+    return model.objects.filter(pk=match["pk"], status__in=_LIVE_STATUSES).exists()
+
+
+def _json_status(request) -> object:
+    try:
+        data = json.loads(request.body)
+    except ValueError:
+        return None
+    return data.get("status") if isinstance(data, dict) else None
+
+
 def _authenticate_bearer_token(request):
     """Resolve and scope-check a ``tm_adm_`` Bearer token when supplied.
 
@@ -176,6 +221,10 @@ def _authenticate_bearer_token(request):
     if record is None:
         raise AdminError(401, AUTH_REQUIRED, "Invalid or expired API token.")
     needed = required_scope_for_request(request)
+    if needed is None:
+        raise AdminError(403, FORBIDDEN, "API tokens cannot use this endpoint.")
+    if needed == "draft_write" and _targets_live_row(request):
+        needed = "publish"
     scopes = record.scopes if isinstance(record.scopes, list) else []
     if needed not in scopes:
         raise AdminError(

@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 
+from apps.security.models import ADMIN_API_TOKEN_SCOPES
 from apps.security.tokens import DEFAULT_TOKEN_SCOPES, issue_admin_token
 
 
@@ -19,7 +20,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--scopes",
             default=",".join(DEFAULT_TOKEN_SCOPES),
-            help="Comma-separated scopes: read,draft_write,media_upload,publish",
+            help=f"Comma-separated scopes: {','.join(ADMIN_API_TOKEN_SCOPES)}",
         )
         parser.add_argument(
             "--days",

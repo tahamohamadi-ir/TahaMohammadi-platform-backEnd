@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import secrets
 from datetime import timedelta
 
@@ -19,7 +20,17 @@ from apps.security.models import ADMIN_API_TOKEN_SCOPES, AdminApiToken
 TOKEN_PREFIX = "tm_adm_"
 DEFAULT_TOKEN_SCOPES: tuple[str, ...] = ("read", "draft_write", "media_upload")
 _VALID_SCOPES = frozenset(ADMIN_API_TOKEN_SCOPES)
-_PUBLISH_STATUSES = frozenset({"published", "archived", "scheduled"})
+_PUBLISH_STATUSES = frozenset(
+    {
+        "publish",
+        "published",
+        "unpublish",
+        "archive",
+        "archived",
+        "schedule",
+        "scheduled",
+    }
+)
 
 
 def hash_admin_token(raw_token: str) -> str:
@@ -118,56 +129,78 @@ def resolve_admin_token(raw_token: str) -> AdminApiToken | None:
 
 
 def _body_requests_publish(request) -> bool:
-    """Detect publish/lifecycle status flips inside JSON bodies."""
+    """Detect publish/lifecycle status flips inside JSON bodies.
+
+    The content type is ignored on purpose: Ninja parses the body as JSON
+    whatever the header says, so trusting it would let a caller hide the flip.
+    A body that cannot be read or parsed here counts as a publish request.
+    """
     try:
         raw = request.body
-    except Exception:  # noqa: BLE001 — unreadable/streaming body fails closed
+        data = json.loads(raw) if raw else None
+    except Exception:  # noqa: BLE001 — unreadable body fails closed
+        return True
+    if not isinstance(data, dict):
         return False
-    if not raw:
-        return False
-    ctype = (request.META.get("CONTENT_TYPE") or "").lower()
-    if "application/json" not in ctype:
-        return False
-    try:
-        data = json.loads(raw)
-    except (ValueError, TypeError):
-        return False
-    if isinstance(data, dict):
-        status = data.get("status")
-        if isinstance(status, str) and status.lower() in _PUBLISH_STATUSES:
-            return True
-        target = data.get("to") or data.get("action")
-        if isinstance(target, str) and target.lower() in {
+    return any(
+        isinstance(value, str) and value.strip().lower() in _PUBLISH_STATUSES
+        for value in (data.get("status"), data.get("to"), data.get("action"))
+    )
+
+
+# Every mutating admin route, first match wins, relative to ``/api/v1/admin/``.
+# A route that is missing here is refused to tokens; it is never assumed to be
+# a draft write. ``/auth/*`` is left out on purpose: sign-in, password and
+# two-step settings belong to a person in a browser session.
+_MUTATION_SCOPES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(pattern), scope)
+    for pattern, scope in (
+        # People, access and money.
+        (r"(members|access|plans|credits|promotions|rewards)(/.*)?", "members_admin"),
+        # Uploading a new file; nothing public points at it yet.
+        (r"media", "media_upload"),
+        # Drafts: none of these change what the public site serves. The caller
+        # still needs ``publish`` when the body asks for it or the row is live.
+        (r"content/profile/\d+/sibling-locale", "draft_write"),
+        (r"content/project/\d+/(case-study|(diagrams|screenshots)/\d+)", "draft_write"),
+        (r"content/[a-z_-]+/\d+/(preview-link|revisions(/\d+/restore)?)", "draft_write"),
+        (r"content/[a-z_-]+/bulk-(publish|archive)", "publish"),
+        (r"content/[a-z_-]+/\d+/transition", "publish"),
+        (r"content/[a-z_-]+(/\d+)?", "draft_write"),
+        (r"composition(/\d+)?", "draft_write"),
+        (r"resumes/[a-z]+/[a-z]+", "draft_write"),
+        (r"site/(fa|en)", "draft_write"),
+        (r"home-modules/[a-z]+/validate", "draft_write"),
+        (r"learning/courses/\d+/(import/(preview|commit)|sibling)", "draft_write"),
+        (r"learning/lessons/\d+/sibling", "draft_write"),
+        (r"learning/parity", "draft_write"),
+        (r"(atlas|graph)/versions/[^/]+/(activate|archive)", "publish"),
+        (r"(atlas|graph)/versions(/.*)?", "draft_write"),
+        # The rest of the content admin writes straight to live data.
+        (
+            r"(media|site|home-modules|timeline|featured|tags|learning|atlas|publication-jobs)/?.*",
             "publish",
-            "published",
-            "unpublish",
-            "archive",
-            "archived",
-            "schedule",
-            "scheduled",
-        }:
-            return True
-    return False
+        ),
+    )
+)
+_ADMIN_PREFIX = "/api/v1/admin/"
 
 
-def required_scope_for_request(request) -> str:
-    """Map an admin API HTTP request to its required ``AdminApiToken`` scope."""
+def required_scope_for_request(request) -> str | None:
+    """Scope an ``AdminApiToken`` needs for this request; ``None`` means refused."""
     method = (request.method or "GET").upper()
-    path = (request.path or "").rstrip("/")
     if method in ("GET", "HEAD", "OPTIONS"):
         return "read"
-    if (
-        path.endswith("/transition")
-        or path.endswith("/publish")
-        or path.endswith("/unpublish")
-        or path.endswith("/publish-pair")
-    ):
-        return "publish"
-    if path.endswith("/media") and method == "POST":
-        return "media_upload"
-    if _body_requests_publish(request):
-        return "publish"
-    return "draft_write"
+    path = request.path or ""
+    if not path.startswith(_ADMIN_PREFIX):
+        return None
+    relative = path.removeprefix(_ADMIN_PREFIX).rstrip("/")
+    for pattern, scope in _MUTATION_SCOPES:
+        if pattern.fullmatch(relative):
+            if scope == "draft_write" and _body_requests_publish(request):
+                return "publish"
+            return scope
+    return None
 
 
 def touch_admin_token(record: AdminApiToken) -> None:
